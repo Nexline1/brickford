@@ -79,6 +79,19 @@ Object.assign(DAR.PRACTICE, {
       expl: "The local stretch factor is the derivative $3x^{2}$ at 2." },
   ],
 
+  // ---- Unit II, T-084: Plan v3 re-schedules this lecture on 6 Dec (it was v1's 18 Nov, before practice) ----
+  "math120.1.5": [
+    { id: "p1", type: "numeric", q: "$M(3)$ is the slope of $y=3^{x}$ where it crosses the $y$-axis, so that $\\frac{d}{dx}3^{x}=M(3)\\,3^{x}$. To three decimals, $M(3)$ is:", num: 1.099, tol: 0.001,
+      expl: "Rewrite $3^{x}=e^{(\\ln3)x}$; the chain rule gives $(\\ln3)\\,3^{x}$, so $M(3)=\\ln3\\approx1.0986$. It is over 1, so $e$ lies below 3." },
+    { id: "p2", type: "numeric", q: "By logarithmic differentiation, the slope of $y=x^{x}$ at $x=2$, to three decimals, is:", num: 6.773, tol: 0.001,
+      expl: "$\\ln y=x\\ln x$, so $y'/y=1+\\ln x$ and $y'=x^{x}(1+\\ln x)$. At 2: $4(1+\\ln2)\\approx6.7726$." },
+    { id: "p3", type: "worked", q: "Find $\\lim_{n\\to\\infty}\\left(1+\\tfrac{2}{n}\\right)^{n}$ by reading its logarithm as a difference quotient of $\\ln$. Give the value to three decimals.",
+      result: "$e^{2}\\approx7.389$", num: 7.389, tol: 0.001,
+      steps: ["Take logs: $n\\ln\\left(1+\\tfrac2n\\right)=2\\cdot\\dfrac{\\ln(1+h)-\\ln1}{h}$ with $h=\\tfrac2n$.",
+              "As $n\\to\\infty$, $h\\to0$, and the quotient tends to $\\ln'(1)=\\tfrac11=1$. So the log tends to 2.",
+              "The limit itself is $e^{2}\\approx7.389$: doubling the rate squares the growth factor."] },
+  ],
+
   // ---- Unit II: MIT 18.01, the lectures Plan v2 schedules 22 Nov to 6 Dec ----
   "math120.1.7": [
     { id: "p1", type: "numeric", q: "Use the linear approximation of $\\sqrt{1+x}$ near 0 to estimate $\\sqrt{1.06}$.", num: 1.03, tol: 0.0005,

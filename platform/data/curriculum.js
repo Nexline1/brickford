@@ -1069,12 +1069,15 @@ DAR.DIAGNOSTICS = [
 // Gates are adaptive: `months` is each gate's duration measured from the
 // completion of the previous gate (or START_DATE for gate 1). Passing a gate
 // early pulls every later target date earlier — the plan compresses with pace.
+// T-084 (owner, 29 Nov 2026): a 2-year plan, 2/4/5/4/9 = 24 study-months (it was
+// 2/4/6/6/18 = 36). The requirements did not change. The plan's length in study
+// days is derived from this sum (app.js planDays), never written down as a number.
 DAR.GATES = [
   { n: 1, label: "Calibration", months: 2, req: "Diagnostics done · blog live · first paid client" },
   { n: 2, label: "Core skills", months: 4, req: "GPT from scratch · 150 DSA problems · 20+ posts · 5+ repos" },
-  { n: 3, label: "Research legs", months: 6, req: "6+ paper reimplementations · first merged open-source PR" },
-  { n: 4, label: "The fork", months: 6, req: "Fork chosen (researcher / engineer / founder) · portfolio getting replies" },
-  { n: 5, label: "Arrival", months: 18, req: "Employed in a real AI role (Gulf / remote / Germany) or founder with revenue" },
+  { n: 3, label: "Research legs", months: 5, req: "6+ paper reimplementations · first merged open-source PR" },
+  { n: 4, label: "The fork", months: 4, req: "Fork chosen (researcher / engineer / founder) · portfolio getting replies" },
+  { n: 5, label: "Arrival", months: 9, req: "Employed in a real AI role (Gulf / remote / Germany) or founder with revenue" },
 ];
 
 // ---- Phase 1 weekly focus (weeks are counted from START_DATE) ----

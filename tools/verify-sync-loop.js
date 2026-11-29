@@ -192,7 +192,8 @@ async function session(browser, { putOk }) {
     await ctx.clock.setFixedTime(new Date("2026-11-29T12:00:00Z"));
     await ctx.addInitScript(() => {
       localStorage.setItem("brickford_gh_token", "ghp_stub_token_for_the_harness");
-      if (!localStorage.getItem("darhikmah_v1")) localStorage.setItem("darhikmah_v1", JSON.stringify({ studyDays: ["2026-11-25"] }));
+      // T-084: 5-29 Nov owe no maths now, so a first activity on 25 Nov left four owed rows; 22 Nov owes seven.
+      if (!localStorage.getItem("darhikmah_v1")) localStorage.setItem("darhikmah_v1", JSON.stringify({ studyDays: ["2026-11-22"] }));
       window.__stateWrites = 0;
       const set = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) { if (k === "darhikmah_v1") window.__stateWrites++; return set.call(this, k, v); };

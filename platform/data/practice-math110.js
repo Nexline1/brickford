@@ -173,6 +173,20 @@ Object.assign(DAR.PRACTICE, {
       out: "[-2, 10, 9]" },
   ],
 
+  // ---- Unit II, T-084: Plan v3 re-schedules this lecture on 7 Dec (it was v1's 20 Nov, before practice) ----
+  "math110.1.7": [
+    { id: "p1", type: "numeric", q: "$A=\\begin{pmatrix}1&2&1&3\\\\2&4&4&8\\\\3&6&5&11\\end{pmatrix}$ and $\\vec{b}=(2,10,12)$. Set the free variables $x_2=x_4=0$. The first component of the particular solution $\\vec{x}_p$ is:", num: -1,
+      expl: "Row three is row one plus row two, and $2+10=12$, so it is solvable. Elimination leaves $x_1+x_3=2$ and $2x_3=6$: $x_3=3$, $x_1=-1$, so $\\vec{x}_p=(-1,0,3,0)$." },
+    { id: "p2", type: "numeric", q: "$A=\\begin{pmatrix}1&1\\\\2&3\\\\3&4\\end{pmatrix}$ and $\\vec{b}=(2,5,b_3)$. The one value of $b_3$ for which $A\\vec{x}=\\vec{b}$ has a solution is:", num: 7,
+      expl: "Row three of $A$ is row one plus row two, so elimination zeroes it; the same combination of $\\vec{b}$ must be zero too: $b_3-b_1-b_2=0$." },
+    { id: "p3", type: "worked", q: "Find the complete solution of $x_1+2x_2+x_3=3$, $2x_1+4x_2+3x_3+x_4=8$. Then give $x_1$ for the solution with $x_2=1$ and $x_4=3$.",
+      result: "$\\vec{x}=(1,0,2,0)+c_1(-2,1,0,0)+c_2(1,0,-1,1)$; $x_1=2$", num: 2,
+      steps: ["Subtract twice row one from row two: $x_3+x_4=2$. Pivots $x_1,x_3$; free $x_2,x_4$.",
+              "Free variables zero: $x_3=2$, then $x_1=3-2=1$, so $\\vec{x}_p=(1,0,2,0)$.",
+              "Special solutions, right side zero: $x_2=1$ gives $(-2,1,0,0)$; $x_4=1$ gives $x_3=-1$, $x_1=1$, so $(1,0,-1,1)$.",
+              "Rank 2 with 4 unknowns: infinitely many. With $c_1=1$, $c_2=3$: $x_1=1-2+3=2$ (and $x_3=2-3=-1$)."] },
+  ],
+
   // ---- Unit II: MIT 18.06, the lectures Plan v2 schedules 22 Nov to 6 Dec (3 each) ----
   "math110.1.8": [
     { id: "p1", type: "numeric", q: "$A=\\begin{pmatrix}1&2&0&1&1\\\\2&4&1&3&0\\\\3&6&1&4&1\\end{pmatrix}$. The dimension of its null space is:", num: 3,

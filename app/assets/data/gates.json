@@ -15,19 +15,19 @@
   {
    "n": 3,
    "label": "Research legs",
-   "months": 6,
+   "months": 5,
    "req": "6+ paper reimplementations · first merged open-source PR"
   },
   {
    "n": 4,
    "label": "The fork",
-   "months": 6,
+   "months": 4,
    "req": "Fork chosen (researcher / engineer / founder) · portfolio getting replies"
   },
   {
    "n": 5,
    "label": "Arrival",
-   "months": 18,
+   "months": 9,
    "req": "Employed in a real AI role (Gulf / remote / Germany) or founder with revenue"
   }
  ],

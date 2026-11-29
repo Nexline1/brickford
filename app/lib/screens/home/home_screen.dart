@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final rest = e.isRestDay(today) && today.compareTo(e.START_DATE) >= 0;
     // On a rest day the page number is the day just worked (weekNumber's rule).
     final dayN = idx >= 0 ? idx + 1 : (today.compareTo(e.START_DATE) < 0 ? 0 : e.studyAnchor() + 1);
-    final total = e.studyIndex(e.dateForStudy(1093)) + 1;
+    final total = e.planDays(); // T-084: the plan's length from the gate sum, not the 3-year plan's fixed day count
     final monk = e.monkDay(today);
     final items = e.scheduledFor(today);
     final real = items.where((it) => !it.pseudo).toList();

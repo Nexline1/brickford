@@ -3,18 +3,25 @@
 ## The start date
 
 `DAR.START_DATE` in `platform/data/curriculum.js` is **2026-10-16**. Day 1 is Friday
-16 October 2026. The first rest day is the next day, Saturday 17 October; day 1094 lands on
-2030-04-14.
+16 October 2026. The first rest day is the next day, Saturday 17 October. Since T-084 (29 Nov
+2026) the plan is **730 study days**, and day 730 lands on **Tuesday 2029-02-13**.
+
+The plan's length is not a number written anywhere: it is `planDays()` in `platform/js/app.js`
+(and `Engine.planDays` in the Flutter port), the gate sum — 24 study-months × 30.4, rounded, =
+730. Until T-084 the gates summed to 36 months and the plan was 1094 study days, ending
+2030-04-14; that number was hard-coded in the code, and verify-logic now fails if it comes back.
 
 Two finish dates exist and they differ by one day, which is not a bug in the date arithmetic
-and must not be "fixed" as one. **Day 1094 is `dateForStudy(1093)`** — the 1094th study day,
-counting day 1 as the first — and that is 2030-04-14. The **gate baseline** the dashboard
-prints is `addStudyDays(START_DATE, 1094)`, which advances 1094 study days *from* the start and
-therefore lands on the 1095th, 2030-04-15. The same one-day gap was there before this reset
+and must not be "fixed" as one. **Day 730 is `dateForStudy(729)`** — the 730th study day,
+counting day 1 as the first — and that is 2029-02-13. The **gate baseline** the dashboard
+prints is `addStudyDays(START_DATE, 730)`, which advances 730 study days *from* the start and
+therefore lands on the 731st, Wednesday 2029-02-14. The same one-day gap was there under the
+three-year plan (day 1094 2030-04-14 against a baseline of 2030-04-15), before that reset
 (2030-04-02 against 2030-04-03), and under every start since 12 August. Under the 30 July
 start it was two days (2030-01-25 against 2030-01-27), because day 1094 fell on a Friday and
 the Saturday rest sat between them. If it is ever closed, close it by
 deciding which reading the gates should use, not by editing a date to match the other surface.
+Both new dates were computed by replicating `studyIndex`/`dateForStudy` exactly, as before.
 
 ### The standing rule, and how it has been used
 
@@ -128,12 +135,32 @@ A week sealed before the reset can carry the same number as a new revision week;
 the new one, never overwritten, on this device and across sync (`mergeState` treats two entries as
 the same seal only when both sit on the same side of that revision week's start).
 
+**On 29 November 2026 they overrode it a sixth time — maths only** (the eighth reset in all,
+and the first that did not move `START_DATE`; the T-084 spec calls it "the fifth override", but
+this file already records five). He had last watched "Limits" on 4 November and missed Thursday
+5 November's "Monty Hall, Simpson's Paradox" (`math130.0.5`); the request was to reset maths so
+that it starts again there. The refusal came first, with the numbers: **21 owed maths lectures
+would be discarded** (one a study day, 5–29 Nov), and **maths slips about three and a half
+weeks** — Monty Hall moves 25 calendar days, 21 study days, from 5 Nov to 30 Nov. He reaffirmed.
+It was carried out as part of Plan v3 (below). The mechanism, so nobody re-derives it:
+`scheduledFor` drops the maths (Theory) items of `V3_MATH_FROM` (2026-11-05) up to `PLAN_V3_FROM`
+(2026-11-30), so those days owe no maths; every other item on them is unchanged, and every date
+before 5 Nov is byte-identical. Plan v3's maths line is every maths lecture the plan had from
+5 Nov on, so it opens on Mon 30 Nov with Monty Hall and skips nothing. Nothing in the stored
+state was touched: sealed days, the streak, watched lectures and the hash chain did not move. The
+`scheduledFor` dates T-074 froze for those 21 lectures stay stored as they are (a migration
+would rewrite stored data); `owedList` simply does not trust a maths date that falls inside
+5–29 Nov, so Monty Hall reads as due on 30 Nov, not 25 days late. One side effect, fixed with it:
+Fri 20 Nov is left with only an optional lecture, so `dayStatus` now returns `completed` for a
+past day whose every lecture is optional (it owes nothing), where it used to fall through to the
+activity reading.
+
 So: refuse first, show the numbers, and if they reaffirm, do it and update this file. Do not
 refuse twice — the rule exists to interrupt a reflex, not to hold the owner hostage to a past
 version of themselves.
 
-**Count, for whoever reads this next: this is reset number seven** (27 Jul → 30 Jul → 12 Aug →
-14 Sep → 23 Sep → 6 Oct → 23 Oct). That is not an argument for refusing twice, and it is not a reason to
+**Count, for whoever reads this next: this is reset number eight** (27 Jul → 30 Jul → 12 Aug →
+14 Sep → 23 Sep → 6 Oct → 23 Oct → 29 Nov, the last one maths only). That is not an argument for refusing twice, and it is not a reason to
 editorialise at the owner. It is a fact the next session should have, because the honest thing
 to check first is whether a reset is being asked for in place of a fix — at least twice on record the
 screen around one was a device that was not syncing: 14 Sep's `never SYNCED`, and the week of
@@ -166,8 +193,10 @@ Consequences that must hold, because each one is a way the platform could quietl
 - The **exported calendar** uses `BYDAY=SU,MO,TU,WE,TH,FR`, derived from `REST_DOW` so the two
   cannot drift apart.
 - Gates are measured in months of **work** (~30.4 study days each) and their calendar targets
-  are walked through `addStudyDays`, so the countdown stays honest. Six days a week is why day 1094 is
-  14 April 2030 (gate baseline 15 April) rather than 13 October 2029 — about six months later. That was the accepted trade: the load per day was the
+  are walked through `addStudyDays`, so the countdown stays honest. Six days a week is why day 730 is
+  13 February 2029 (gate baseline 14 February) rather than 14 October 2028 — about four months later; under the
+  three-year plan it put day 1094 on 14 April 2030 rather than 13 October 2029. It is also why "two years" (the
+  owner's ask on 29 Nov 2026, "about Nov 2028") is February 2029: 24 months of *work*. That was the accepted trade: the load per day was the
   thing that was too heavy, so compressing seven days of work into six would have defeated the
   point.
 
@@ -195,6 +224,36 @@ Not a reset: `START_DATE`, day 1094, the gates, sealed days, the streak and watc
 - **Where the plan lives:** `loop/specs/T-067-plan-v2/` (`plan.md`, `plan-data.js`, `prerequisites.json`,
   `sequence.md`, `dates.md`). Change the map there, regenerate with `node tools/plan-dates.js`, then copy
   it into `prerequisites.js`; the content gate fails while the two differ.
+
+## Plan v3 (T-084, from Monday 30 November 2026)
+
+The owner, 29 Nov 2026: the day was too light (from 30 Nov, a median of 76 minutes of lecture
+video and no day reaching two hours), maths resets to Monty Hall (above), and the plan is two
+years. Not a `START_DATE` reset.
+
+- **The 150-minute floor.** From `PLAN_V3_FROM` every study day carries **at least 150 minutes of
+  lecture video** while lectures remain (`V3_FLOOR`); practice is on top. Whole lectures only; one
+  over 120 minutes spans `ceil(min / 120)` days and counts its share on each (`V3_SPAN`).
+- **The cap is 180, the ceiling 240.** A day stays at or under 180 whenever some choice of the lines'
+  next lectures in order reaches 150. When none does — one line left with ~48-minute lectures, where
+  three are 144 and four are 192 — the floor wins and the day is the smallest total over it, never 4 h.
+  verify-logic asserts both, and that each day over 180 is minimal (dropping any line's last lecture
+  takes it under 150). 21 of 173 days are over 180; the longest is 209.
+- **The lines keep v2's order.** Maths is every lecture the plan had from 5 Nov on; AI / Build is v2's
+  line from what v2 had on 30 Nov; Storytelling its fixed windows from 30 Nov. Each is sorted only so
+  nothing comes before an in-line `needs` (v1 never read the map: `math130.0.6` needs
+  `math120.1.14`). A day carries one of each line it can (no Storytelling on a Friday), then fills from
+  the line furthest behind its v2 share of the day (90 / 60 / 40), so two maths lectures in a day is normal.
+  Another line's need must be finished on an earlier day.
+- **It reads the plan only.** Packing never looks at progress (`planOnly` semantics, computed once),
+  so a day does not move as he watches; missed days stay owed, as before.
+- **The gates are 2/4/5/4/9 = 24 study-months** (requirements unchanged). A gate's length is
+  `round(cum × 30.4) − round(previous cum × 30.4)`, so a plan with no gate passed lands Gate 5 on the
+  baseline (rounded gate by gate they sum to 731 against 730, and a fresh plan read a day behind).
+- **Where it lives:** `planV3` in `platform/js/app.js` (ported 1:1 in `app/lib/engine/engine.dart`),
+  simulated by `tools/plan-dates.js` (verify-logic holds the two equal day by day; verify-app holds Dart
+  equal to JS on every date). The dates are in `loop/specs/T-084-plan-v3/dates.md`: the last lecture is
+  Fri 18 Jun 2027 (it was 28 Jan 2028 under v2).
 
 ## The streak, and what resetting it may touch
 

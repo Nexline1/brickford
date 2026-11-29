@@ -94,11 +94,11 @@ Future<void> type(WidgetTester t, Finder f, String text) async {
 const longAnswer = 'Each neuron takes a weighted sum of the activations before it, adds a bias, and squashes it with a sigmoid.';
 
 void main() {
-  test('practice.json is the web DAR.PRACTICE: 164 items under 63 lectures, four types (T-073 PyTorch: was 161 under 62)', () async {
+  test('practice.json is the web DAR.PRACTICE: 170 items under 65 lectures, four types (T-084: math110.1.7 and math120.1.5, 3 each; was 164 under 63)', () async {
     final m = await model();
     final all = [for (final v in m.data.practice.values) ...(v as List)];
-    expect(m.data.practice.length, 63);
-    expect(all.length, 164);
+    expect(m.data.practice.length, 65);
+    expect(all.length, 170);
     expect({for (final it in all) it['type']}, {'numeric', 'output', 'worked', 'write'});
   });
 
@@ -114,7 +114,7 @@ void main() {
         n++;
       }
     }
-    expect(n, 98);
+    expect(n, 102);   // T-084: four more numeric items (math110.1.7 p1 p2, math120.1.5 p1 p2)
   });
 
   test('a wrong numeric answer is marked missed and comes back in Recall; a right one counts as solved unaided', () async {

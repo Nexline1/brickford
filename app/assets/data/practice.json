@@ -421,6 +421,35 @@
    "out": "[-2, 10, 9]"
   }
  ],
+ "math110.1.7": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "$A=\\begin{pmatrix}1&2&1&3\\\\2&4&4&8\\\\3&6&5&11\\end{pmatrix}$ and $\\vec{b}=(2,10,12)$. Set the free variables $x_2=x_4=0$. The first component of the particular solution $\\vec{x}_p$ is:",
+   "num": -1,
+   "expl": "Row three is row one plus row two, and $2+10=12$, so it is solvable. Elimination leaves $x_1+x_3=2$ and $2x_3=6$: $x_3=3$, $x_1=-1$, so $\\vec{x}_p=(-1,0,3,0)$."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "$A=\\begin{pmatrix}1&1\\\\2&3\\\\3&4\\end{pmatrix}$ and $\\vec{b}=(2,5,b_3)$. The one value of $b_3$ for which $A\\vec{x}=\\vec{b}$ has a solution is:",
+   "num": 7,
+   "expl": "Row three of $A$ is row one plus row two, so elimination zeroes it; the same combination of $\\vec{b}$ must be zero too: $b_3-b_1-b_2=0$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Find the complete solution of $x_1+2x_2+x_3=3$, $2x_1+4x_2+3x_3+x_4=8$. Then give $x_1$ for the solution with $x_2=1$ and $x_4=3$.",
+   "result": "$\\vec{x}=(1,0,2,0)+c_1(-2,1,0,0)+c_2(1,0,-1,1)$; $x_1=2$",
+   "num": 2,
+   "steps": [
+    "Subtract twice row one from row two: $x_3+x_4=2$. Pivots $x_1,x_3$; free $x_2,x_4$.",
+    "Free variables zero: $x_3=2$, then $x_1=3-2=1$, so $\\vec{x}_p=(1,0,2,0)$.",
+    "Special solutions, right side zero: $x_2=1$ gives $(-2,1,0,0)$; $x_4=1$ gives $x_3=-1$, $x_1=1$, so $(1,0,-1,1)$.",
+    "Rank 2 with 4 unknowns: infinitely many. With $c_1=1$, $c_2=3$: $x_1=1-2+3=2$ (and $x_3=2-3=-1$)."
+   ]
+  }
+ ],
  "math110.1.8": [
   {
    "id": "p1",
@@ -919,6 +948,37 @@
    "q": "Read as a transformation of the number line, $x^{3}$ stretches a small cluster of points near the input 2 by a factor of:",
    "num": 12,
    "expl": "The local stretch factor is the derivative $3x^{2}$ at 2."
+  }
+ ],
+ "math120.1.5": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "$M(3)$ is the slope of $y=3^{x}$ where it crosses the $y$-axis, so that $\\frac{d}{dx}3^{x}=M(3)\\,3^{x}$. To three decimals, $M(3)$ is:",
+   "num": 1.099,
+   "tol": 0.001,
+   "expl": "Rewrite $3^{x}=e^{(\\ln3)x}$; the chain rule gives $(\\ln3)\\,3^{x}$, so $M(3)=\\ln3\\approx1.0986$. It is over 1, so $e$ lies below 3."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "By logarithmic differentiation, the slope of $y=x^{x}$ at $x=2$, to three decimals, is:",
+   "num": 6.773,
+   "tol": 0.001,
+   "expl": "$\\ln y=x\\ln x$, so $y'/y=1+\\ln x$ and $y'=x^{x}(1+\\ln x)$. At 2: $4(1+\\ln2)\\approx6.7726$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Find $\\lim_{n\\to\\infty}\\left(1+\\tfrac{2}{n}\\right)^{n}$ by reading its logarithm as a difference quotient of $\\ln$. Give the value to three decimals.",
+   "result": "$e^{2}\\approx7.389$",
+   "num": 7.389,
+   "tol": 0.001,
+   "steps": [
+    "Take logs: $n\\ln\\left(1+\\tfrac2n\\right)=2\\cdot\\dfrac{\\ln(1+h)-\\ln1}{h}$ with $h=\\tfrac2n$.",
+    "As $n\\to\\infty$, $h\\to0$, and the quotient tends to $\\ln'(1)=\\tfrac11=1$. So the log tends to 2.",
+    "The limit itself is $e^{2}\\approx7.389$: doubling the rate squares the growth factor."
+   ]
   }
  ],
  "math120.1.7": [

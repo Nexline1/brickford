@@ -27,14 +27,17 @@ void main() {
     final m = await model({});
     final e = m.engine;
     expect(Engine.PLAN_V2_FROM, '2026-11-22');
-    expect(keys(e, '2026-11-22', 'Theory'), ['math110.1.8']);
+    // T-084: 5-29 Nov owe no maths (Plan v3 re-schedules it from 30 Nov), so v2's 22 and 24 Nov maths
+    // (math110.1.8, math130.0.10) is gone from those days; their AI / Python is v2's, unchanged.
+    expect(keys(e, '2026-11-22', 'Theory'), isEmpty);
     expect(keys(e, '2026-11-22', 'Build'), ['cs100.0.3']);
-    expect(keys(e, '2026-11-24', 'Theory'), ['math130.0.10']);
+    expect(keys(e, '2026-11-24', 'Theory'), isEmpty);
     expect(keys(e, '2026-11-27', 'Build'), ['cs100.2.0']);        // a Friday: the no-code talk
-    expect(keys(e, '2027-01-05', 'Build'), ['ai200.3.0']);        // the second pass opens with Micrograd
+    // T-084: the second pass still opens with Micrograd, under Plan v3 on Fri 18 Dec 2026 (v2 had 5 Jan 2027).
+    expect(keys(e, '2026-12-18', 'Build'), ['ai200.3.0']);
     // Optional lectures are never scheduled; the video-less 18.03 lecture 18 neither.
     final scheduled = <String>{};
-    for (var d = e.studyIndex('2026-11-22'); d < 1094; d++) {
+    for (var d = e.studyIndex('2026-11-22'); d < e.planDays(); d++) {   // T-084: the plan's length from the gate sum
       for (final it in e.scheduledFor(e.dateForStudy(d))) {
         if (!it.pseudo) scheduled.add(it.key);
       }

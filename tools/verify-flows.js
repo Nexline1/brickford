@@ -381,7 +381,12 @@ async function shot(page, name) {
 // 2026 (before the revision week's Sunday), 31 lectures watched in plan order (every fifth proven),
 // so lectures are owed, today has three, and practice is due. `node tools/verify-flows.js --only-t083`
 // runs this block alone (how the plants were run).
-const UX_DAY = "2026-11-25";
+// T-084: 5-29 Nov owe no maths now, so 25 Nov had two lectures, its hero became CS 100 (no progress, not
+// on the Continue shelf) and Today was too short to scroll the hero away: the premise was gone. Mon 30 Nov
+// (Plan v3's first day, before the revision week's Sunday 6 Dec) holds all of it again - four lectures
+// today, owed, practice due, the hero in a shelf course - with the same checks; only the two literals
+// that name the fixture's day moved with it (the first Sunday, and "today").
+const UX_DAY = "2026-11-30";
 async function uxFresh(browser, w, extra) {
   const f = await fresh(browser, w, null, "/__test", UX_DAY);
   await f.page.evaluate(extra => {
@@ -596,7 +601,7 @@ async function t083Flows(browser) {
       const { ctx, page, errors } = await uxFresh(browser, w);
       await go(page, "/review");
       const pw = await page.evaluate(() => ({ slots: document.querySelectorAll("#view .wk-slot, #view .wk-weeks").length, line: ((document.querySelector("#view .wk-none") || {}).textContent || "").trim() }));
-      check("(ux #14) " + at + ": with nothing sealed, Past weeks is one line naming the first Sunday, and no week cards", pw.slots === 0 && pw.line === "Sealed weeks appear here; the first opens Sunday 29 Nov.", JSON.stringify(pw));
+      check("(ux #14) " + at + ": with nothing sealed, Past weeks is one line naming the first Sunday, and no week cards", pw.slots === 0 && pw.line === "Sealed weeks appear here; the first opens Sunday 6 Dec."   /* T-084: the fixture day moved to 30 Nov */, JSON.stringify(pw));
       check("(ux #14) " + at + ": no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
@@ -621,7 +626,7 @@ async function t083Flows(browser) {
         await page.waitForSelector("dialog.ask-sheet", { state: "detached", timeout: 4000 }).catch(() => {});
         const w1 = await writes(page), after1 = await snap();
         check("(ux #5) " + at + ": picking a backup asks first, setting the backup beside this device (lectures watched, days sealed), and Cancel writes nothing",
-          asked && /Backup made 20 Oct 1 lecture watched 1 day sealed/.test(cmp) && /This device today 25 Nov 31 lectures watched/.test(cmp) && w1 === w0 && after1 === before,
+          asked && /Backup made 20 Oct 1 lecture watched 1 day sealed/.test(cmp) && /This device today 30 Nov 31 lectures watched/.test(cmp) /* T-084: the fixture day moved to 30 Nov */ && w1 === w0 && after1 === before,
           JSON.stringify({ asked, cmp, writes: w1 - w0, same: after1 === before }));
         await page.setInputFiles("#importFile", file);
         await page.waitForSelector("dialog.ask-sheet[open]", { timeout: 4000 });
@@ -662,7 +667,7 @@ async function t083Flows(browser) {
 }
 
 // ---- (ux2) T-083 batch 2: findings 6, 7, 8 and 13 (loop/specs/T-082-ux-review/findings.md) ----
-// The same fixture as batch 1 (uxFresh: Wed 25 Nov 2026, 31 lectures watched in plan order). Each
+// The same fixture as batch 1 (uxFresh: Wed 25 Nov 2026 - T-084: Mon 30 Nov 2026 - 31 lectures watched in plan order). Each
 // check was run against its bug put back and failed. `--only-t083b` runs this block alone.
 async function t083bFlows(browser) {
   console.log("\nT-083: the UX review's fixes (batch 2)");
@@ -3593,7 +3598,9 @@ export async function pipeline(task, model, opts) {
   // nothing. Tapping a row opens that lecture; marking it watched removes the row. With nothing owed (no
   // activity, and activity on a Saturday with nothing scheduled) there is no banner.
   {
-    const OB_DAY = "2026-11-29", OB_SEED = { studyDays: ["2026-11-25"] };
+    // T-084: 5-29 Nov owe no maths now, so from Wed 25 Nov only four lectures were late and the check needs
+    // more than five (the fold); the first activity moves to Sun 22 Nov (v2's cutover), which owes seven.
+    const OB_DAY = "2026-11-29", OB_SEED = { studyDays: ["2026-11-22"] };
     // T-083 #2 (the owner's "design fixes"): the banner is ONE closed row on Today, "N owed · oldest D days",
     // holding every LATE lecture (today's own are the Today card above it). `more` is that fold now; the checks
     // below open it before reading what is on screen, and assert the new shape where the old one was five rows.

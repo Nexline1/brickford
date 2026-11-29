@@ -2,7 +2,7 @@
 
 ## Invariants from CLAUDE.md
 - START_DATE (curriculum.js) is fixed. A date bug means fixing the arithmetic, never the date.
-- Day 1094 = dateForStudy(1093) = 2030-04-14. The gate baseline addStudyDays(START,1094) = 2030-04-15. The one-day gap is intentional.
+- The plan is planDays() = round(gate months x 30.4) = 730 study days (T-084; it was 1094). Day 730 = dateForStudy(729) = 2029-02-13; the gate baseline addStudyDays(START,730) = 2029-02-14. The one-day gap is intentional. Never hard-code the length.
 - REST_DOW = 6 (Saturday). If it changes, change nothing else; everything derives from it.
 - Rest day: scheduledFor → [], streak steps over it, backlogCount skips it, dayStatus → "rest".
 - The streak is derived, never stored. streakFrom merges by taking the LATER date. bestStreak ignores streakFrom.

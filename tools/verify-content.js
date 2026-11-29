@@ -3251,6 +3251,13 @@ const expectedPractice = {
                        return matmul(Dm, [[0], [7], [-1], [2]])[2][0]; })(),
   "math110.0.15/p2": pD2(x => 4 * x ** 3 + 3 * x * x, 0),   // the coefficient of x in f' is f''(0)
   "math110.0.15/p3": "[" + [8, -2, 5, 3].slice(1).map((c, i) => (i + 1) * c).join(", ") + "]",
+  // T-084: math110.1.7. p1 solves the pivot columns by their normal equations (not back substitution) and checks the residual;
+  // p2 finds where det([A | b]) vanishes (it is linear in b3); p3 solves the two equations with x2, x4 fixed.
+  "math110.1.7/p1": (function () { const A = [[1, 2, 1, 3], [2, 4, 4, 8], [3, 6, 5, 11]], b = [2, 10, 12], C = A.map(r => [r[0], r[2]]);
+                      const AtA = [0, 1].map(i => [0, 1].map(j => pDot(C.map(r => r[i]), C.map(r => r[j])))), Atb = [0, 1].map(i => pDot(C.map(r => r[i]), b));
+                      const x = pSolve2(AtA, Atb); return C.every((r, i) => Math.abs(r[0] * x[0] + r[1] * x[1] - b[i]) < 1e-9) ? x[0] : NaN; })(),
+  "math110.1.7/p2": (function () { const d = t => pDetPerm([[1, 1, 2], [2, 3, 5], [3, 4, t]]); return -d(0) / (d(1) - d(0)); })(),
+  "math110.1.7/p3": pSolve2([[1, 1], [2, 3]], [3 - 2 * 1, 8 - 4 * 1 - 3])[0],
   "math110.1.8/p1": 5 - rank([[1, 2, 0, 1, 1], [2, 4, 1, 3, 0], [3, 6, 1, 4, 1]]),
   "math110.1.8/p2": rank(pCols([[1, 0, 1], [0, 1, 1], [1, 1, 2]])),
   "math110.1.9/p1": (function () { const r = [[1, 0, 2, 0, 1, 1, 0], [0, 1, 1, 0, 0, 2, 1], [0, 0, 0, 1, 3, 1, 1]];
@@ -3304,6 +3311,10 @@ const expectedPractice = {
   "math120.1.11/p1": (function () { const f = x => x * x - 10; return 3 - f(3) / pD(f, 3); })(),
   "math120.1.11/p2": (function () { const h = V => Math.cbrt(12 * V / Math.PI), V6 = Math.PI * 216 / 12; return pD(t => h(V6 + 3 * t), 0); })(),
   "math120.1.11/p3": (function () { const f = x => x ** 3 - 2; let x = 1; for (let i = 0; i < 2; i++) x = x - f(x) / pD(f, x); return x; })(),
+  // T-084: math120.1.5. p1 and p2 by numeric derivatives (no ln a, no log rule); p3 by evaluating the power itself.
+  "math120.1.5/p1": pD(x => 3 ** x, 0),
+  "math120.1.5/p2": pD(x => x ** x, 2),
+  "math120.1.5/p3": (1 + 2 / 1e7) ** 1e7,
   "math120.1.12/p1": pRoot(c => pD(x => x ** 3, c) - (27 - 0) / 3, 0.001, 3),
   "math120.1.12/p2": 5 + pInt(() => 2, 1, 4),
   // T-068, batch 2: the lectures Plan v2 schedules 7 to 20 Dec.

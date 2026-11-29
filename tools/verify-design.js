@@ -1475,9 +1475,12 @@ const T26_STUDY = (() => {
 // A rest day counts as the study day before it; anything up to the start is 0.
 const t26Pos = iso => { let n = 0; for (let i = 0; i < T26_STUDY.length && T26_STUDY[i] <= iso; i++) n = i; return n; };
 const T26_GATES = (() => {
-  let base = CURRICULUM.START_DATE;
+  // T-084: a gate's length is round(cum x 30.4) - round(previous cum x 30.4) (app.js gatePlan).
+  let base = CURRICULUM.START_DATE, cum = 0;
   return CURRICULUM.GATES.map(g => {
-    const target = T26_STUDY[T26_STUDY.indexOf(base) + Math.round(g.months * 30.4)];
+    const len = Math.round((cum + g.months) * 30.4) - Math.round(cum * 30.4);
+    cum += g.months;
+    const target = T26_STUDY[T26_STUDY.indexOf(base) + len];
     base = target;
     return { n: g.n, label: g.label, req: g.req, target };
   });
@@ -1665,7 +1668,8 @@ function routeOverlaps() {
 // owner's day 5) in the new stored shape, Gate 2 on Wed 14 Oct as a legacy
 // date string. Everything expected is walked here from curriculum.js: the
 // targets on the study calendar (T26_STUDY, Saturdays skipped), the arrival,
-// the baseline (1094 study days from the start) and the gap between them.
+// the baseline (planDays study days from the start: T-084, the gate sum x 30.4, 730; it was 1094)
+// and the gap between them.
 const T38_DONE = { 1: "2026-10-21", 2: "2026-10-26" };
 function seedT38() {
   if (window.top !== window) return;
@@ -1674,10 +1678,14 @@ function seedT38() {
   localStorage.setItem("darhikmah_v1", JSON.stringify(s));
 }
 // Every done date used here is a study day, so it indexes T26_STUDY directly.
+// T-084: a gate's length is round(cum x 30.4) - round(previous cum x 30.4) (app.js gatePlan), so
+// with no gate passed the arrival is the baseline.
 const t38PlanOf = doneBy => {
-  let base = CURRICULUM.START_DATE;
+  let base = CURRICULUM.START_DATE, cum = 0;
   return CURRICULUM.GATES.map(g => {
-    const target = T26_STUDY[T26_STUDY.indexOf(base) + Math.round(g.months * 30.4)];
+    const len = Math.round((cum + g.months) * 30.4) - Math.round(cum * 30.4);
+    cum += g.months;
+    const target = T26_STUDY[T26_STUDY.indexOf(base) + len];
     const done = doneBy[g.n] || null;
     base = done || target;
     return { n: g.n, label: g.label, target, done };
@@ -1685,7 +1693,8 @@ const t38PlanOf = doneBy => {
 };
 const T38_PLAN = t38PlanOf(T38_DONE);
 const T38_ARRIVAL = T38_PLAN[4].target;
-const T38_BASELINE = T26_STUDY[T26_STUDY.indexOf(CURRICULUM.START_DATE) + 1094];
+const T38_PLAN_DAYS = Math.round(CURRICULUM.GATES.reduce((a, g) => a + g.months, 0) * 30.4);   // T-084: the plan's length from the gate sum
+const T38_BASELINE = T26_STUDY[T26_STUDY.indexOf(CURRICULUM.START_DATE) + T38_PLAN_DAYS];
 const T38_AHEAD = Math.round((Date.parse(T38_BASELINE) - Date.parse(T38_ARRIVAL)) / 86400000);
 // The line under the head, as the spec words it: months from half a month up
 // (30.44 days, the mean calendar month), days below; ahead or behind.
@@ -4140,6 +4149,8 @@ function t28SeedClips(list) {
       const a = await page.evaluate(t38Atlas);
       const plan = t38PlanOf(fx.done), arrival = plan[4].done || plan[4].target;
       const days = Math.round((Date.parse(T38_BASELINE) - Date.parse(arrival)) / 86400000);
+      // T-084: the "no gate passed" fixture is the on-baseline case; a rounding gap would make it a day behind.
+      if (fx.name === "no gate passed") c38(at + ": with no gate passed the arrival is the baseline (" + T38_BASELINE + ", 0 days)", days === 0, days + " days, arrival " + arrival);
       const wantLabs = plan.map(g => g.done ? t38Passed(g.done) : t26Month(g.target)), gotLabs = a.labs.slice(1).map(l => l.when);
       const wantSub = "Your route to " + t26Month(arrival, true) + ", in five gates.";
       const wantBase = days ? "Plan baseline " + t26Month(T38_BASELINE, true) + " \u00b7 " + t38Words(days) : null;

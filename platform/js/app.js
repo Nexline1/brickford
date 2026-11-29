@@ -1078,17 +1078,28 @@
   // Adaptive schedule: a gate's target = the previous gate's completion date
   // (its target while still open) + this gate's duration. Passing early pulls
   // every later target earlier.
+  // T-084: a gate's length is its share of the cumulative months, rounded at each boundary
+  // (round(cum x 30.4) - round(previous cum x 30.4)), so an on-schedule plan's last target is
+  // exactly planDays() - the baseline - however the months round one by one (2/4/5/4/9 rounded
+  // gate by gate is 731 study days against a baseline of 730, and a fresh plan read "behind").
+  // For 2/4/6/6/18 the two rules gave the same days except Gate 2/3's split (122/182 -> 121/183).
   function gatePlan() {
-    let base = D.START_DATE;
+    let base = D.START_DATE, cum = 0;
     return D.GATES.map(g => {
       const rec = gateRec(S.gates[g.n], g.n);
       const doneDate = rec.passed ? rec.date : null;
-      const target = addStudyDays(base, Math.round(g.months * 30.4));
+      const len = Math.round((cum + g.months) * 30.4) - Math.round(cum * 30.4);
+      cum += g.months;
+      const target = addStudyDays(base, len);
       base = doneDate || target;
       return Object.assign({}, g, { target, doneDate });
     });
   }
   function nextGate() { return gatePlan().find(g => !g.doneDate); }
+  // T-084: the plan's length in study days, from the gate sum (24 study-months x 30.4 = 730).
+  // Every hard-coded length of the three-year plan the code used to carry is this now: the final day is dateForStudy(planDays() - 1),
+  // and the gate baseline addStudyDays(START_DATE, planDays()) lands one study day after it.
+  const planDays = () => Math.round(D.GATES.reduce((a, g) => a + g.months, 0) * 30.4);
   // The one way a gate changes (T-038), behind the Transcript's confirm
   // sheet. Only the next open gate can be passed and only the last passed one
   // unmarked; anything else is refused and changes nothing. One save(): the
@@ -1108,7 +1119,7 @@
   function planDrift() {
     const plan = gatePlan();
     const last = plan[plan.length - 1];
-    const baseline = addStudyDays(D.START_DATE, Math.round(D.GATES.reduce((a, g) => a + g.months, 0) * 30.4));
+    const baseline = addStudyDays(D.START_DATE, planDays());
     const projected = last.doneDate || last.target;
     return { projected, baseline, aheadDays: daysBetween(projected, baseline) };
   }
@@ -1313,8 +1324,12 @@
     if (d < 0) return [];          // before the start, or a rest day
     // T-067: from the cutover on, Plan v2 (below). Every date before it runs the v1
     // path, unchanged, so past days keep the lessons they had.
-    if (iso >= PLAN_V2_FROM) return scheduledV2(iso, d);
-    return scheduledV1(iso);
+    // T-084: from PLAN_V3_FROM on, Plan v3 (below). Before it v1/v2 run unchanged, except that
+    // the maths (Theory) items of V3_MATH_FROM..PLAN_V3_FROM are dropped: those days owe no maths,
+    // because v3 schedules that maths again from 30 Nov. Every date before V3_MATH_FROM is untouched.
+    if (iso >= PLAN_V3_FROM) return scheduledV3(iso, d);
+    const items = iso >= PLAN_V2_FROM ? scheduledV2(iso, d) : scheduledV1(iso);
+    return iso >= V3_MATH_FROM ? items.filter(it => !v3Dropped(iso, it.track)) : items;
   }
   function scheduledV1(iso) {
     const d = studyIndex(iso);
@@ -1504,8 +1519,8 @@
       ...Q.ai300, ...(altAI === "cs150" ? [...Q.ai210, ...Q.cs150] : [...Q.cs150, ...Q.ai210]), ...Q.sys250, ...Q.ai310, ...Q.res400];
     const aiFriday = () => [...Q.cs100.filter(e => e.f.ui === 2), ...Q.ai200.filter(e => e.f.ui === 2), ...Q.cs110];
     const rows = {}, keys = new Set();
-    let last = 1093;
-    for (let day = cut; day < 1094; day++) {
+    let last = planDays() - 1;                      // T-084: the plan's length from the gate sum
+    for (let day = cut; day < planDays(); day++) {
       const iso = dateForStudy(day);
       sameDay = new Set();
       const row = { math: [], ai: [], toAI: false };
@@ -1557,6 +1572,144 @@
   // A lecture v1 put on a date before the cutover that v2 schedules again later: not owed
   // on its v1 day (the day itself keeps it, and still turns green once it is watched).
   const v2Rescheduled = (iso, k) => iso < PLAN_V2_FROM && planV2().keys.has(k);
+  // ---------- Plan v3 (T-084, loop/specs/T-084-plan-v3) ----------
+  // The owner, 29 Nov 2026: the day was too light (a median 76 min of lecture video), maths resets
+  // to the lecture he missed on 5 Nov, and the plan is two years. From PLAN_V3_FROM each study day
+  // packs whole lectures from three lines until it holds at least V3_FLOOR minutes of video:
+  //   - the lines are v2's own order. Maths (Theory) is every lecture the plan put from
+  //     V3_MATH_FROM on (v1's days up to the v2 cutover, then v2's line), so it starts at Monty
+  //     Hall (math130.0.5) and skips nothing; AI / Build is v2's line from the day v2 had on
+  //     PLAN_V3_FROM; Storytelling is the fixed speech windows from that day's slot on. Each line
+  //     is stably sorted so nothing comes before a `needs` in its own line (v1 never read the map:
+  //     math130.0.6 needs math120.1.14, which v2 put later); another line's need must be finished
+  //     on an EARLIER day.
+  //   - a day carries one of each line that has a ready lecture and fits under V3_CAP (no
+  //     Storytelling on a Friday, the rep day), then fills from the line furthest behind its v2 share
+  //     of the day (minutes so far / V3_SHARE), so two lectures of one subject is normal;
+  //   - a lecture over V3_SPAN minutes spans ceil(min / V3_SPAN) days and counts min / n on each;
+  //   - the day stays at or under V3_CAP whenever some choice of the lines' next lectures in order
+  //     reaches V3_FLOOR; when none does (one line left with ~48-minute lectures: three are 144,
+  //     four are 192), the floor wins and the day is the smallest total over it, under V3_CEIL.
+  // Minutes are l.min, or 50 for a paper or reading (EFFORT's default). Like v1 and v2 it reads
+  // the plan only: progress never moves a lecture, and missed days stay owed. Computed once.
+  // tools/plan-dates.js simulates the same rules (verify-logic holds the two equal day by day);
+  // app/lib/engine/engine.dart ports this (verify-app).
+  const PLAN_V3_FROM = "2026-11-30";                // a Monday (owner, 29 Nov 2026)
+  const V3_MATH_FROM = "2026-11-05";                // the first maths day missed: Monty Hall, Simpson's Paradox
+  const V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
+  const V3_TRACKS = ["Theory", "Build", "Publish"];
+  const V3_SHARE = { Theory: V2_MATH, Build: V2_AI, Publish: SPEECH_BUDGET };
+  const v3Dropped = (iso, track) => track === "Theory" && iso >= V3_MATH_FROM && iso < PLAN_V3_FROM;
+  const v3Min = l => l.min || 50;
+  let _v3 = null;
+  function planV3() {
+    if (_v3) return _v3;
+    const PRE = D.PREREQ || {};
+    const needs = k => (PRE[k] || {}).needs || [];
+    const v2 = planV2();
+    const idxOf = iso => { const i = studyIndex(iso); return i >= 0 ? i : studyIndex(addStudyDays(iso, 0)); };
+    const cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM);
+    const lines = { Theory: [], Build: [], Publish: [] }, seen = new Set();
+    const add = (t, f) => {
+      const k = lessonKey(f.cid, f.ui, f.li);
+      if (seen.has(k) || !v2Schedulable(f.l)) return;
+      seen.add(k); lines[t].push({ k, f, min: v3Min(f.l) });
+    };
+    const was = planOnly;
+    planOnly = true;
+    try {
+      for (let d = from; d < v2.cut; d++) scheduledV1(dateForStudy(d)).forEach(it => {
+        if (!it.pseudo && it.track === "Theory") add("Theory", flatLessons(it.cid).find(f => f.ui === it.ui && f.li === it.li));
+      });
+    } finally { planOnly = was; }
+    const v2days = Object.keys(v2.rows).map(Number).sort((a, b) => a - b);
+    v2days.forEach(d => v2.rows[d].math.forEach(x => add("Theory", x.e.f)));
+    v2days.forEach(d => { if (d >= cut) v2.rows[d].ai.forEach(x => add("Build", x.e.f)); });
+    const speechFlat = SPEECH_COURSES.filter(cid => D.COURSES.some(c => c.id === cid)).reduce((a, cid) => a.concat(flatLessons(cid)), []);
+    const sw = speechFlat.length ? fixedWindows("s:speech", speechFlat, SPEECH_BUDGET)[speechSlot(PLAN_V3_FROM)] : null;
+    if (sw) speechFlat.slice(sw.idxs[0]).forEach(f => add("Publish", f));
+    // Nothing before a need in its own line: repeatedly the first lecture whose in-line needs are placed.
+    V3_TRACKS.forEach(t => {
+      const inL = new Set(lines[t].map(e => e.k)), placed = new Set(), out = [], rem = lines[t].slice();
+      while (rem.length) {
+        let i = rem.findIndex(e => needs(e.k).every(n => !inL.has(n) || placed.has(n)));
+        if (i < 0) i = 0;                                // a cycle (verify-content forbids one): keep the order
+        const e = rem.splice(i, 1)[0];
+        placed.add(e.k); out.push(e);
+      }
+      lines[t] = out;
+    });
+    const home = {};
+    V3_TRACKS.forEach(t => lines[t].forEach(e => { home[e.k] = t; }));
+    const pos = { Theory: 0, Build: 0, Publish: 0 }, used = { Theory: 0, Build: 0, Publish: 0 }, span = {}, doneDay = {};
+    const rows = {};
+    let last = cut;
+    for (let day = cut; day < planDays(); day++) {
+      const fri = dowOf(dateForStudy(day)) === SPEECH_OFF_DOW;
+      const row = { Theory: [], Build: [], Publish: [], min: 0 };
+      V3_TRACKS.forEach(t => {                             // a long lecture continues first
+        const s = span[t];
+        if (!s) return;
+        s.k++;
+        row[t].push({ e: s.e, k: s.k, n: s.n }); row.min += s.sh; used[t] += s.sh;
+        if (s.k >= s.n) { doneDay[s.e.k] = day; span[t] = null; }
+      });
+      const shareOf = e => { const n = e.min > V3_SPAN ? Math.ceil(e.min / V3_SPAN) : 1; return { n, sh: e.min / n }; };
+      const head = t => {
+        if (span[t] || (t === "Publish" && fri)) return null;
+        const e = lines[t][pos[t]];
+        return e && needs(e.k).every(n => !home[n] || home[n] === t || (doneDay[n] != null && doneDay[n] < day)) ? e : null;
+      };
+      // Lines with nothing today first (in V3_TRACKS order), then the rest, furthest behind first.
+      const cands = () => V3_TRACKS.filter(t => !row[t].length)
+        .concat(V3_TRACKS.filter(t => row[t].length).sort((a, b) => used[a] / V3_SHARE[a] - used[b] / V3_SHARE[b]))
+        .map(t => ({ t, e: head(t) })).filter(c => c.e).map(c => Object.assign(c, shareOf(c.e)));
+      const baseOpen = () => V3_TRACKS.some(t => !row[t].length && head(t) && row.min + shareOf(head(t)).sh <= V3_CAP);
+      const push = c => {
+        pos[c.t]++; row[c.t].push(c.n > 1 ? { e: c.e, k: 1, n: c.n } : { e: c.e }); row.min += c.sh; used[c.t] += c.sh;
+        if (c.n > 1) span[c.t] = { e: c.e, k: 1, n: c.n, sh: c.sh }; else doneDay[c.e.k] = day;
+      };
+      const pop = c => { pos[c.t]--; row[c.t].pop(); row.min -= c.sh; used[c.t] -= c.sh; span[c.t] = null; delete doneDay[c.e.k]; };
+      let best = null;
+      const path = [];
+      // Depth first, in candidate order: the first day that reaches the floor with every line it can
+      // carry; or (first = false) the smallest such total under `cap`.
+      const dfs = (cap, first) => {
+        if (row.min >= V3_FLOOR && !baseOpen()) {
+          if (first) return true;
+          if (!best || row.min < best.min) best = { min: row.min, path: path.slice() };
+          return false;
+        }
+        for (const c of cands()) {
+          if (row.min + c.sh > cap) continue;
+          push(c); path.push(c.t);
+          if (dfs(cap, first)) return true;
+          path.pop(); pop(c);
+        }
+        return false;
+      };
+      if (!dfs(V3_CAP, true)) {
+        dfs(V3_CEIL, false);
+        if (best) best.path.forEach(t => push(cands().find(c => c.t === t)));
+        else for (let c; (c = cands().find(x => row.min + x.sh <= V3_CAP));) push(c);   // the lines ran out (or wait on another)
+      }
+      rows[day] = row;
+      last = day;
+      if (V3_TRACKS.every(t => pos[t] >= lines[t].length && !span[t])) break;
+    }
+    return (_v3 = { cut, lines, rows, last });
+  }
+  function scheduledV3(iso, d) {
+    const row = planV3().rows[d];
+    const items = [];
+    if (!row) {                                          // after the last lecture (or a day v3 never reached)
+      items.push({ track: "Theory", pseudo: true, short: "Frontier", t: "Frontier study on your fork — new papers, ARENA, outside courses", href: "#/electives" });
+      items.push({ track: "Build", pseudo: true, short: "Frontier", t: "Frontier build — ship on your fork: labs, open source, product", href: "#/workshop" });
+      return items;
+    }
+    V3_TRACKS.forEach(t => row[t].forEach(x => items.push(Object.assign({ track: t, dayN: x.n ? x.k : undefined, spanN: x.n }, x.e.f))));
+    return items;
+  }
   // The map read the other way: the lectures that need k ("Leads to" on the lesson page).
   let _leadsTo = null;
   function leadsTo(k) {
@@ -1567,10 +1720,15 @@
     return _leadsTo[k] || [];
   }
   // Plan v2 as one ordered line per track: each course where the plan first reaches it.
+  // T-084: v2's days up to PLAN_V3_FROM (their maths dropped, as scheduledFor drops it), then v3's.
   function planLines() {
-    const rows = planV2().rows, out = { Theory: [], Build: [] };
-    Object.keys(rows).map(Number).sort((a, b) => a - b).forEach(d => [["Theory", rows[d].math], ["Build", rows[d].ai]].forEach(([t, xs]) =>
-      xs.forEach(x => { if (out[t].indexOf(x.e.f.cid) < 0) out[t].push(x.e.f.cid); })));
+    const rows = planV2().rows, v3 = planV3(), out = { Theory: [], Build: [] };
+    const put = (t, f) => { if (out[t].indexOf(f.cid) < 0) out[t].push(f.cid); };
+    Object.keys(rows).map(Number).filter(d => d < v3.cut).sort((a, b) => a - b).forEach(d => {
+      const iso = dateForStudy(d);
+      [["Theory", rows[d].math], ["Build", rows[d].ai]].forEach(([t, xs]) => { if (!v3Dropped(iso, t)) xs.forEach(x => put(t, x.e.f)); });
+    });
+    Object.keys(v3.rows).map(Number).sort((a, b) => a - b).forEach(d => ["Theory", "Build"].forEach(t => v3.rows[d][t].forEach(x => put(t, x.e.f))));
     out.Publish = SPEECH_COURSES.filter(cid => D.COURSES.some(c => c.id === cid));
     return out;
   }
@@ -1956,7 +2114,8 @@
         const k = lessonKey(it.cid, it.ui, it.li);
         if (it.l.optional || seen.has(k) || schedDone(it) || v2Rescheduled(iso, k)) return;
         seen.add(k);
-        const sf = (S.lessons[k] || {}).scheduledFor, due = sf && sf <= iso && studyIndex(sf) >= 0 ? sf : iso;   // a stored date later than the walk's, or not a study day, is not trusted
+        // T-084: nor is a maths date frozen on a day that no longer owes maths (5-29 Nov): v3 schedules it again.
+        const sf = (S.lessons[k] || {}).scheduledFor, due = sf && sf <= iso && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) ? sf : iso;   // a stored date later than the walk's, or not a study day, is not trusted
         out.push({ k, it, title: it.l.t, due, late: Math.max(0, now - studyIndex(due)) });
       });
     }
@@ -2295,7 +2454,7 @@
 
   // ---------- the folio ----------
   // A section page's running head: the section, and where you are in the three
-  // years. Day and week is the page number of a 1094-day plan, and it is the
+  // years. Day and week is the page number of a planDays()-day plan, and it is the
   // one fact worth carrying on every screen — which is more than the kicker,
   // the headline and the strapline it replaces ever carried between them.
   function folioMeta() {
@@ -8927,7 +9086,9 @@
   }
   if (/__test/.test(location.hash)) window.__brickfordTest = Object.freeze({ REST_DOW, studyIndex, dateForStudy, addStudyDays, scheduledFor, dayStatus, streak, bestStreak, backlogCount, // test-only hook; these are reads, for tools/verify-logic.js (spec T-000)
     // T-067, for verify-logic and tools/plan-dates.js: the cutover and the v1 path (reads only).
-    PLAN_V2_FROM, scheduledV1, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
+    PLAN_V2_FROM, scheduledV1,
+    // T-084, for verify-logic and tools/plan-dates.js: Plan v3's cutover and its constants (reads only).
+    PLAN_V3_FROM, V3_MATH_FROM, V3: Object.freeze({ FLOOR: V3_FLOOR, CAP: V3_CAP, CEIL: V3_CEIL, SPAN: V3_SPAN }), planDays, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
     // T-079, for verify-logic and verify-app: the owed list (a read), without the schedule item.
     owedList: () => owedList().map(e => ({ k: e.k, title: e.title, due: e.due, late: e.late })),
     // T-016, for tools/verify-flows.js: a message as the lecture's player would

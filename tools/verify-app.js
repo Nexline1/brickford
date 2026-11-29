@@ -807,7 +807,9 @@ async function runLprJS(browser, fx) {
   for (const f of L.dash) {
     const { ctx, page: p, errors } = await page(browser, f.clock, f.state);
     await p.evaluate(() => { location.hash = "#/"; });
-    await p.waitForFunction(() => [...document.querySelectorAll("#view .ghead")].some(g => /Where you stand/.test(g.textContent)), null, { timeout: 15000 });
+    // T-084: wait for Today's own title. This waited for "Where you stand", which T-083 #2 moved to Proof,
+    // so it timed out on every run from main 123f58f on and the gate never reached the checks after it.
+    await p.waitForFunction(() => !!document.querySelector("#view h1.dash-title"), null, { timeout: 15000 });
     out.dash[f.name] = await p.evaluate(readDash);
     out.errors = out.errors.concat(errors); await ctx.close();
   }

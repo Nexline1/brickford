@@ -1297,7 +1297,9 @@ class Engine {
     if (isRestDay(iso) && ge(iso, START_DATE)) return 'rest';
     if (gt(iso, today)) return 'upcoming';
     if (iso == today) return 'today';
-    final sched = realSched(iso).where((it) => !truthy(it.l?['optional'])).toList();   // T-067 step 3 (app.js dayStatus)
+    final real = realSched(iso);
+    final sched = real.where((it) => !truthy(it.l?['optional'])).toList();   // T-067 step 3 (app.js dayStatus)
+    if (real.isNotEmpty && sched.isEmpty) return 'completed';   // T-084: a day whose every lecture is optional owes nothing
     if (sched.isNotEmpty) {
       final done = sched.where(schedDone).length;
       if (done == sched.length) return 'completed';

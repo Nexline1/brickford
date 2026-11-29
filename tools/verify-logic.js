@@ -30,8 +30,12 @@ const URL = "file://" + path.join(path.resolve(__dirname, ".."), "platform/index
 // the old start, replicated, not counted by hand) and keeps its plan day; each
 // Saturday fixture was re-picked as the Saturday its scenario needs.
 const START = "2026-10-16";
-const DAY_1094 = "2030-04-14";           // dateForStudy(1093)
-const BASELINE = "2030-04-15";           // addStudyDays(START, 1094)
+// T-084 (owner, 29 Nov 2026): the gates shrank from 36 to 24 study-months, so the plan is
+// round(24 x 30.4) = 730 study days and its last day is day 730, not day 1094 (2030-04-14; the
+// baseline was 2030-04-15). Both dates replicated from studyIndex/dateForStudy, not counted by hand.
+const PLAN_DAYS = 730;
+const DAY_LAST = "2029-02-13";           // dateForStudy(PLAN_DAYS - 1)
+const BASELINE = "2029-02-14";           // addStudyDays(START, PLAN_DAYS)
 const WALK_TO = "2030-04-27";            // past the finish, so the whole plan is walked
 // T-065: the Monk start is S.monkStart (written once, by the Start button), no longer a constant
 // in app.js. Every fixture below that pinned the old 2026-11-01 start now carries it in its state.
@@ -85,7 +89,7 @@ async function scenario(browser, now, state, tz) {
   // ---- pure date functions: one scenario, empty state, plan day 14 (Sun 1 Nov) ----
   {
     const { ctx, page, errors } = await scenario(browser, "2026-11-01", null);
-    const r = await page.evaluate(({ days, saturdays }) => {
+    const r = await page.evaluate(({ days, saturdays, nDays }) => {
       const T = window.__brickfordTest;
       const idx = {};
       days.forEach(d => { idx[d] = T.studyIndex(d); });
@@ -96,18 +100,18 @@ async function scenario(browser, now, state, tz) {
       return {
         start: window.DAR.START_DATE,
         d0: T.dateForStudy(0),
-        d1093: T.dateForStudy(1093),
-        base: T.addStudyDays(window.DAR.START_DATE, 1094),
+        dLast: T.dateForStudy(nDays - 1),
+        base: T.addStudyDays(window.DAR.START_DATE, nDays),
         idx, back, satSched, satStatus,
         day1Sched: T.scheduledFor(window.DAR.START_DATE).length,
         missedTue: T.dayStatus("2026-10-25"),     // a past study day (plan day 8), nothing done
       };
-    }, { days, saturdays });
+    }, { days, saturdays, nDays: PLAN_DAYS });
 
     check("day 1 = START_DATE", r.start === START && r.idx[START] === 0 && r.d0 === START,
       "DAR.START_DATE " + r.start + ", studyIndex(START) " + r.idx[START] + ", dateForStudy(0) " + r.d0);
-    check("day 1094 = dateForStudy(1093) = " + DAY_1094, r.d1093 === DAY_1094, "got " + r.d1093);
-    check("gate baseline addStudyDays(START, 1094) = " + BASELINE, r.base === BASELINE, "got " + r.base);
+    check("day " + PLAN_DAYS + " (the last) = dateForStudy(" + (PLAN_DAYS - 1) + ") = " + DAY_LAST, r.dLast === DAY_LAST, "got " + r.dLast);
+    check("gate baseline addStudyDays(START, " + PLAN_DAYS + ") = " + BASELINE, r.base === BASELINE, "got " + r.base);
 
     const satBad = saturdays.filter(d => r.idx[d] !== -1);
     check("studyIndex is -1 on a Saturday", satBad.length === 0,
@@ -251,7 +255,7 @@ async function scenario(browser, now, state, tz) {
       await page.waitForFunction(() => !!window.__brickfordTest, null, { timeout: 10000 });
       const r = await page.evaluate(planDays => {
         const T = window.__brickfordTest;
-        const other = {};
+        const other = {}, seq = { Theory: [], Build: [] };
         let spch = 0, spchOff = 0, pubOther = 0;
         planDays.forEach(iso => {
           const row = [];
@@ -259,12 +263,13 @@ async function scenario(browser, now, state, tz) {
             const isSpch = !it.pseudo && /^spch/.test(it.cid);
             if (isSpch) { spch++; if (it.track !== "Publish") spchOff++; }
             if (it.track === "Publish") { if (!isSpch) pubOther++; return; }
-            row.push(it.track + ":" + (it.pseudo ? it.short : it.cid + "." + it.ui + "." + it.li) +
-              (it.spanN > 1 ? "#" + it.dayN + "/" + it.spanN : ""));
+            const k = it.pseudo ? it.short : it.cid + "." + it.ui + "." + it.li;
+            if (iso >= T.PLAN_V3_FROM) { if (!it.pseudo && seq[it.track] && seq[it.track].indexOf(k) < 0) seq[it.track].push(k); return; }
+            row.push(it.track + ":" + k + (it.spanN > 1 ? "#" + it.dayN + "/" + it.spanN : ""));
           });
           if (row.length) other[iso] = row.join(" | ");
         });
-        return { other, spch, spchOff, pubOther };
+        return { other, seq, spch, spchOff, pubOther, v3: T.PLAN_V3_FROM };
       }, planDays);
       await ctx.close();
       return { r, errors };
@@ -274,10 +279,18 @@ async function scenario(browser, now, state, tz) {
       a.r.spch + " SPCH item-days, " + a.r.spchOff + " outside Publish, " + a.r.pubOther + " non-SPCH item(s) in Publish");
     const keys = [...new Set(Object.keys(a.r.other).concat(Object.keys(b.r.other)))].sort();
     const moved = keys.filter(d => a.r.other[d] !== b.r.other[d]);
-    check("removing storytelling moves no other lesson or block", moved.length === 0 && b.r.spch === 0 && keys.length > 0,
+    // T-084: from Plan v3 (PLAN_V3_FROM) Storytelling's minutes count toward the day's 150-minute
+    // floor (the owner's day is all lecture video), so without SPCH the other lines fill those
+    // minutes and their DATES move by design. What must still hold there is that they keep their
+    // order: the same Theory and Build lectures, in the same sequence, with and without the course.
+    check("removing storytelling moves no other lesson or block (every date before Plan v3, " + a.r.v3 + ")", moved.length === 0 && b.r.spch === 0 && keys.length > 0,
       moved.length ? moved.length + " day(s) differ, first " + moved[0] + ": " + (a.r.other[moved[0]] || "nothing") +
                      "  vs without SPCH: " + (b.r.other[moved[0]] || "nothing")
                    : keys.length + " days of Theory and Build identical with and without the course");
+    const seqSame = t => JSON.stringify(a.r.seq[t]) === JSON.stringify(b.r.seq[t]);
+    check("T-084: from Plan v3, removing storytelling keeps every other line's order (Theory and Build lectures in the same sequence)",
+      seqSame("Theory") && seqSame("Build") && a.r.seq.Theory.length > 200 && a.r.seq.Build.length > 100,
+      ["Theory", "Build"].map(t => t + " " + a.r.seq[t].length + (seqSame(t) ? " identical" : " DIFFER at " + a.r.seq[t].findIndex((k, i) => k !== b.r.seq[t][i]))).join(", "));
     check("no page errors (isolation scenario)", a.errors.length === 0 && b.errors.length === 0,
       a.errors.concat(b.errors).join(" | "));
   }
@@ -297,10 +310,15 @@ async function scenario(browser, now, state, tz) {
       return cur;
     };
     let MONTHS = null;
+    // T-084: a gate's length is its share of the cumulative months rounded at each boundary,
+    // round(cum x 30.4) - round(previous cum x 30.4), so a plan with no gate passed lands its last
+    // target on the baseline (2/4/5/4/9 rounded gate by gate is 731 study days, against 730).
     const expectPlan = done => {            // done: { n: "YYYY-MM-DD" } of the passed gates
-      let base = START;
+      let base = START, cum = 0;
       return MONTHS.map((m, i) => {
-        const target = addStudy(base, Math.round(m * 30.4));
+        const len = Math.round((cum + m) * 30.4) - Math.round(cum * 30.4);
+        cum += m;
+        const target = addStudy(base, len);
         const d = done[i + 1] || null;
         base = d || target;
         return { n: i + 1, target, done: d };
@@ -1422,8 +1440,14 @@ async function scenario(browser, now, state, tz) {
     const { schedKey } = require("./plan-v1-snapshot.js");
     // (a)
     let diffs = [], dates = 0;
+    // T-084 (owner, 29 Nov 2026): the maths of 5-29 Nov is dropped from those days (Plan v3 schedules
+    // it again from 30 Nov), so on those dates main's snapshot is read without its Theory items. Every
+    // other item on those dates, and everything before 5 Nov, must still be byte-identical.
+    const T084_DROP_FROM = "2026-11-05", T084_V3 = "2026-11-30";
+    const t084 = (d, key) => d >= T084_DROP_FROM && d < T084_V3 ? key.split(" ").filter(x => x && !/^Theory:/.test(x)).join(" ") : key;
+    let t084Dropped = 0;
     for (const f of SNAP.fixtures) for (const clock of SNAP.clocks) {
-      const want = SNAP.sched[f.name + " @ " + clock];
+      const want = Object.fromEntries(Object.entries(SNAP.sched[f.name + " @ " + clock]).map(([d, k]) => { const w = t084(d, k); if (w !== k) t084Dropped++; return [d, w]; }));
       const { ctx, page, errors } = await scenario(browser, clock, f.state);
       const got = await page.evaluate(({ ds, src }) => { const T = window.__brickfordTest, key = eval(src), o = {}; ds.forEach(d => { o[d] = key(T.scheduledFor(d)); }); return o; },
         { ds: Object.keys(want), src: schedKey.toString() });
@@ -1431,8 +1455,8 @@ async function scenario(browser, now, state, tz) {
       if (errors.length) diffs.push("page errors: " + errors.join(" | "));
       await ctx.close();
     }
-    check("v2: every date before " + SNAP.cutover + " schedules exactly what main scheduled (" + SNAP.fixtures.length + " states x " + SNAP.clocks.length + " clocks)",
-      diffs.length === 0 && dates > 100, diffs.length ? diffs.length + " differ, first: " + diffs.slice(0, 2).join("; ") : dates + " date readings identical");
+    check("v2: every date before " + SNAP.cutover + " schedules exactly what main scheduled (" + SNAP.fixtures.length + " states x " + SNAP.clocks.length + " clocks; T-084: no maths from " + T084_DROP_FROM + ")",
+      diffs.length === 0 && dates > 100 && t084Dropped > 0, diffs.length ? diffs.length + " differ, first: " + diffs.slice(0, 2).join("; ") : dates + " date readings identical (" + t084Dropped + " with their maths dropped)");
 
     // The plan, read once on an empty state.
     const PD = require("./plan-dates.js");
@@ -1444,7 +1468,8 @@ async function scenario(browser, now, state, tz) {
       for (let d = 0; d < cutIdx; d++) days.push({ d, iso: dates[d], items: T.scheduledV1(dates[d]).filter(i => !i.pseudo && i.cid).map(i => ({ key: i.cid + "." + i.ui + "." + i.li, track: i.track })) });
       for (let d = cutIdx; d < 1094; d++) v2.push({ d, iso: dates[d], items: T.scheduledFor(dates[d]).filter(i => !i.pseudo).map(i => ({ key: i.cid + "." + i.ui + "." + i.li, track: i.track, dayN: i.dayN, spanN: i.spanN,
         min: i.l.min || 0, optional: !!i.l.optional, media: !!(i.l.v || i.l.read || i.l.paper) })) });
-      return { cutIdx, cut: T.PLAN_V2_FROM, days, dates, v2, PREREQ: D.PREREQ };
+      return { cutIdx, cut: T.PLAN_V2_FROM, days, dates, v2, PREREQ: D.PREREQ,
+        v3Idx: T.studyIndex(T.PLAN_V3_FROM), mathIdx: T.studyIndex(T.V3_MATH_FROM), V3: T.V3, v3: T.PLAN_V3_FROM, mathFrom: T.V3_MATH_FROM };
     });
     await ctx.close();
     check("no page errors (plan v2 scenario)", errors.length === 0, errors.join(" | "));
@@ -1454,18 +1479,22 @@ async function scenario(browser, now, state, tz) {
     // (b)
     const byDay = {};
     app.v2.forEach(r => { byDay[r.d] = r; });
+    // T-084: v2 governs the days from its cutover up to Plan v3's (and drops its maths there, as
+    // scheduledFor does); from PLAN_V3_FROM the days are v3's, held to plan-dates' v3 simulation below.
     const simDiff = [];
-    for (let d = app.cutIdx; d <= lastSim; d++) {
+    const v2End = Math.min(lastSim, app.v3Idx - 1);
+    for (let d = app.cutIdx; d <= v2End; d++) {
       const row = sim.schedule.find(x => x.d === d) || { math: [], ai: [] }, a = byDay[d];
       const fmt = xs => xs.map(i => i.x.key + (i.n > 1 ? "#" + i.k + "/" + i.n : "")).join(" ");
       const mine = tr => a.items.filter(i => i.track === tr).map(part).join(" ");
-      if (fmt(row.math) !== mine("Theory") || fmt(row.ai) !== mine("Build"))
-        simDiff.push(app.dates[d] + ": plan-dates " + fmt(row.math) + " | " + fmt(row.ai) + "; app " + mine("Theory") + " | " + mine("Build"));
+      const wantMath = app.dates[d] >= app.mathFrom ? "" : fmt(row.math);
+      if (wantMath !== mine("Theory") || fmt(row.ai) !== mine("Build"))
+        simDiff.push(app.dates[d] + ": plan-dates " + wantMath + " | " + fmt(row.ai) + "; app " + mine("Theory") + " | " + mine("Build"));
     }
     const lectures = new Set([].concat(...app.v2.map(r => r.items.filter(i => i.track !== "Publish").map(i => i.key))));
-    check("v2: every day from " + app.cut + " to the last lecture (" + app.dates[lastSim] + ") equals tools/plan-dates.js's simulation, track by track",
-      simDiff.length === 0 && lectures.size > 300, simDiff.length ? simDiff.length + " day(s) differ, first: " + simDiff.slice(0, 2).join("; ")
-        : (lastSim - app.cutIdx + 1) + " study days, " + lectures.size + " lectures");
+    check("v2: every day from " + app.cut + " to Plan v3 (" + app.dates[v2End] + ") equals tools/plan-dates.js's simulation, track by track (T-084: no maths from " + app.mathFrom + ")",
+      simDiff.length === 0 && lectures.size > 300 && v2End >= app.cutIdx, simDiff.length ? simDiff.length + " day(s) differ, first: " + simDiff.slice(0, 2).join("; ")
+        : (v2End - app.cutIdx + 1) + " study days, " + lectures.size + " lectures in the whole plan");
     // (c) prerequisites first. A lecture's position is (day, place in the day); a need is met by
     // its LAST part strictly before, or earlier the same day. Before the cutover: what v1 put
     // there (all but the re-scheduled Build) and the first pass the owner watched.
@@ -1499,8 +1528,10 @@ async function scenario(browser, now, state, tz) {
     let lastTheory = 0;
     app.v2.forEach(r => { if (r.items.some(i => i.track === "Theory")) lastTheory = r.d; });
     const over = [], never = [];
+    // T-084: these are v2's budgets, so they bind v2's days (before PLAN_V3_FROM); v3's day is held
+    // to its own floor and cap in the T-084 block. The video check below still walks every day.
     app.v2.forEach(r => {
-      [["Theory", 90], ["Build", r.d >= lastTheory ? 150 : 60]].forEach(([t, B]) => {
+      if (r.d < app.v3Idx) [["Theory", 90], ["Build", r.d >= lastTheory ? 150 : 60]].forEach(([t, B]) => {
         const xs = r.items.filter(i => i.track === t);
         if (!xs.length) return;
         if (xs.length === 1 && xs[0].spanN > 1) { if (EFF(xs[0].min) / xs[0].spanN > B) over.push(app.dates[r.d] + " " + t + " " + part(xs[0])); return; }
@@ -1509,8 +1540,8 @@ async function scenario(browser, now, state, tz) {
       });
       r.items.forEach(i => { if (i.optional || !i.media) never.push(app.dates[r.d] + " " + i.key + (i.optional ? " (optional)" : " (no video)")); });
     });
-    check("v2: no day is over its budget (Math & Physics 90, AI / Python 60, 150 once the math line ends)", over.length === 0,
-      over.length ? over.length + ", first: " + over.slice(0, 3).join("; ") : app.v2.length + " study days");
+    check("v2: no day is over its budget (Math & Physics 90, AI / Python 60, 150 once the math line ends; v2's days, before " + app.v3 + ")", over.length === 0,
+      over.length ? over.length + ", first: " + over.slice(0, 3).join("; ") : (app.v3Idx - app.cutIdx) + " study days");
     check("v2: an optional or video-less lecture is never scheduled", never.length === 0,
       never.length ? never.length + ", first: " + never.slice(0, 3).join("; ") : "none on " + app.v2.length + " study days");
     // (e) the backlog on the Saturday before the cutover, nothing watched since the start:
@@ -1609,6 +1640,174 @@ async function scenario(browser, now, state, tz) {
         A.lines.map(l => l.head.replace("in order", "") + ": " + l.codes.join(" > ")).join(" | "));
       check("no page errors (plan v2 pages)", errors.length === 0, errors.join(" | "));
       await ctx.close();
+    }
+  }
+
+  // ---- T-084: Plan v3 (loop/specs/T-084-plan-v3/spec.md) ----
+  // The owner, 29 Nov 2026: maths resets to Monty Hall (math130.0.5, missed on 5 Nov) on Mon 30 Nov,
+  // the day carries at least 150 minutes of lecture video, and the gates sum to 24 study-months.
+  // Each check has a planted bug in loop/specs/T-084-plan-v3/verification/plants.sh. The owner's
+  // numbers are written here and never read from app.js, so a planted constant cannot agree with
+  // itself: floor 150, cap 180, ceiling 240 (no day of four hours), the 30 Nov cutover, 5 Nov.
+  {
+    const FLOOR = 150, CAP = 180, CEIL = 240, V3_DAY = "2026-11-30", MATH_FROM = "2026-11-05", FIRST_MATH = "math130.0.5";
+    const PD = require("./plan-dates.js");
+    const { ctx, page, errors } = await scenario(browser, "2026-11-29", null);
+    const P = await page.evaluate(() => {
+      const T = window.__brickfordTest, D = window.DAR, L = {};
+      D.COURSES.forEach(c => (c.units || []).forEach((u, ui) => u.lessons.forEach((l, li) => {
+        L[c.id + "." + ui + "." + li] = { min: l.min || 0, optional: !!l.optional, media: !!(l.v || l.read || l.paper) }; })));
+      const dates = [];
+      for (let d = 0; d < 1300; d++) dates.push(T.dateForStudy(d));
+      const fmt = it => ({ key: it.pseudo ? "~" + it.short : it.cid + "." + it.ui + "." + it.li, track: it.track, dayN: it.dayN, spanN: it.spanN, pseudo: !!it.pseudo });
+      const v1 = [], now = [];
+      for (let d = 0; d < 1100; d++) { v1.push(T.scheduledV1(dates[d]).map(fmt)); now.push(T.scheduledFor(dates[d]).map(fmt)); }
+      return { L, dates, v1, now, PREREQ: D.PREREQ, V3: T.V3, months: D.GATES.map(g => g.months), targets: T.gatePlan().map(g => g.target),
+        cutIdx: T.studyIndex(T.PLAN_V2_FROM), v3Idx: T.studyIndex(T.PLAN_V3_FROM), mathIdx: T.studyIndex(T.V3_MATH_FROM),
+        planDays: T.planDays(), base: T.addStudyDays(D.START_DATE, T.planDays()), last: T.dateForStudy(T.planDays() - 1) };
+    });
+    await ctx.close();
+    check("no page errors (plan v3 scenario)", errors.length === 0, errors.join(" | "));
+    const real = d => P.now[d].filter(i => !i.pseudo);
+    const nonMath = xs => JSON.stringify(xs.filter(i => i.track !== "Theory"));
+    const mins = d => real(d).reduce((a, i) => a + (P.L[i.key].min || 50) / (i.spanN || 1), 0);
+    const v3Idx = P.dates.indexOf(V3_DAY), mathIdx = P.dates.indexOf(MATH_FROM);
+    let lastDay = v3Idx;
+    for (let d = v3Idx; d < P.now.length; d++) if (real(d).length) lastDay = d;
+    // (1) the cutover and the first maths lecture
+    const first30 = real(v3Idx).filter(i => i.track === "Theory").map(i => i.key);
+    check("T-084: Plan v3 starts Mon " + V3_DAY + " and that day's maths opens with " + FIRST_MATH + " (Monty Hall, Simpson's Paradox)",
+      P.v3Idx === v3Idx && P.mathIdx === mathIdx && first30[0] === FIRST_MATH, "v3 at study index " + P.v3Idx + " (" + P.dates[P.v3Idx] + "), maths on 30 Nov: " + first30.join(", "));
+    // (2) the floor and the cap, every v3 study day to the last lecture
+    const low = [], high = [], huge = [];
+    for (let d = v3Idx; d <= lastDay; d++) {
+      const m = mins(d), xs = real(d);
+      if (m < FLOOR && d < lastDay) low.push(P.dates[d] + " " + Math.round(m));
+      if (m > CEIL) huge.push(P.dates[d] + " " + Math.round(m));
+      if (m > CAP && !(xs.length === 1)) {
+        // Over the cap only when no whole-lecture day in [floor, cap] exists: dropping the last lecture
+        // any line started that day (a continuing part cannot be dropped) leaves it under the floor.
+        const droppable = ["Theory", "Build", "Publish"].map(t => xs.filter(i => i.track === t && !(i.dayN > 1)).pop()).filter(Boolean);
+        const spare = droppable.filter(i => m - (P.L[i.key].min || 50) / (i.spanN || 1) >= FLOOR);
+        if (spare.length || !droppable.length) high.push(P.dates[d] + " " + Math.round(m) + (spare.length ? " (could drop " + spare[0].key + ")" : ""));
+      }
+    }
+    const all = []; for (let d = v3Idx; d <= lastDay; d++) all.push(mins(d));
+    const srt = all.slice().sort((a, b) => a - b);
+    check("T-084: every v3 study day has at least " + FLOOR + " minutes of lecture video while lectures remain (spans by share; the last lecture day excepted)",
+      low.length === 0 && lastDay > v3Idx + 100, low.length ? low.length + " under, first: " + low.slice(0, 4).join("; ") :
+        (lastDay - v3Idx + 1) + " study days " + V3_DAY + " .. " + P.dates[lastDay] + ", min " + Math.round(srt[0]) + " (the last day), median " + Math.round(srt[srt.length >> 1]) + ", max " + Math.round(srt[srt.length - 1]));
+    check("T-084: no v3 day is over " + CAP + " minutes unless it must be (one lecture alone, or no whole-lecture day reaches " + FLOOR + " without it), and none reaches " + CEIL,
+      high.length === 0 && huge.length === 0, high.length || huge.length ? high.concat(huge).slice(0, 4).join("; ") :
+        all.filter(m => m > CAP).length + " day(s) over " + CAP + ", each minimal; max " + Math.round(srt[srt.length - 1]));
+    // (3) each line is its v2 order from the 30 Nov start point, prerequisite-sorted, nothing skipped or duplicated
+    const sim = PD.simulate({ days: P.v1.slice(0, P.cutIdx).map((xs, d) => ({ d, iso: P.dates[d], items: xs.filter(i => !i.pseudo).map(i => ({ key: i.key, track: i.track })) })), dates: P.dates, cutIdx: P.cutIdx }, true);
+    const ok = k => !P.L[k].optional && P.L[k].media;
+    const want = { Theory: [], Build: [], Publish: [] }, seen = new Set();
+    const put = (t, k) => { if (!seen.has(k) && ok(k)) { seen.add(k); want[t].push(k); } };
+    for (let d = mathIdx; d < P.cutIdx; d++) P.v1[d].forEach(i => { if (!i.pseudo && i.track === "Theory") put("Theory", i.key); });
+    sim.schedule.forEach(r => r.math.forEach(i => put("Theory", i.x.key)));
+    sim.schedule.forEach(r => { if (r.d >= v3Idx) r.ai.forEach(i => put("Build", i.x.key)); });
+    for (let d = v3Idx; d < P.v1.length; d++) P.v1[d].forEach(i => { if (!i.pseudo && i.track === "Publish") put("Publish", i.key); });
+    const needOf = k => (P.PREREQ[k] || {}).needs || [];
+    Object.keys(want).forEach(t => {          // stable: the first lecture whose in-line needs are placed
+      const inL = new Set(want[t]), done = new Set(), out = [], rest = want[t].slice();
+      while (rest.length) { let i = rest.findIndex(k => needOf(k).every(n => !inL.has(n) || done.has(n))); if (i < 0) i = 0; const k = rest.splice(i, 1)[0]; done.add(k); out.push(k); }
+      want[t] = out;
+    });
+    const got = { Theory: [], Build: [], Publish: [] }, parts = {}, firstAt = {}, lastAt = {};
+    for (let d = v3Idx; d <= lastDay; d++) real(d).forEach((i, pos) => {
+      if (!got[i.track]) return;
+      (parts[i.key] = parts[i.key] || []).push([d, i.dayN, i.spanN]);
+      if (!(i.dayN > 1)) { got[i.track].push(i.key); firstAt[i.key] = [d, pos, i.track]; }
+      if (!(i.spanN > 1) || i.dayN === i.spanN) lastAt[i.key] = [d, pos, i.track];
+    });
+    const seqBad = Object.keys(want).filter(t => JSON.stringify(want[t]) !== JSON.stringify(got[t]));
+    check("T-084: each line's v3 sequence is its v2 order from the 30 Nov start (maths from " + FIRST_MATH + "), sorted only so no lecture precedes an in-line need",
+      seqBad.length === 0 && want.Theory[0] === FIRST_MATH && want.Theory.length > 200 && want.Build.length > 100 && want.Publish.length > 50,
+      seqBad.length ? seqBad.map(t => { const i = want[t].findIndex((k, j) => k !== got[t][j]); return t + " differs at " + i + ": want " + want[t][i] + ", got " + got[t][i]; }).join("; ")
+        : "maths " + got.Theory.length + " from " + got.Theory[0] + ", AI / Build " + got.Build.length + " from " + got.Build[0] + ", Storytelling " + got.Publish.length + " from " + got.Publish[0]);
+    const dup = Object.keys(parts).filter(k => { const ps = parts[k]; if (ps.length === 1) return !!(ps[0][2] > 1) && ps[0][2] !== 1; const n = ps[0][2]; return !(n === ps.length && ps.every((p, j) => p[1] === j + 1 && p[2] === n && (!j || p[0] > ps[j - 1][0]))); });
+    check("T-084: nothing in v3 is scheduled twice: a lecture is one whole day, or parts 1..n of n on successive days", dup.length === 0 && Object.keys(parts).length > 400,
+      dup.length ? dup.length + ", first: " + dup.slice(0, 3).map(k => k + " " + JSON.stringify(parts[k])).join("; ") : Object.keys(parts).length + " lectures");
+    const early = [];
+    Object.keys(firstAt).forEach(k => needOf(k).forEach(n => {
+      if (!lastAt[n]) { if (firstAt[n]) early.push(k + " needs " + n + " (never finished)"); return; }   // not in v3: before the cutover
+      const a = lastAt[n], b = firstAt[k];
+      if (!(a[0] < b[0] || (a[0] === b[0] && a[2] === b[2] && a[1] < b[1]))) early.push(k + " on " + P.dates[b[0]] + " needs " + n + " (done " + P.dates[a[0]] + ")");
+    }));
+    check("T-084: no v3 lecture comes before one of its needs (another line's: an earlier day; its own: earlier in the line)", early.length === 0 && Object.keys(firstAt).length > 400,
+      early.length ? early.length + ", first: " + early.slice(0, 3).join("; ") : Object.keys(firstAt).length + " lectures, every need met first");
+    // (4) before 5 Nov byte-identical (v1, unchanged); 5-29 Nov: no maths, every other item as before
+    const preBad = [], winBad = [];
+    for (let d = 0; d < mathIdx; d++) if (JSON.stringify(P.now[d]) !== JSON.stringify(P.v1[d])) preBad.push(P.dates[d]);
+    for (let d = mathIdx; d < v3Idx; d++) {
+      if (P.now[d].some(i => i.track === "Theory")) { winBad.push(P.dates[d] + " has maths"); continue; }
+      if (d < P.cutIdx) { if (nonMath(P.now[d]) !== nonMath(P.v1[d])) winBad.push(P.dates[d] + " (v1 day) differs"); continue; }
+      const row = sim.schedule.find(r => r.d === d) || { ai: [] };
+      const build = P.now[d].filter(i => i.track === "Build" && !i.pseudo).map(i => i.key + (i.spanN > 1 ? "#" + i.dayN + "/" + i.spanN : "")).join(" ");
+      const pub = JSON.stringify(P.now[d].filter(i => i.track === "Publish")), pub1 = JSON.stringify(P.v1[d].filter(i => i.track === "Publish"));
+      if (build !== row.ai.map(i => i.x.key + (i.n > 1 ? "#" + i.k + "/" + i.n : "")).join(" ") || pub !== pub1) winBad.push(P.dates[d] + " (v2 day) differs");
+    }
+    check("T-084: every date before " + MATH_FROM + " schedules exactly what v1 did (byte-identical)", preBad.length === 0 && mathIdx > 10,
+      preBad.length ? preBad.length + ", first " + preBad[0] : mathIdx + " study days");
+    check("T-084: " + MATH_FROM + " .. 29 Nov owe no maths, and every other item on them is what main scheduled (v1 days, then v2's AI / Build; Storytelling unchanged)",
+      winBad.length === 0 && v3Idx - mathIdx === 21, winBad.length ? winBad.slice(0, 4).join("; ") : (v3Idx - mathIdx) + " study days, " +
+        (function () { let n = 0; for (let d = mathIdx; d < v3Idx; d++) n += P.v1[d].filter(i => i.track === "Theory" && !i.pseudo).length; return n; })() + " maths items v1 / v2 had there (v2's own counted on its days by the v2 simulation)");
+    // (5) the app equals plan-dates.js's v3 simulation, day by day
+    const v3sim = PD.simulateV3({ days: P.v1.slice(0, 1094).map((xs, d) => ({ d, iso: P.dates[d], items: xs.filter(i => !i.pseudo).map(i => ({ key: i.key, track: i.track })) })),
+      dates: P.dates, cutIdx: P.cutIdx, v3Idx: P.v3Idx, mathIdx: P.mathIdx }, sim, P.V3);
+    const simBad = [];
+    const simLast = v3sim.schedule[v3sim.schedule.length - 1].d;
+    for (let d = v3Idx; d <= Math.max(simLast, lastDay); d++) {
+      const r = v3sim.schedule.find(x => x.d === d) || { Theory: [], Build: [], Publish: [] };
+      ["Theory", "Build", "Publish"].forEach(t => {
+        const a = r[t].map(i => i.x.key + (i.n > 1 ? "#" + i.k + "/" + i.n : "")).join(" ");
+        const b = real(d).filter(i => i.track === t).map(i => i.key + (i.spanN > 1 ? "#" + i.dayN + "/" + i.spanN : "")).join(" ");
+        if (a !== b) simBad.push(P.dates[d] + " " + t + ": plan-dates " + (a || "-") + " | app " + (b || "-"));
+      });
+    }
+    check("T-084: every v3 day equals tools/plan-dates.js's v3 simulation, line by line (" + V3_DAY + " .. " + P.dates[simLast] + ")",
+      simBad.length === 0 && simLast === lastDay, simBad.length ? simBad.length + " differ, first: " + simBad.slice(0, 2).join("; ") : (simLast - v3Idx + 1) + " study days");
+    // (6) the gates: 24 study-months, the baseline 730 study days on, and a fresh plan lands on it
+    check("T-084: the gates sum to 24 study-months (2/4/5/4/9), the plan is " + PLAN_DAYS + " study days, its last day " + DAY_LAST + " and the baseline " + BASELINE,
+      P.months.reduce((a, m) => a + m, 0) === 24 && JSON.stringify(P.months) === "[2,4,5,4,9]" && P.planDays === PLAN_DAYS && P.last === DAY_LAST && P.base === BASELINE,
+      "months " + P.months.join("/") + ", planDays " + P.planDays + ", last " + P.last + ", baseline " + P.base);
+    check("T-084: with no gate passed the last gate's target is the baseline (on baseline, not a day behind)", P.targets[P.targets.length - 1] === P.base,
+      "targets " + P.targets.join(" ") + "; baseline " + P.base);
+    {
+      const fs = require("fs"), ROOT = path.resolve(__dirname, "..");
+      const files = ["platform/js/app.js"];
+      const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).forEach(e => { const p = dir + "/" + e.name; if (e.isDirectory()) walk(p); else if (/\.dart$/.test(e.name)) files.push(p); });
+      walk("app/lib");
+      const hits = [];
+      files.forEach(f => fs.readFileSync(path.join(ROOT, f), "utf8").split("\n").forEach((line, i) => { if (/\b109[34]\b/.test(line)) hits.push(f + ":" + (i + 1)); }));
+      check("T-084: no hard-coded 1094 / 1093 left in the app's code (app.js and app/lib/**/*.dart); the plan's length is derived from the gate sum",
+        hits.length === 0 && files.length > 10, hits.length ? hits.join(", ") : files.length + " files");
+    }
+    // (7) owed in v3: a maths date frozen on 5-29 Nov (as the owner's device has them, T-074) is not trusted,
+    // so Monty Hall is due on 30 Nov; nothing owed is maths due 5-29 Nov; a Saturday owes nothing new.
+    {
+      const lessons = { "math130.0.5": { scheduledFor: MATH_FROM }, "math110.1.3": { scheduledFor: "2026-11-06" } };
+      const at = {};
+      for (const day of ["2026-12-01", "2026-12-04", "2026-12-05", "2026-12-06"]) {
+        const sc = await scenario(browser, day, { studyDays: [START], lessons });
+        at[day] = await sc.page.evaluate(() => { const T = window.__brickfordTest; return { owed: T.owedList(), n: T.backlogCount(), sat: T.dayStatus("2026-12-05"), satSched: T.scheduledFor("2026-12-05").length }; });
+        at[day].errors = sc.errors;
+        await sc.ctx.close();
+      }
+      const tue = at["2026-12-01"], mh = tue.owed.find(e => e.k === FIRST_MATH), lu = tue.owed.find(e => e.k === "math110.1.3");
+      const mathWin = [].concat(...Object.values(at).map(a => a.owed.filter(e => /^(math|phys)/.test(e.k) && e.due >= MATH_FROM && e.due < V3_DAY)));
+      check("T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 1 Dec, " + FIRST_MATH + " is due " + V3_DAY + " and 1 day late, and nothing owed is maths due 5-29 Nov",
+        mh && mh.due === V3_DAY && mh.late === 1 && lu && lu.due === V3_DAY && mathWin.length === 0,
+        (mh ? FIRST_MATH + " due " + mh.due + " late " + mh.late : FIRST_MATH + " not owed") + "; " + (lu ? "math110.1.3 due " + lu.due : "math110.1.3 not owed") + "; maths owed 5-29 Nov: " + (mathWin.map(e => e.k + "@" + e.due).join(" ") || "none"));
+      const fri = at["2026-12-04"], sat = at["2026-12-05"], sun = at["2026-12-06"];
+      const satKeys = sat.owed.map(e => e.k).join(" "), sunOld = sun.owed.filter(e => e.due < "2026-12-06").map(e => e.k).join(" ");
+      check("T-084: in v3 a Saturday schedules nothing, reads rest, and owes nothing new (its list is Friday's, all late; Sunday's adds only Sunday's own)",
+        sat.satSched === 0 && sun.sat === "rest" && satKeys === sunOld && sat.n === sat.owed.length && sun.n === sat.n &&
+          fri.owed.filter(e => e.late > 0).length === fri.n && sat.owed.length === fri.owed.length,
+        "Fri owed " + fri.owed.length + " (late " + fri.n + "), Sat " + sat.owed.length + " (late " + sat.n + "), Sun late " + sun.n + ", Sat status on Sun " + sun.sat);
+      check("no page errors (plan v3 owed)", Object.values(at).every(a => a.errors.length === 0), [].concat(...Object.values(at).map(a => a.errors)).join(" | "));
     }
   }
 

@@ -2190,7 +2190,10 @@
     if (iso > today) return "upcoming";
     if (iso === today) return "today";
     // T-067 step 3: an optional lecture is never owed, so it cannot leave a day missed or partial.
-    const sched = realSched(iso).filter(it => !it.l.optional);
+    // T-084: nor can a day whose every lecture is optional (Fri 20 Nov, once its maths was dropped):
+    // it owes nothing, so it does not fall through to the activity reading below.
+    const real = realSched(iso), sched = real.filter(it => !it.l.optional);
+    if (real.length && !sched.length) return "completed";
     if (sched.length) {
       const done = sched.filter(schedDone).length;
       if (done === sched.length) return "completed";

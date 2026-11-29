@@ -2365,8 +2365,12 @@ async function scenario(browser, now, state, tz) {
     {
       const FRI = "2026-11-27", SUN = "2026-11-29", THU = "2026-11-26";
       const pr = await scenario(browser, SUN, { studyDays: [FRI] });
-      const k = (await pr.page.evaluate(() => window.__brickfordTest.owedList()))[0].k;
+      const first = (await pr.page.evaluate(() => window.__brickfordTest.owedList()))[0];
       await pr.ctx.close();
+      // T-084: a Friday that owes nothing (a planted bug can empty it) fails here instead of throwing.
+      if (!first) check("T-079 (3): the Friday fixture owes a lecture to freeze", false, "nothing owed from " + FRI);
+      else {
+      const k = first.k;
       const s = await scenario(browser, SUN, { studyDays: [FRI], lessons: { [k]: { scheduledFor: THU } } });
       const r = await expectOwed(s.page, FRI, SUN, { [k]: THU });
       const e = r.got.find(x => x.k === k) || {};
@@ -2374,6 +2378,7 @@ async function scenario(browser, now, state, tz) {
         r.bad.length === 0 && e.due === THU && e.late === 2 && r.got[0].k === k, r.bad.slice(0, 3).join("; ") || JSON.stringify(e));
       check("no page errors (T-079 frozen)", s.errors.length === 0, s.errors.join(" | "));
       await s.ctx.close();
+      }
     }
   }
 

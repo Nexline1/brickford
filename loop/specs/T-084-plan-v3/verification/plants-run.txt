@@ -1,0 +1,66 @@
+plants against /home/user/bf-T-084 (43ea8c1)
+sha256 before:
+  117839c20eb8a9a851a0ab54e787ff760df5267e2393a871c5636c925a783ddf  platform/js/app.js
+  6b26af921a9dbcb96a40c442bce645a011e80db31391e76bed149e79750da5f0  platform/data/curriculum.js
+  81714037ce40c4e3d95f2092ee79410f9af0345facfe685129de1e4851f24dab  app/lib/engine/engine.dart
+== plant floor-120 -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084: every v3 study day has at least 150 minutes of lecture video while lectures remain (spans by share; the last lecture day excepted) — 109 under, first: 2026-11-30 128; 2026-12-02 140; 2026-12-03 135; 2026-12-06 149
+  FAIL  T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 1 Dec, math130.0.5 is due 2026-11-30 and 1 day late, and nothing owed is maths due 5-29 Nov — math130.0.5 due 2026-11-30 late 1; math110.1.3 due 2026-12-01; maths owed 5-29 Nov: none
+2 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant maths-from-130-0-6 -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084: Plan v3 starts Mon 2026-11-30 and that day's maths opens with math130.0.5 (Monty Hall, Simpson's Paradox) — v3 at study index 38 (2026-11-30), maths on 30 Nov: math110.1.3, math120.1.2
+  FAIL  T-084: each line's v3 sequence is its v2 order from the 30 Nov start (maths from math130.0.5), sorted only so no lecture precedes an in-line need — Theory differs at 0: want math130.0.5, got math110.1.3
+  FAIL  T-084: every v3 day equals tools/plan-dates.js's v3 simulation, line by line (2026-11-30 .. 2027-06-18) — 305 differ, first: 2026-11-30 Theory: plan-dates math130.0.5 math110.1.3 | app math110.1.3 math120.1.2; 2026-12-01 Theory: plan-dates math120.1.
+  FAIL  T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 1 Dec, math130.0.5 is due 2026-11-30 and 1 day late, and nothing owed is maths due 5-29 Nov — math130.0.5 not owed; math110.1.3 due 2026-11-30; maths owed 5-29 Nov: none
+4 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant drop-all-tracks -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-056 r2: the Library's six Sunday revision tiles are the revision weeks, each its range and its lecture count (34, 19, 11, 0, 0, 0) — [["../revision/week-01.pdf","Week 1","16–23 Oct · 34 lectures"],["../revision/week-02.pdf","Week 2","25–30 Oct
+  FAIL  Publish anchor: a Friday schedules no Publish item (its rep is the work), and a Saturday schedules nothing — 4 Fridays; Saturday 0 items
+  FAIL  Publish anchor: on a Sunday clock the past is the fixed plan and the work-ahead still re-anchors after today — after 2026-11-08: [], expected from Publish:spch100.4.5
+  FAIL  Publish anchor: on a Monday clock the past is the fixed plan and the work-ahead still re-anchors after today — after 2026-11-09: [], expected from Publish:spch100.4.5
+  FAIL  v2: every date before 2026-11-22 schedules exactly what main scheduled (2 states x 4 clocks; T-084: no maths from 2026-11-05) — 112 differ, first: empty @ 2026-11-19 2026-11-05: main Build:ai200.1.5@2/2 Publish:spch100.2.10 | now -; empty @ 2026-11-1
+  FAIL  v2: every day from 2026-11-22 to Plan v3 (2026-11-29) equals tools/plan-dates.js's simulation, track by track (T-084: no maths from 2026-11-05) — 7 day(s) differ, first: 2026-11-22: plan-dates  | cs100.0.3#1/2; app  | ; 2026-11-23: plan-dates  | cs10
+  FAIL  v2: no lecture is scheduled before one of its needs — 3, first: cs100.0.5 on 2026-11-30 needs cs100.0.4 (never scheduled); cs100.2.1 on 2026-12-02 needs cs100.2.0 (never scheduled); ai210.0.0 on 2027-01-24 needs cs100.0.4 (never scheduled)
+  FAIL  T-067: an optional lecture is never owed, a past v1 day included (backlogCount 0, firstOwed none, its days completed) — optional on the v1 days:  (first on undefined); 63 others watched; owed 0, first owed null, 19 Nov missed, 20 Nov partial
+  exit 2 (NOT CAUGHT)
+== plant arrival-18 -> node tools/verify-logic.js 
+  restored platform/data/curriculum.js (cmp identical)
+  FAIL  T-084: the gates sum to 24 study-months (2/4/5/4/9), the plan is 730 study days, its last day 2029-02-13 and the baseline 2029-02-14 — months 2/4/5/4/18, planDays 1003, last 2029-12-28, baseline 2029-12-30
+1 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant cap-ignored -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084: no v3 day is over 180 minutes unless it must be (one lecture alone, or no whole-lecture day reaches 150 without it), and none reaches 240 — 2026-12-02 184 (could drop cs100.2.1); 2026-12-03 182 (could drop spch100.4.8); 2026-12-14 205 (could d
+1 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant frozen-date-trusted -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 1 Dec, math130.0.5 is due 2026-11-30 and 1 day late, and nothing owed is maths due 5-29 Nov — math130.0.5 due 2026-11-05 late 22; math110.1.3 due 2026-11-06; maths owed 5-29 Nov: math130.0
+1 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant optional-day-missed -> node tools/verify-logic.js 
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-067: an optional lecture is never owed, a past v1 day included (backlogCount 0, firstOwed none, its days completed) — optional on the v1 days: ai200.2.0 (first on 2026-11-19); 78 others watched; owed 0, first owed null, 19 Nov completed, 20 Nov par
+1 of 313 invariant(s) FAILED
+  exit 1 (caught, as required)
+== plant dart-floor -> node tools/verify-app.js --no-plants
+  restored app/lib/engine/engine.dart (cmp identical)
+  FAIL  parity: empty @ 2026-11-04: scheduledFor + dayStatus on 1284 dates, lessonCleared, grandfathered, streak, backlog — 171 differ; sched / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:spch100.4.8", dart "Theory:math110.
+  FAIL  parity: empty, clock walked over 1284 dates: studyAnchor, scheduledFor(today), streak, backlogCount — 171 differ; today / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:spch100.4.8", dart "Theory:math110.1.4 Build:cs10
+  FAIL  parity: before the start @ 2026-10-10: scheduledFor + dayStatus on 1284 dates, lessonCleared, grandfathered, streak, backlog — 171 differ; sched / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:spch100.4.8", dart "Theo
+  FAIL  parity: before the start, clock walked over 1284 dates: studyAnchor, scheduledFor(today), streak, backlogCount — 171 differ; today / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:spch100.4.8", dart "Theory:math110.1.4
+  FAIL  parity: owner (days 1-8 watched before the gate) @ 2026-10-25: scheduledFor + dayStatus on 1284 dates, lessonCleared, grandfathered, streak, backlog — 171 differ; sched / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:
+  FAIL  parity: owner (days 1-8 watched before the gate), clock walked over 1284 dates: studyAnchor, scheduledFor(today), streak, backlogCount — 369 differ; today / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Publish:spch100.4.8", 
+  FAIL  parity: gate (watched before and after, quizzes, seals, streakFrom) @ 2026-11-04: scheduledFor + dayStatus on 1284 dates, lessonCleared, grandfathered, streak, backlog — 171 differ; sched / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:s
+  FAIL  parity: gate (watched before and after, quizzes, seals, streakFrom), clock walked over 1284 dates: studyAnchor, scheduledFor(today), streak, backlogCount — 369 differ; today / 2026-12-02: js "Theory:math110.1.4 Build:cs100.2.1 Publish:spch100.4.7 Pub
+  exit 1 (caught, as required)
+sha256 after:
+  117839c20eb8a9a851a0ab54e787ff760df5267e2393a871c5636c925a783ddf  platform/js/app.js
+  6b26af921a9dbcb96a40c442bce645a011e80db31391e76bed149e79750da5f0  platform/data/curriculum.js
+  81714037ce40c4e3d95f2092ee79410f9af0345facfe685129de1e4851f24dab  app/lib/engine/engine.dart
+1 plant(s) not caught

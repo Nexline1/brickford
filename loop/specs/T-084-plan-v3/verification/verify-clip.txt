@@ -1,0 +1,17 @@
+
+KNOWN (baselined, owned by a fix item) — item, element, root@width, routes
+  T-003  button#timerStop.btn.ghost           24px@320 24px@768; /diag/diag-la
+  T-003  div#diagTimer.timer                  24px@320 24px@1024; /diag/diag-la
+  T-003  div#drillMount                       24px@320 24px@390; /drill /drill~num
+  T-003  div#quizMount                        24px@320 24px@390; /quiz/linear-algebra /quiz/linear-algebra~num
+  T-003  div                                  24px@320 24px@768; /diag/diag-la
+  T-003  div.card                             24px@320; /diag/diag-la
+  T-003  div.card.q-card.view-enter           24px@320 24px@390; /quiz/linear-algebra /drill /quiz/linear-algebra~num /drill~num
+  T-003  div.grid.cols-2                      24px@320; /diag/diag-la
+  T-003  div.shell                            24px@320 24px@390; /quiz/linear-algebra /drill /quiz/linear-algebra~num /drill~num
+  T-003  div.view-enter                       24px@320 24px@390; 5 routes
+  T-003  main#view.main                       24px@320 24px@390; /quiz/linear-algebra /drill /quiz/linear-algebra~num /drill~num
+  T-003  sideways-scroll                      24px@320 24px@390; /quiz/linear-algebra /drill /quiz/linear-algebra~num /drill~num
+  T-003  td                                   24px@320; /electives
+
+PASS — 0 new, 0 stale, 59 known (T-003 59); 924 renders: 32 routes × 2 states + 2 numeric draws, × 7 widths × roots 16/24px (110746 element measurements)

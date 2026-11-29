@@ -1,0 +1,25 @@
+   1536px  sidebar shown, column 322-1338, with the rail 322-1164
+   1440px  sidebar shown, column 322-1338, with the rail 322-1068
+   1370px  sidebar shown, column 319-1302, with the rail 319-1002
+   1280px  sidebar shown, column 314-1216, with the rail 314-916
+   1100px  sidebar shown, column 305-1045, with the rail 305-745
+   1040px  sidebar shown, column 302-988, with the rail 302-688
+    900px  sidebar shown, column 295-855
+    861px  sidebar shown, column 293-818
+   1370px  sidebar survives being navigated by
+   1040px  sidebar survives being navigated by
+    320px  no drawer; tabs Today/Courses/Practice/Week/More; 13 of 13 routes reachable, Settings in More
+    390px  no drawer; tabs Today/Courses/Practice/Week/More; 13 of 13 routes reachable, Settings in More
+    430px  no drawer; tabs Today/Courses/Practice/Week/More; 13 of 13 routes reachable, Settings in More
+    768px  no drawer; tabs Today/Courses/Practice/Week/More; 13 of 13 routes reachable, Settings in More
+    860px  no drawer; tabs Today/Courses/Practice/Week/More; 13 of 13 routes reachable, Settings in More
+    320px  frame clears the page on 25 routes (menu button, tab bar, and the Next card on 0)
+    390px  frame clears the page on 25 routes (menu button, tab bar, and the Next card on 0)
+    430px  frame clears the page on 25 routes (menu button, tab bar, and the Next card on 0)
+    768px  frame clears the page on 25 routes (menu button, tab bar, and the Next card on 0)
+    860px  frame clears the page on 25 routes (menu button, tab bar, and the Next card on 0)
+    390px  every control reaches 44x44 on 25 routes
+  320/390px  roots 16/24  all 56 tab checks passed
+  844x390  insets 47/47/21  all 11 landscape checks passed (capsule, tabs, Next card on 1 routes)
+
+PASS — shell intact across 8 desktop widths x 13 routes and 5 phone widths, frame clear on 25 routes, phone landscape inside the safe-area insets on 3 routes (1211 checks)

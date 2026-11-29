@@ -1475,9 +1475,12 @@ const T26_STUDY = (() => {
 // A rest day counts as the study day before it; anything up to the start is 0.
 const t26Pos = iso => { let n = 0; for (let i = 0; i < T26_STUDY.length && T26_STUDY[i] <= iso; i++) n = i; return n; };
 const T26_GATES = (() => {
-  let base = CURRICULUM.START_DATE;
+  // T-084: a gate's length is round(cum x 30.4) - round(previous cum x 30.4) (app.js gatePlan).
+  let base = CURRICULUM.START_DATE, cum = 0;
   return CURRICULUM.GATES.map(g => {
-    const target = T26_STUDY[T26_STUDY.indexOf(base) + Math.round(g.months * 30.4)];
+    const len = Math.round((cum + g.months) * 30.4) - Math.round(cum * 30.4);
+    cum += g.months;
+    const target = T26_STUDY[T26_STUDY.indexOf(base) + len];
     base = target;
     return { n: g.n, label: g.label, req: g.req, target };
   });

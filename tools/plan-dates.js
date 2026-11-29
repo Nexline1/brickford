@@ -365,8 +365,8 @@ if (require.main === module) (async () => {
   const notScheduledOld = L.filter(x => x.real && oldLast[x.key] == null).map(x => x.key);
 
   // ---- gates ----
-  const months = D.GATES.map(g => Math.round(g.months * 30.4));
-  const gateA = []; { let b = 0; months.forEach(m => { b += m; gateA.push(b); }); }
+  // T-084: cumulative months rounded at each boundary, as app.js gatePlan now rounds them.
+  const gateA = []; { let c = 0; D.GATES.forEach(g => { c += g.months; gateA.push(Math.round(c * 30.4)); }); }
   // dateForStudy(i) for i = cumulative is addStudyDays(START, cumulative), START being study day 0
 
   const runs = { core: simulate(app, false), plus: simulate(app, true) };

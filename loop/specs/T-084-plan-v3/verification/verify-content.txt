@@ -3,9 +3,7 @@ SPCH 100: 170 lessons, 46.4 h of video — A1 3.33h, A2 1.23h, A3 5.47h, A4 4.12
 SPCH check options: answer unique longest in 91 of 513 (17.7%), unique shortest in 92 (17.9%); bound 171
 SPCH attributions: 558 names in lessons, 266 credits with sources checked
 T-067 Plan v2: 683 lectures in the map, 739 edges, no cycle; 513 keys in the curriculum ledger; 14 optional
-  FAIL T-067 practice: 2026-12-06 math120.1.5 is scheduled within 14 days of 2026-12-06 and has practice items
-  FAIL T-067 practice: 2026-12-07 math110.1.7 is scheduled within 14 days of 2026-12-06 and has practice items
-T-067 practice: 164 items on 63 lectures (98 numeric, 8 output, 48 worked, 10 write); 133 answers recomputed, 8 reference solutions run with python3 (numpy not importable: 1 item(s) checked by their list restatement; torch not importable: 1 item(s) checked by their list restatement); 281 of 335 core maths/physics lectures still without items; 17 lectures in the 14 days from 2026-12-06, all covered
-  by course: math110 54 numeric/25 worked/2 output, math120 37 numeric/16 worked, math130 4 numeric/2 worked, phys100 3 numeric/1 worked, ai200 5 write, cs100 6 output/4 worked/5 write
+T-067 practice: 170 items on 65 lectures (102 numeric, 8 output, 50 worked, 10 write); 139 answers recomputed, 8 reference solutions run with python3 (numpy not importable: 1 item(s) checked by their list restatement; torch not importable: 1 item(s) checked by their list restatement); 279 of 335 core maths/physics lectures still without items; 17 lectures in the 14 days from 2026-12-06, all covered
+  by course: math110 56 numeric/26 worked/2 output, math120 39 numeric/17 worked, math130 4 numeric/2 worked, phys100 3 numeric/1 worked, ai200 5 write, cs100 6 output/4 worked/5 write
 
-2 of 50019 checks FAILED
+PASS — 50106 checks, 54 problem sets and labs unlocked by a real lecture, 14 numeric answers recomputed, 170 drills, 12 concepts, 12 figures, 3 interactive, 455 lecture summaries (491 numerics recomputed), 40 questions gated (210 untagged), lecture quizzes AI 200 9/20, AI 210 8/8, AI 300 0/16, AI 310 23/23, RES 400 1/18

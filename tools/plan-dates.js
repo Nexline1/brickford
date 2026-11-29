@@ -11,7 +11,14 @@
 //   5. rewrites the generated sections (between <!-- BEGIN GENERATED --> and
 //      <!-- END GENERATED -->) of audit.md, prerequisites.md, sequence.md, dates.md.
 //
-//   node tools/plan-dates.js
+//   node tools/plan-dates.js           T-084: writes loop/specs/T-084-plan-v3/dates.md (Plan v3)
+//   node tools/plan-dates.js --t067    also rewrites T-067's generated sections (audit.md,
+//                                      prerequisites.md, sequence.md, dates.md, dates.json)
+//
+// T-084: T-067's files are the record of the 12 Nov Plan v2 decision, and their gate table was
+// "unchanged" against the 2/4/6/6/18 gates; the owner has since shrunk the gates (29 Nov), so a
+// plain run leaves them as they are rather than re-date that table. prerequisites.json is the map's
+// source (verify-content compares it with platform/data/prerequisites.js) and is always written.
 //
 // Deterministic: fixed clock, fresh browser state, no network.
 //
@@ -128,7 +135,8 @@ async function readApp() {
     }
     const dates = [];
     for (let d = 0; d < 1300; d++) dates.push(T.dateForStudy(d));
-    return { days, dates, cutIdx: T.studyIndex(cut) };
+    // T-084: Plan v3's cutover and the first maths day it re-schedules.
+    return { days, dates, cutIdx: T.studyIndex(cut), v3Idx: T.studyIndex(T.PLAN_V3_FROM), mathIdx: T.studyIndex(T.V3_MATH_FROM), V3: T.V3 };
   }, { cut: CUTOVER });
   await browser.close();
   return out;
@@ -243,8 +251,92 @@ function simulate(app, withAdditions) {
   return { schedule, doneDay, jumps, left, papers, paperEnd };
 }
 
+// ---------------- v3 simulation (T-084) ----------------
+// The rules app.js planV3 states, simulated from this file's own inputs: the OLD (v1) days the
+// real app gives, the v2 simulation above, the lesson data and the prerequisite map built here.
+// verify-logic holds the app equal to it day by day.
+//   lines: maths = every Theory lecture from V3_MATH_FROM on (v1's days, then v2's line), Build =
+//   v2's line from the v3 cutover's day, Storytelling = the speech lectures v1 gives from that day;
+//   each stably sorted so no lecture precedes an in-line need. A day carries each line's next
+//   lecture (ready, and under the cap), then fills from the line furthest behind its v2 share
+//   (90 / 60 / 40) until it reaches the floor; a lecture over 120 min spans ceil(min/120) days.
+//   No choice in [floor, cap]: the smallest total over the floor, under the ceiling.
+const V3_SHARE = { Theory: V2.MATH, Build: V2.AI, Publish: 40 };
+const V3_TRACKS = ["Theory", "Build", "Publish"];
+const lessonData = k => { const [cid, ui, li] = k.split("."); const c = D.COURSES.find(x => x.id === cid); return c.units[+ui].lessons[+li]; };
+const schedulable = k => { const l = lessonData(k); return !l.optional && !!(l.v || l.read || l.paper); };
+function simulateV3(app, v2run, V3, floor) {
+  const FLOOR = floor || V3.FLOOR;
+  const cut = app.v3Idx, from = app.mathIdx;
+  const dow = iso => new Date(iso + "T00:00:00Z").getUTCDay();
+  const lines = { Theory: [], Build: [], Publish: [] }, seen = new Set();
+  const add = (t, k) => { if (seen.has(k) || !schedulable(k)) return; seen.add(k); lines[t].push({ key: k, min: lessonData(k).min || 50 }); };
+  app.days.filter(x => x.d >= from && x.d < app.cutIdx).forEach(x => x.items.forEach(i => { if (i.track === "Theory") add("Theory", i.key); }));
+  v2run.schedule.forEach(row => row.math.forEach(i => add("Theory", i.x.key)));
+  v2run.schedule.forEach(row => { if (row.d >= cut) row.ai.forEach(i => add("Build", i.x.key)); });
+  app.days.filter(x => x.d >= cut).forEach(x => x.items.forEach(i => { if (i.track === "Publish") add("Publish", i.key); }));
+  const need = k => needs[k] || [];
+  for (const t of V3_TRACKS) {
+    const inLine = new Set(lines[t].map(e => e.key)), placed = new Set(), out = [], rest = lines[t].slice();
+    while (rest.length) {
+      let i = rest.findIndex(e => need(e.key).every(n => !inLine.has(n) || placed.has(n)));
+      if (i < 0) i = 0;
+      const e = rest.splice(i, 1)[0]; placed.add(e.key); out.push(e);
+    }
+    lines[t] = out;
+  }
+  const lineOf = {};
+  V3_TRACKS.forEach(t => lines[t].forEach(e => { lineOf[e.key] = t; }));
+  const at = { Theory: 0, Build: 0, Publish: 0 }, got = { Theory: 0, Build: 0, Publish: 0 }, long = {}, finished = {};
+  const schedule = [];
+  const total = Math.round(D.GATES.reduce((a, g) => a + g.months, 0) * 30.4);
+  for (let day = cut; day < total; day++) {
+    const iso = app.dates[day], friday = dow(iso) === 5;
+    const row = { d: day, iso, Theory: [], Build: [], Publish: [], min: 0 };
+    for (const t of V3_TRACKS) if (long[t]) {
+      const s = long[t]; s.k++;
+      row[t].push({ x: s.x, k: s.k, n: s.n }); row.min += s.sh; got[t] += s.sh;
+      if (s.k >= s.n) { finished[s.x.key] = day; long[t] = null; }
+    }
+    const parts = x => { const n = x.min > V3.SPAN ? Math.ceil(x.min / V3.SPAN) : 1; return { n, sh: x.min / n }; };
+    const next = t => {
+      if (long[t] || (t === "Publish" && friday)) return null;
+      const x = lines[t][at[t]];
+      return x && need(x.key).every(n => !lineOf[n] || lineOf[n] === t || (finished[n] != null && finished[n] < day)) ? x : null;
+    };
+    const behind = (a, b) => { const ra = got[a] / V3_SHARE[a], rb = got[b] / V3_SHARE[b]; return ra < rb ? -1 : ra > rb ? 1 : V3_TRACKS.indexOf(a) - V3_TRACKS.indexOf(b); };
+    const options = () => V3_TRACKS.filter(t => !row[t].length).concat(V3_TRACKS.filter(t => row[t].length).sort(behind))
+      .filter(t => next(t)).map(t => Object.assign({ t, x: next(t) }, parts(next(t))));
+    const missing = () => V3_TRACKS.some(t => !row[t].length && next(t) && row.min + parts(next(t)).sh <= V3.CAP);
+    const take = o => { at[o.t]++; row[o.t].push(o.n > 1 ? { x: o.x, k: 1, n: o.n } : { x: o.x }); row.min += o.sh; got[o.t] += o.sh;
+      if (o.n > 1) long[o.t] = { x: o.x, k: 1, n: o.n, sh: o.sh }; else finished[o.x.key] = day; };
+    const undo = o => { at[o.t]--; row[o.t].pop(); row.min -= o.sh; got[o.t] -= o.sh; long[o.t] = null; delete finished[o.x.key]; };
+    let best = null; const trail = [];
+    const search = (cap, first) => {
+      if (row.min >= FLOOR && !missing()) { if (first) return true; if (!best || row.min < best.min) best = { min: row.min, trail: trail.slice() }; return false; }
+      for (const o of options()) {
+        if (row.min + o.sh > cap) continue;
+        take(o); trail.push(o.t);
+        if (search(cap, first)) return true;
+        trail.pop(); undo(o);
+      }
+      return false;
+    };
+    if (!search(V3.CAP, true)) {
+      search(V3.CEIL, false);
+      if (best) best.trail.forEach(t => take(options().find(o => o.t === t)));
+      else for (let o; (o = options().find(y => row.min + y.sh <= V3.CAP));) take(o);
+    }
+    schedule.push(row);
+    if (V3_TRACKS.every(t => at[t] >= lines[t].length && !long[t])) break;
+  }
+  return { schedule, lines, finished };
+}
+
 // ---------------- write ----------------
+const T067_WRITE = process.argv.includes("--t067");
 function replaceGenerated(file, text) {
+  if (!T067_WRITE) return false;
   const fp = path.join(SPEC, file);
   if (!fs.existsSync(fp)) return false;
   const src = fs.readFileSync(fp, "utf8");
@@ -255,7 +347,7 @@ function replaceGenerated(file, text) {
 }
 const esc = s => String(s).replace(/\|/g, "/");
 
-module.exports = { simulate, L, byKey, needs, level, status, CUTOVER, V2, EFFORT, problems };
+module.exports = { simulate, simulateV3, L, byKey, needs, level, status, CUTOVER, V2, EFFORT, problems };
 if (require.main === module) (async () => {
   const app = await readApp();
   const date = d => app.dates[d];
@@ -363,11 +455,43 @@ if (require.main === module) (async () => {
   replaceGenerated("dates.md", dt);
 
   // machine-readable summary for README
-  fs.writeFileSync(path.join(SPEC, "dates.json"), JSON.stringify({
+  if (T067_WRITE) fs.writeFileSync(path.join(SPEC, "dates.json"), JSON.stringify({
     cutover: CUTOVER, cutIdx: cut, day1094: date(1093), oldLast: date(oldAllLast), oldLastNoSpch: date(oldAllLastNoSpch),
     coreLast: date(lastAll(runs.core)), plusLast: date(lastAll(runs.plus)), karpathyDone: date(runs.core.doneDay["ai200.1.8"]),
     bridgeDone: date(lastOf(runs.core, ["cs100"])), secondPassStart: date(runs.core.schedule.find(rw => rw.ai.some(i => i.x.key === "ai200.3.0")).d), pyDone: date(Math.max(runs.core.doneDay["cs100.1.1"], runs.core.doneDay["cs100.0.9"])), mathFoundationDone: date(lastOf(runs.core, ["math110", "math120", "math130"])),
     gatesA: gateA.map(date), plusKarpathyDone: date(runs.plus.doneDay["ai200.1.8"]), plusPaper16: date(runs.plus.paperEnd[runs.plus.papers[15].key]), plusPaper6: date(runs.plus.paperEnd[runs.plus.papers[5].key]), plusMathFoundation: date(lastOf(runs.plus, ["math110", "math120", "math130"])), plusAdds: Object.fromEntries(["cs110", "cs150", "math140", "math160", "math150", "phys300", "phys200"].map(c => [c, [date(firstOf(runs.plus, [c])), date(lastOf(runs.plus, [c]))]])), counts,
   }, null, 1) + "\n");
-  console.log(JSON.stringify(JSON.parse(fs.readFileSync(path.join(SPEC, "dates.json"), "utf8")), (k, v) => k === "counts" ? undefined : v));
+  if (T067_WRITE) console.log(JSON.stringify(JSON.parse(fs.readFileSync(path.join(SPEC, "dates.json"), "utf8")), (k, v) => k === "counts" ? undefined : v));
+
+  // ---- T-084: Plan v3 ----
+  const V3R = simulateV3(app, runs.plus, app.V3);
+  const S3 = V3R.schedule;
+  const wday = iso => new Date(iso + "T00:00:00Z").toUTCString().slice(0, 3);
+  const dl = d => `${wday(date(d))} ${date(d)} (study day ${d + 1})`;
+  const lastIn = t => { for (let i = S3.length - 1; i >= 0; i--) if (S3[i][t].length) return S3[i]; return null; };
+  const lastItem = (row, t) => row[t][row[t].length - 1].x.key;
+  const total = Math.round(D.GATES.reduce((a, g) => a + g.months, 0) * 30.4);
+  const mins = S3.map(r => r.min), sorted = mins.slice().sort((a, b) => a - b);
+  const pct = p => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+  const over = S3.filter(r => r.min > app.V3.CAP), under = S3.slice(0, -1).filter(r => r.min < app.V3.FLOOR);
+  const hours = t => (V3R.lines[t].reduce((a, e) => a + e.min, 0) / 60).toFixed(1);
+  const v2Last = lastAll(runs.plus);
+  const cell = (row, t) => row[t].map(i => `${i.x.key} ${esc(lessonData(i.x.key).t).slice(0, 48)} (${lessonData(i.x.key).min || 50}m${i.n > 1 ? `, part ${i.k}/${i.n} = ${Math.round(i.x.min / i.n)}m` : ""})`).join("<br>") || "—";
+  let d3 = `# T-084 Plan v3: the dates\n\nGenerated by \`node tools/plan-dates.js\` (T-084): the v3 simulation of app.js planV3's rules, from the real app's v1 days and the v2 simulation. tools/verify-logic.js holds the app equal to it day by day. Calendar: START ${D.START_DATE}, Saturday rest. Plan v3 from ${dl(app.v3Idx)}; maths re-scheduled from ${dl(app.mathIdx)} (those days now owe no maths). Floor ${app.V3.FLOOR} min, cap ${app.V3.CAP}, ceiling ${app.V3.CEIL}, a lecture over ${app.V3.SPAN} min spans days (its share counted per day). Minutes are the lecture's video minutes (50 for a paper or reading).\n\n`;
+  d3 += "## The dates\n\n| What | Date | Lecture |\n|---|---|---|\n";
+  [["Last maths (Math & Physics)", "Theory"], ["Last AI / Build", "Build"], ["Last Storytelling", "Publish"]].forEach(([lab, t]) => { const r = lastIn(t); d3 += `| ${lab} | ${dl(r.d)} | ${lastItem(r, t)} ${esc(lessonData(lastItem(r, t)).t)} |\n`; });
+  const lastRow = S3[S3.length - 1];
+  d3 += `| Last lecture of any kind | ${dl(lastRow.d)} | |\n`;
+  d3 += `| Under Plan v2 the last lecture was | ${dl(v2Last)} | |\n`;
+  let cum = 0, gb = 0;
+  D.GATES.forEach(g => { const len = Math.round((cum + g.months) * 30.4) - Math.round(cum * 30.4); cum += g.months; gb += len; d3 += `| Gate ${g.n} ${g.label} (${g.months} months; ${esc(g.req)}) | ${dl(gb)} | target on a plan with no gate passed early |\n`; });
+  d3 += `| Final day: day ${total} = dateForStudy(${total - 1}) | ${dl(total - 1)} | |\n`;
+  d3 += `| Gate baseline: addStudyDays(START, ${total}) | ${dl(total)} | the dashboard's "Plan baseline" |\n`;
+  d3 += `\nThe gates sum to ${D.GATES.reduce((a, g) => a + g.months, 0)} study-months = round(${D.GATES.reduce((a, g) => a + g.months, 0)} x 30.4) = ${total} study days. A gate passed early pulls every later target earlier (gatePlan), so these are the plan's dates, not a forecast of the owner's.\n`;
+  d3 += `\n## The days\n\n${S3.length} study days from ${date(app.v3Idx)} to ${date(lastRow.d)}. Lecture minutes a day (spans by share): min ${sorted[0].toFixed(0)} (the last day), median ${pct(0.5).toFixed(0)}, p90 ${pct(0.9).toFixed(0)}, max ${sorted[sorted.length - 1].toFixed(0)}. Under the floor before the last day: ${under.length}. Over the cap: ${over.length} (each is the smallest whole-lecture day over the floor: ${over.map(r => date(r.d) + " " + Math.round(r.min)).join(", ") || "none"}). Lines: maths ${V3R.lines.Theory.length} lectures (${hours("Theory")} h, from ${V3R.lines.Theory[0].key}), AI / Build ${V3R.lines.Build.length} (${hours("Build")} h, from ${V3R.lines.Build[0].key}), Storytelling ${V3R.lines.Publish.length} (${hours("Publish")} h, from ${V3R.lines.Publish[0].key}).\n`;
+  d3 += `\n## 30 Nov - 13 Dec, day by day\n\n| Date | Study day | Maths | AI / Build | Storytelling | Minutes |\n|---|---:|---|---|---|---:|\n`;
+  S3.filter(r => r.iso <= "2026-12-13").forEach(r => { d3 += `| ${wday(r.iso)} ${r.iso} | ${r.d + 1} | ${cell(r, "Theory")} | ${cell(r, "Build")} | ${cell(r, "Publish")} | ${Math.round(r.min)} |\n`; });
+  const SPEC3 = path.join(ROOT, "loop/specs/T-084-plan-v3");
+  fs.writeFileSync(path.join(SPEC3, "dates.md"), d3);
+  console.log("T-084: wrote " + path.relative(ROOT, path.join(SPEC3, "dates.md")) + ": " + S3.length + " v3 days, last lecture " + date(lastRow.d) + ", final day " + date(total - 1));
 })().catch(e => { console.error(e); process.exit(1); });

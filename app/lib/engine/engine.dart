@@ -559,9 +559,11 @@ class Engine {
   List<SchedItem> _scheduledFor(String iso) {
     final d = studyIndex(iso);
     if (d < 0) return [];
-    // T-067: from the cutover on, Plan v2. Every date before it runs the v1 path, unchanged.
-    if (ge(iso, PLAN_V2_FROM)) return scheduledV2(iso, d);
-    return scheduledV1(iso);
+    // T-084: from PLAN_V3_FROM on, Plan v3. Before it v1/v2 run unchanged (T-067: v2 from its cutover), except
+    // that the maths (Theory) items of V3_MATH_FROM..PLAN_V3_FROM are dropped (app.js scheduledFor).
+    if (ge(iso, PLAN_V3_FROM)) return scheduledV3(iso, d);
+    final items = ge(iso, PLAN_V2_FROM) ? scheduledV2(iso, d) : scheduledV1(iso);
+    return ge(iso, V3_MATH_FROM) ? items.where((it) => !v3Dropped(iso, it.track)).toList() : items;
   }
 
   List<SchedItem> scheduledV1(String iso) {
@@ -765,8 +767,8 @@ class Engine {
     List<FlatLesson> aiFriday() => [...Q['cs100']!.where((e) => e.ui == 2), ...Q['ai200']!.where((e) => e.ui == 2), ...Q['cs110']!];
     final rows = <int, V2Row>{};
     final keys = <String>{};
-    var last = 1093;
-    for (var day = cut; day < 1094; day++) {
+    var last = planDays() - 1; // T-084: the plan's length from the gate sum
+    for (var day = cut; day < planDays(); day++) {
       final iso = dateForStudy(day);
       sameDay = <String>{};
       var math = <V2Part>[];
@@ -855,6 +857,223 @@ class Engine {
 
   /// A lecture v1 put before the cutover that v2 schedules again later: not owed on its v1 day.
   bool v2Rescheduled(String iso, String k) => lt(iso, PLAN_V2_FROM) && planV2().keys.contains(k);
+
+  // ---------- Plan v3 (T-084): app.js planV3, ported line for line ----------
+  static const PLAN_V3_FROM = '2026-11-30';
+  static const V3_MATH_FROM = '2026-11-05';
+  static const int V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
+  static const V3_TRACKS = ['Theory', 'Build', 'Publish'];
+  static const V3_SHARE = {'Theory': V2_MATH, 'Build': V2_AI, 'Publish': SPEECH_BUDGET};
+  bool v3Dropped(String iso, String track) => track == 'Theory' && ge(iso, V3_MATH_FROM) && lt(iso, PLAN_V3_FROM);
+
+  PlanV3? _v3;
+  PlanV3 planV3() {
+    if (_v3 != null) return _v3!;
+    List<String> needs(String k) => [for (final n in (_map(D.prereq[k])['needs'] as List? ?? const [])) n as String];
+    final v2 = planV2();
+    int idxOf(String iso) {
+      final i = studyIndex(iso);
+      return i >= 0 ? i : studyIndex(addStudyDays(iso, 0));
+    }
+
+    final cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM);
+    final lines = <String, List<V3Entry>>{'Theory': [], 'Build': [], 'Publish': []};
+    final seen = <String>{};
+    void add(String t, FlatLesson f) {
+      final k = f.key;
+      if (seen.contains(k) || !v2Schedulable(f.l)) return;
+      seen.add(k);
+      lines[t]!.add(V3Entry(f, _min(f.l)));
+    }
+
+    final was = planOnly;
+    planOnly = true;
+    try {
+      for (var d = from; d < v2.cut; d++) {
+        for (final it in scheduledV1(dateForStudy(d))) {
+          if (!it.pseudo && it.track == 'Theory') add('Theory', flatLessons(it.cid!).firstWhere((f) => f.ui == it.ui && f.li == it.li));
+        }
+      }
+    } finally {
+      planOnly = was;
+    }
+    final v2days = v2.rows.keys.toList()..sort();
+    for (final d in v2days) {
+      for (final x in v2.rows[d]!.math) {
+        add('Theory', x.e);
+      }
+    }
+    for (final d in v2days) {
+      if (d >= cut) {
+        for (final x in v2.rows[d]!.ai) {
+          add('Build', x.e);
+        }
+      }
+    }
+    final speechFlat = <FlatLesson>[
+      for (final cid in SPEECH_COURSES.where((cid) => D.course(cid) != null)) ...flatLessons(cid),
+    ];
+    final sw = speechFlat.isNotEmpty ? _at(fixedWindows('s:speech', speechFlat, SPEECH_BUDGET), speechSlot(PLAN_V3_FROM)) : null;
+    if (sw != null) {
+      for (final f in speechFlat.sublist(sw.idxs[0])) {
+        add('Publish', f);
+      }
+    }
+    // Nothing before a need in its own line: repeatedly the first lecture whose in-line needs are placed.
+    for (final t in V3_TRACKS) {
+      final inL = {for (final e in lines[t]!) e.k};
+      final placed = <String>{}, out = <V3Entry>[], rem = [...lines[t]!];
+      while (rem.isNotEmpty) {
+        var i = rem.indexWhere((e) => needs(e.k).every((n) => !inL.contains(n) || placed.contains(n)));
+        if (i < 0) i = 0;
+        final e = rem.removeAt(i);
+        placed.add(e.k);
+        out.add(e);
+      }
+      lines[t] = out;
+    }
+    final home = <String, String>{};
+    for (final t in V3_TRACKS) {
+      for (final e in lines[t]!) {
+        home[e.k] = t;
+      }
+    }
+    final pos = <String, int>{'Theory': 0, 'Build': 0, 'Publish': 0};
+    final used = <String, double>{'Theory': 0, 'Build': 0, 'Publish': 0};
+    final span = <String, V3Span?>{'Theory': null, 'Build': null, 'Publish': null};
+    final doneDay = <String, int>{};
+    final rows = <int, V3Row>{};
+    var last = cut;
+    for (var day = cut; day < planDays(); day++) {
+      final fri = dowOf(dateForStudy(day)) == SPEECH_OFF_DOW;
+      final row = V3Row();
+      for (final t in V3_TRACKS) {
+        final s = span[t];
+        if (s == null) continue;
+        s.k++;
+        row.parts[t]!.add(V2Part(s.e.f, s.k, s.n));
+        row.min += s.sh;
+        used[t] = used[t]! + s.sh;
+        if (s.k >= s.n) {
+          doneDay[s.e.k] = day;
+          span[t] = null;
+        }
+      }
+      ({int n, double sh}) shareOf(V3Entry e) {
+        final n = e.min > V3_SPAN ? (e.min / V3_SPAN).ceil() : 1;
+        return (n: n, sh: e.min / n);
+      }
+
+      V3Entry? head(String t) {
+        if (span[t] != null || (t == 'Publish' && fri)) return null;
+        final e = _at(lines[t]!, pos[t]!);
+        if (e == null) return null;
+        return needs(e.k).every((n) => home[n] == null || home[n] == t || (doneDay[n] != null && doneDay[n]! < day)) ? e : null;
+      }
+
+      List<V3Cand> cands() {
+        final rest = V3_TRACKS.where((t) => row.parts[t]!.isNotEmpty).toList()
+          ..sort((a, b) {
+            final ra = used[a]! / V3_SHARE[a]!, rb = used[b]! / V3_SHARE[b]!;
+            return ra < rb ? -1 : ra > rb ? 1 : V3_TRACKS.indexOf(a) - V3_TRACKS.indexOf(b);
+          });
+        final out = <V3Cand>[];
+        for (final t in [...V3_TRACKS.where((t) => row.parts[t]!.isEmpty), ...rest]) {
+          final e = head(t);
+          if (e == null) continue;
+          final s = shareOf(e);
+          out.add(V3Cand(t, e, s.n, s.sh));
+        }
+        return out;
+      }
+
+      bool baseOpen() => V3_TRACKS.any((t) {
+            if (row.parts[t]!.isNotEmpty) return false;
+            final e = head(t);
+            return e != null && row.min + shareOf(e).sh <= V3_CAP;
+          });
+      void push(V3Cand c) {
+        pos[c.t] = pos[c.t]! + 1;
+        row.parts[c.t]!.add(c.n > 1 ? V2Part(c.e.f, 1, c.n) : V2Part(c.e.f));
+        row.min += c.sh;
+        used[c.t] = used[c.t]! + c.sh;
+        if (c.n > 1) {
+          span[c.t] = V3Span(c.e, 1, c.n, c.sh);
+        } else {
+          doneDay[c.e.k] = day;
+        }
+      }
+
+      void pop(V3Cand c) {
+        pos[c.t] = pos[c.t]! - 1;
+        row.parts[c.t]!.removeLast();
+        row.min -= c.sh;
+        used[c.t] = used[c.t]! - c.sh;
+        span[c.t] = null;
+        doneDay.remove(c.e.k);
+      }
+
+      ({double min, List<String> path})? best;
+      final path = <String>[];
+      bool dfs(num cap, bool first) {
+        if (row.min >= V3_FLOOR && !baseOpen()) {
+          if (first) return true;
+          if (best == null || row.min < best!.min) best = (min: row.min, path: [...path]);
+          return false;
+        }
+        for (final c in cands()) {
+          if (row.min + c.sh > cap) continue;
+          push(c);
+          path.add(c.t);
+          if (dfs(cap, first)) return true;
+          path.removeLast();
+          pop(c);
+        }
+        return false;
+      }
+
+      if (!dfs(V3_CAP, true)) {
+        dfs(V3_CEIL, false);
+        if (best != null) {
+          for (final t in best!.path) {
+            push(cands().firstWhere((c) => c.t == t));
+          }
+        } else {
+          for (;;) {
+            V3Cand? c;
+            for (final x in cands()) {
+              if (row.min + x.sh <= V3_CAP) {
+                c = x;
+                break;
+              }
+            }
+            if (c == null) break;
+            push(c);
+          }
+        }
+      }
+      rows[day] = row;
+      last = day;
+      if (V3_TRACKS.every((t) => pos[t]! >= lines[t]!.length && span[t] == null)) break;
+    }
+    return _v3 = PlanV3(cut, lines, rows, last);
+  }
+
+  List<SchedItem> scheduledV3(String iso, int d) {
+    final row = planV3().rows[d];
+    final items = <SchedItem>[];
+    if (row == null) {
+      items.add(SchedItem.pseudo('Theory', 'Frontier', 'Frontier study on your fork — new papers, ARENA, outside courses', '#/electives'));
+      items.add(SchedItem.pseudo('Build', 'Frontier', 'Frontier build — ship on your fork: labs, open source, product', '#/workshop'));
+      return items;
+    }
+    for (final t in V3_TRACKS) {
+      for (final x in row.parts[t]!) {
+        items.add(SchedItem.lesson(t, x.e, x.n != null ? x.k : null, x.n));
+      }
+    }
+    return items;
+  }
 
   /// The map read the other way: the lectures that need [k] ("Leads to").
   Map<String, List<String>>? _leadsTo;
@@ -1038,7 +1257,8 @@ class Engine {
         if (!schedDone(it) && !v2Rescheduled(iso, it.key)) owed.add(it.key);
         if (!owed.contains(it.key)) continue;
         final sf = _map(lessons[it.key])['scheduledFor'];
-        final due = sf is String && sf.isNotEmpty && le(sf, iso) && studyIndex(sf) >= 0 ? sf : iso;
+        // T-084: a maths date frozen on a day that no longer owes maths (5-29 Nov) is not trusted either.
+        final due = sf is String && sf.isNotEmpty && le(sf, iso) && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) ? sf : iso;
         final late = now - studyIndex(due);
         out.add(OwedEntry(it.key, it, it.title, due, late < 0 ? 0 : late));
       }
@@ -1228,8 +1448,11 @@ class Engine {
 
   /// app.js gatePlan: each gate's target is the previous gate's completion date
   /// (its target while still open) plus this gate's duration in study days.
+  /// T-084: a gate's length is round(cum x 30.4) - round(previous cum x 30.4), so an on-schedule
+  /// plan's last target is exactly [planDays] (app.js gatePlan).
   List<({int n, String label, String target, String? doneDate})> gatePlan() {
     var base = START_DATE;
+    num cum = 0;
     final gates = _map(S['gates']);
     return [
       for (final g in D.gates)
@@ -1237,11 +1460,24 @@ class Engine {
           final n = (g['n'] as num).toInt();
           final rec = gateRec(gates['$n'], n);
           final doneDate = rec.passed ? rec.date : null;
-          final target = addStudyDays(base, ((g['months'] as num) * 30.4).round());
+          final m = g['months'] as num;
+          final len = ((cum + m) * 30.4).round() - (cum * 30.4).round();
+          cum += m;
+          final target = addStudyDays(base, len);
           base = doneDate ?? target;
           return (n: n, label: (g['label'] ?? '').toString(), target: target, doneDate: doneDate);
         }(),
     ];
+  }
+
+  /// T-084 (app.js planDays): the plan's length in study days, from the gate sum (24 study-months x 30.4 = 730).
+  /// The final day is dateForStudy(planDays() - 1); the gate baseline addStudyDays(START_DATE, planDays()).
+  int planDays() {
+    num sum = 0;
+    for (final g in D.gates) {
+      sum += g['months'] as num;
+    }
+    return (sum * 30.4).round();
   }
 
   /// The open gate whose target is [iso] (the calendar's diamond), or null.
@@ -1394,4 +1630,43 @@ class PlanV2 {
   final int cut, last;
   final Map<int, V2Row> rows;
   final Set<String> keys;
+}
+
+/// T-084: one lecture of a Plan v3 line, with the minutes it counts for (l.min, or 50).
+class V3Entry {
+  V3Entry(this.f, this.min);
+  final FlatLesson f;
+  final num min;
+  String get k => f.key;
+}
+
+/// A Plan v3 candidate: line [t]'s next lecture [e], in [n] parts of [sh] minutes.
+class V3Cand {
+  const V3Cand(this.t, this.e, this.n, this.sh);
+  final String t;
+  final V3Entry e;
+  final int n;
+  final double sh;
+}
+
+/// A long lecture in progress on a Plan v3 line: part [k] of [n], [sh] minutes a day.
+class V3Span {
+  V3Span(this.e, this.k, this.n, this.sh);
+  final V3Entry e;
+  int k;
+  final int n;
+  final double sh;
+}
+
+/// One Plan v3 day: each line's parts, and the day's minutes (spans counted by share).
+class V3Row {
+  final Map<String, List<V2Part>> parts = {'Theory': [], 'Build': [], 'Publish': []};
+  double min = 0;
+}
+
+class PlanV3 {
+  const PlanV3(this.cut, this.lines, this.rows, this.last);
+  final int cut, last;
+  final Map<String, List<V3Entry>> lines;
+  final Map<int, V3Row> rows;
 }

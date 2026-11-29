@@ -1662,7 +1662,10 @@
       };
       // Lines with nothing today first (in V3_TRACKS order), then the rest, furthest behind first.
       const cands = () => V3_TRACKS.filter(t => !row[t].length)
-        .concat(V3_TRACKS.filter(t => row[t].length).sort((a, b) => used[a] / V3_SHARE[a] - used[b] / V3_SHARE[b]))
+        .concat(V3_TRACKS.filter(t => row[t].length).sort((a, b) => {
+          const ra = used[a] / V3_SHARE[a], rb = used[b] / V3_SHARE[b];
+          return ra < rb ? -1 : ra > rb ? 1 : V3_TRACKS.indexOf(a) - V3_TRACKS.indexOf(b);   // ties in track order
+        }))
         .map(t => ({ t, e: head(t) })).filter(c => c.e).map(c => Object.assign(c, shareOf(c.e)));
       const baseOpen = () => V3_TRACKS.some(t => !row[t].length && head(t) && row.min + shareOf(head(t)).sh <= V3_CAP);
       const push = c => {

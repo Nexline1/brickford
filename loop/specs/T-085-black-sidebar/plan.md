@@ -102,3 +102,54 @@ impeccable's separate "colorize" and "layout" skills are already part of the ins
 
 ## Delivery
 Push the branch only. The owner reviews the screenshots and says whether to merge and publish (global rule: no PR or merge unless asked).
+
+---
+
+## Independent review: Changes Requested (folded in below; these supersede the steps above where they differ)
+The review ran in a fresh context against the repo. No critical findings; 5 major and 6 minor, all accepted.
+
+- **Step 1.** The installed skills are already on main. Install only the two new skills, read them, and list them for the owner. No merge from T-082.
+- **Step 2: the full dark token table** (every text pair measured on the worst fill):
+
+  | Token | Value |
+  |---|---|
+  | `--bg`, `--bg-2` | `#000000` |
+  | `--surface` | `#1c1c1e` |
+  | `--surface-2`, `--surface-float` | `#2c2c2e` |
+  | `--line` | `#38383a` |
+  | `--line-strong` | `#48484a` |
+  | `--ink` | `#f5f5f7` |
+  | `--ink-2`, `--ink-3` | `#98989d` (4.85:1 on `#2c2c2e`) |
+  | `--accent`, `--panel-accent` | `#78aef0` (6.05:1 on `#2c2c2e`) |
+  | `--accent-soft` | re-solved and measured for both the `#12141c` sidebar and the `#1c1c1e` cards |
+  | `--accent-fill`, `--btn-bg` | `#1e4f8f` (white text 8.17:1) |
+  | `--btn-bg-hover` | `#1a437a` |
+  | `--gold` | `#c89b60` |
+  | `--crest` | `#dfb46b` (stays distinct from `--gold`: verify-design T-051-1 rule) |
+  | `--panel` | `#12141c` |
+  | `--panel-ink` | `#f5f5f7` |
+
+  `--fac`, `--bad`, `--good` and `--urgent` keep their pre-T-080 values.
+- **Step 4 (corrected).** The default is already Dark when nothing is stored (`app.js` `S.settings.theme || "dark"`), so there is no change. If the owner's device stores Auto or Light, he picks Dark once in Settings.
+- **Step 5 rows (corrected).**
+  - Labels stay in rem tokens (`--fs-small`), so large text still scales.
+  - Rows use `min-height: 40px`; group summaries keep 44px. Wrapping is allowed, never clipped.
+  - Sidebar padding is `var(--sp-3) 12px`; icons are 18px.
+  - `.wordrule` and `.est` are added back to the `.crest` markup in `index.html`. The descriptor is about 9.5px and decorative, and measures 6.4:1.
+- **Files the first draft missed:**
+  - `platform/manifest.json`: `theme_color` and `background_color`.
+  - `platform/index.html`: the static meta `theme-color`, the first-paint `PANEL` map, and the Auto/Dark swatches.
+  - `tools/verify-design.js`, each change with a T-085 comment and a plant that fails it:
+    - the `BRIEF.dark` table, restated old → new;
+    - the sidebar-equals-`--surface` check, deliberately reversed to sidebar = `#12141c`;
+    - the T-080 midnight-page check;
+    - the T-081 one-row header check.
+  - `loop/design/brief.md` §0: supersede the table rows explicitly.
+- **Accepted notes.**
+  - The phone status bar follows `--panel` (midnight) above a black page.
+  - The navy button is 2.57:1 against black, which is under the 3:1 non-text guide but no worse than before (2.25:1).
+  - Sidebar hover goes slightly darker than the panel; the comment will be updated.
+- **Verification.**
+  - The proposed "default Dark" check is dropped, because it already exists.
+  - Add a screenshot at 1024px with a 24px root and both groups open.
+  - Run verify-design before the change, so every red check is mapped to an intended reversal.

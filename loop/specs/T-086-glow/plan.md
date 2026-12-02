@@ -76,3 +76,38 @@ Final values are solved with the better-colors skill and measured, not chosen by
 
 ## Delivery
 Push the branch only, then show the owner. He decides whether to merge and publish T-085 and T-086 together.
+
+---
+
+## Independent review: Changes Requested (folded in; supersedes the steps above where they differ)
+The review was done in a fresh context against the worktree, with WCAG ratios measured.
+
+### Critical
+- **C1. No Flutter SDK in this container.** `/opt/flutter` is gone after the container restart, so the phone-app half cannot be built or tested here.
+  - **Decision:** Step 3 (the app's start screen) is deferred to a follow-up. It runs once the SDK is installed (`flutter --version` passing).
+  - No `app/` or `app/web/index.html` change is committed without a matching rebuilt `app-web/`.
+- **C2. Crimson can sit under sidebar text.** At 700–720px window heights, larger text or a scrolled nav, the peak `#8a1238` would put `--ink-2` at 3.29:1.
+  - **Fix:** the crimson radius is in px, with its peak in the lower-left.
+  - Wherever a text row can be, the field's relative luminance is ≤ 0.0316 (`--ink-2` ≥ 4.5:1), and ≤ 0.010 around the Open button.
+  - In practice that means a deep crimson of about `#5a0c25` or darker, solved with better-colors.
+
+### Major
+- **M1.** Three existing checks assert "no gradient in the chrome": verify-design `:3043` (sidebar half), `:3196` (drawer) and `:3210` (1280 sidebar).
+  - They come from T-025, the owner's own decision of 7 Oct to remove an earlier glow because it was "too bright, not comfortable … for long".
+  - All three are **rewritten**, not loosened. Dark has both glow colours with `background-color` still `--panel`; light stays `none`; `.main` stays `none`.
+  - The brief records that this partly supersedes T-025 items 3–4, for the sidebar and Today's hero only.
+- **M2.** The phone drawer (under 860px) gets the same field, through `[data-theme="dark"] .sidebar`, and is included in the pixel check.
+- **M3.** The Open button's edge must stay ≥ 3:1 against the brightest glow pixel in a 4px ring around it. Today it is only 2.91:1 on navy, so the hero glow stays clear of the button.
+  - The same check applies to the hero's progress bar and its top border.
+- **M4.** The hero check covers every text node in `.card.one.lead`, not just three.
+- **M5/M6.** These are boot-only and move to the deferred app follow-up: the verify-boot plate-based band detection, and the CSS/Flutter gradient matching rules (px radius, same-hue alpha-0 fades, identical stops).
+- **M7. Pixel-sampling method.**
+  1. Make the text transparent, keeping backgrounds.
+  2. Wait two frames, then screenshot.
+  3. Take the maximum luminance per text rect, inflated by 2px, and compare it with the text's computed colour.
+  4. Run at 1440×900, 1280×720, 1100×700 (sidebar scrolled to the bottom), 390×844 (drawer open), and once with large text.
+
+### Minor
+- **m1.** The status bar stays `#12141c`. The navy wash starts from `#12141c` at the very top, so there is no seam.
+- **m2.** The hero glow is painted on `.card.one.lead::before`, inset, fading to alpha 0.
+- **m4.** Reduced-transparency and more-contrast also assert `backgroundImage: none`.

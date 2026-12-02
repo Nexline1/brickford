@@ -96,7 +96,56 @@ class _BootAppState extends State<BootApp> {
 /// [maxWidth] wide, centred, rather than scaling every measure up 3x.
 const maxWidth = 480.0;
 
-/// The splash: the crest, BRICKFORD and SELF-BUILT UNIVERSITY on midnight.
+/// T-086: the start screen's field, in logical px — the same numbers web/index.html's #boot
+/// declares in CSS px, so the two stages paint one field and the cross-fade shows no jump.
+/// The navy wash runs from midnight at the very top to [Tokens.glowNavy] at [glowWashPx] and is
+/// gone by [glowWashEnd] of the height; the crimson glow is a circle of [glowRadiusPx] on the
+/// bottom-left corner.
+const glowWashPx = 120.0;
+const glowWashEnd = 0.45;
+const glowRadiusPx = 420.0;
+
+/// The field behind the splash (T-086). Two layers, as CSS stacks its two background images (the
+/// first listed on top): the wash over the glow. Every fade ends in its colour's own alpha 0, never
+/// transparent black: Flutter interpolates unpremultiplied and CSS premultiplied, and only a
+/// same-hue fade comes out the same in both.
+class BootGlow extends StatelessWidget {
+  const BootGlow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final size = c.biggest;
+      // RadialGradient's radius is a fraction of the shortest side; CSS's is px.
+      final radius = glowRadiusPx / math.max(1.0, size.shortestSide);
+      // CSS lifts a stop placed before an earlier one up to it; so does this.
+      final wash = glowWashPx / math.max(1.0, size.height);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.bottomLeft,
+            radius: radius,
+            colors: [Tokens.glowCrimson, Tokens.glowCrimson.withAlpha(0)],
+            stops: const [0.0, 1.0],
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Tokens.midnight, Tokens.glowNavy, Tokens.glowNavy.withAlpha(0)],
+              stops: [0.0, wash, math.max(wash, glowWashEnd)],
+            ),
+          ),
+          child: const SizedBox.expand(),
+        ),
+      );
+    });
+  }
+}
+
+/// The splash: the crest, BRICKFORD and SELF-BUILT UNIVERSITY on midnight, under the glow (T-086).
 class SplashApp extends StatelessWidget {
   const SplashApp({super.key});
 
@@ -112,7 +161,7 @@ class SplashApp extends StatelessWidget {
         home: const Scaffold(
           key: ValueKey('splash'),
           backgroundColor: Tokens.midnight,
-          body: Center(child: CrestLockup(height: 132)),
+          body: Stack(fit: StackFit.expand, children: [BootGlow(), Center(child: CrestLockup(height: 132))]),
         ),
       ),
     );

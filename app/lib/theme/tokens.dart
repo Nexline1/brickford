@@ -7,6 +7,14 @@ abstract final class Tokens {
   /// The background canvas: deep midnight.
   static const midnight = Color(0xFF12141C);
 
+  /// T-086 (owner, 2 Dec 2026): the glow on the start screen, the website's two
+  /// primitives (platform/css/style.css --glow-navy / --glow-crimson), solved in
+  /// OKLCH with the hue held: the navy at the app navy's hue (L 0.230, relative
+  /// luminance 0.0119), the crimson at Brickford's crimson's (L 0.291, 0.0216).
+  /// Text on the crimson's own peak: white 14.7:1, onMidnight2 6.6:1, the boot failure text 12.0:1.
+  static const glowNavy = Color(0xFF041C3D);
+  static const glowCrimson = Color(0xFF520D1B);
+
   /// The overlapping content sheet.
   static const sheet = Colors.white;
 

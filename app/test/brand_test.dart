@@ -143,26 +143,26 @@ void main() {
   });
 
   // T-086 (owner, 2 Dec 2026): the start screen wears the website's glow — a navy wash from midnight at
-  // the top, a crimson glow rising from the bottom-left — and the HTML boot (web/index.html #boot) paints
+  // the top, a warm gold glow rising from the bottom-left — and the HTML boot (web/index.html #boot) paints
   // the identical field, so the cross-fade between the two stages shows no jump. The radius is in px
   // (Flutter's RadialGradient radius is a fraction of the shortest side, so it is divided by it here),
   // every fade ends in the colour's own alpha 0 (never transparent black), and the stops are identical.
   test('the glow primitives are the website\'s (platform/css/style.css)', () {
     expect(Tokens.glowNavy, const Color(0xFF041C3D));
-    expect(Tokens.glowCrimson, const Color(0xFF520D1B));
+    expect(Tokens.glowGold, const Color(0xFF372605));
     final css = File('../platform/css/style.css').readAsStringSync();
     expect(css, contains('--glow-navy: #041c3d;'));
-    expect(css, contains('--glow-crimson: #520d1b;'));
+    expect(css, contains('--glow-gold: #372605;'));
     // The boot failure screen's text stays readable on the brightest point of the field (>= 7:1).
-    expect(contrast(const Color(0xFFE6E8EF), Tokens.glowCrimson), greaterThanOrEqualTo(7));
-    expect(contrast(Colors.white, Tokens.glowCrimson), greaterThanOrEqualTo(7));
+    expect(contrast(const Color(0xFFE6E8EF), Tokens.glowGold), greaterThanOrEqualTo(7));
+    expect(contrast(Colors.white, Tokens.glowGold), greaterThanOrEqualTo(7));
   });
 
-  testWidgets('the splash: the navy-to-crimson field, px for px the HTML boot\'s (T-086)', (tester) async {
+  testWidgets('the splash: the navy-to-gold field, px for px the HTML boot\'s (T-086)', (tester) async {
     addTearDown(tester.view.reset);
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('linear-gradient(180deg, #12141C 0px, #041C3D ${glowWashPx.toStringAsFixed(0)}px, rgba(4, 28, 61, 0) ${(glowWashEnd * 100).toStringAsFixed(0)}%)'));
-    expect(html, contains('radial-gradient(circle ${glowRadiusPx.toStringAsFixed(0)}px at 0% 100%, #520D1B 0%, rgba(82, 13, 27, 0) 100%)'));
+    expect(html, contains('radial-gradient(circle ${glowRadiusPx.toStringAsFixed(0)}px at 0% 100%, #372605 0%, rgba(55, 38, 5, 0) 100%)'));
     for (final size in const [Size(375, 812), Size(390, 844), Size(1280, 800)]) {
       tester.view.physicalSize = size * 2;
       tester.view.devicePixelRatio = 2;
@@ -175,7 +175,7 @@ void main() {
       expect(tester.getSize(find.byType(BootGlow)), size, reason: 'the field fills the window ($size)');
       expect(radial.center, Alignment.bottomLeft);
       expect(radial.radius * size.shortestSide, closeTo(glowRadiusPx, 1e-9), reason: '$size');
-      expect(radial.colors, [Tokens.glowCrimson, Tokens.glowCrimson.withAlpha(0)]);
+      expect(radial.colors, [Tokens.glowGold, Tokens.glowGold.withAlpha(0)]);
       expect(radial.stops, [0.0, 1.0]);
       expect(linear.begin, Alignment.topCenter);
       expect(linear.end, Alignment.bottomCenter);

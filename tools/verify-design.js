@@ -216,7 +216,7 @@
 //   - on the four decoration routes, both widths, both themes: .main still
 //     has no ::before layer and no background-image (the reading column stays
 //     black); in DARK the sidebar's background-image carries both glow
-//     colours (--glow-navy #041c3d, --glow-crimson #520d1b) while its
+//     colours (--glow-navy #041c3d, --glow-gold #372605) while its
 //     background-color is still the solid --panel #12141c, and on / Today's
 //     hero (.card.one.lead::before) carries both too; in LIGHT the sidebar
 //     and the hero paint no image at all (Light is unchanged);
@@ -478,8 +478,8 @@ const RADII = { "--r-sm": "8px", "--r-md": "12px", "--r-lg": "16px", "--r-xl": "
 const GLOW_ROUTES = ["/", "/course/math110", "/calendar", "/record"];
 // T-086: the two glow primitives in dark (style.css), as computed style spells
 // them, and a test for "this background-image is the glow": both colours in it.
-const GLOW = { navy: "#041c3d", crimson: "#520d1b" };
-const hasGlow = img => typeof img === "string" && img.includes(rgb(GLOW.navy)) && img.includes(rgb(GLOW.crimson));
+const GLOW = { navy: "#041c3d", gold: "#372605" };   // gold, not crimson: owner, 2 Dec
+const hasGlow = img => typeof img === "string" && img.includes(rgb(GLOW.navy)) && img.includes(rgb(GLOW.gold));
 // The primary action's pair: in light a white label on the fill; in dark
 // (T-025) the restored light-grey fill with its dark label. T-051-1: in both,
 // white on the filled tint, as iOS draws a filled button.
@@ -3091,7 +3091,7 @@ function t28SeedClips(list) {
           g.content === "none" && g.beforeImg === "none" && g.mainImg === "none",
           "::before content " + g.content + " image " + g.beforeImg.slice(0, 60) + "; .main image " + g.mainImg.slice(0, 60) + " bg " + g.mainBg);
         if (theme === "dark")
-          check(at + " " + route + ": the sidebar is the glow (T-086) — its image carries --glow-navy " + GLOW.navy + " and --glow-crimson " + GLOW.crimson + ", its colour is still the solid --panel " + PANEL.dark,
+          check(at + " " + route + ": the sidebar is the glow (T-086) — its image carries --glow-navy " + GLOW.navy + " and --glow-gold " + GLOW.gold + ", its colour is still the solid --panel " + PANEL.dark,
             hasGlow(g.sideImg) && g.sideBg === rgb(PANEL.dark), "sidebar " + g.sideBg + ", image " + g.sideImg.slice(0, 160));
         else
           check(at + " " + route + ": the sidebar paints no background-image (Light is unchanged by T-086)",

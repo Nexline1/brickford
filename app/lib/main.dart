@@ -99,7 +99,7 @@ const maxWidth = 480.0;
 /// T-086: the start screen's field, in logical px — the same numbers web/index.html's #boot
 /// declares in CSS px, so the two stages paint one field and the cross-fade shows no jump.
 /// The navy wash runs from midnight at the very top to [Tokens.glowNavy] at [glowWashPx] and is
-/// gone by [glowWashEnd] of the height; the crimson glow is a circle of [glowRadiusPx] on the
+/// gone by [glowWashEnd] of the height; the gold glow is a circle of [glowRadiusPx] on the
 /// bottom-left corner.
 const glowWashPx = 120.0;
 const glowWashEnd = 0.45;
@@ -125,7 +125,7 @@ class BootGlow extends StatelessWidget {
           gradient: RadialGradient(
             center: Alignment.bottomLeft,
             radius: radius,
-            colors: [Tokens.glowCrimson, Tokens.glowCrimson.withAlpha(0)],
+            colors: [Tokens.glowGold, Tokens.glowGold.withAlpha(0)],
             stops: const [0.0, 1.0],
           ),
         ),

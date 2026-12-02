@@ -28,14 +28,14 @@
 //      the bundled Playfair Display Bold (loaded, not a fallback), and the first
 //      Flutter frame already has the final glyphs: with every font held back
 //      3 s, its wordmark and subtitle are as wide as after the fonts settle.
-//      T-086: both stages paint the navy-to-crimson field, so "off the
+//      T-086: both stages paint the navy-to-gold field, so "off the
 //      background" can no longer mean "off #12141C": the HTML boot is shot a
 //      second time with its lockup visibility:hidden, and that PLATE is the
 //      background — a pixel is ink when it is more than 40 off the plate's own
 //      pixel. And the field itself is compared: at a grid of points outside
 //      the lockup's box the settled Flutter splash is within 6 per channel of
 //      the plate, and the plate carries the glow (its bottom-left corner is the
-//      crimson, its top centre midnight).
+//      warm gold, its top centre midnight).
 //   7. back navigation (T-076), at the iPhone 13 size: every page has its own
 //      browser history entry (the engine's multi-entry history, the entry's
 //      state its depth), so an iPhone's back swipe — Safari's history gesture,
@@ -333,8 +333,8 @@ async function oneLockup(browser, BASE) {
   const field = box ? await fieldOf(browser, settledShot, plate, DPR, box) : null;
   const hx = p => "#" + p.map(v => v.toString(16).padStart(2, "0")).join("");
   const worst = field ? field.pts.slice().sort((a, b) => b.diff - a.diff)[0] : null;
-  check("HTML boot: the plate carries the glow — crimson rising in the bottom-left corner (R > G + 25), midnight #12141C at the top (T-086)",
-    !!field && field.corner[0] > field.corner[1] + 25 && field.corner[0] > 40 && field.top.every((v, i) => Math.abs(v - [0x12, 0x14, 0x1c][i]) <= 3),
+  check("HTML boot: the plate carries the glow — warm gold rising in the bottom-left corner (R > B + 30, G > B + 15), midnight #12141C at the top (T-086)",
+    !!field && field.corner[0] > field.corner[2] + 30 && field.corner[1] > field.corner[2] + 15 && field.top.every((v, i) => Math.abs(v - [0x12, 0x14, 0x1c][i]) <= 3),
     field ? "corner " + hx(field.corner) + ", top " + hx(field.top) : "no lockup box (" + html.length + " bands)");
   check("HTML boot and Flutter splash: one field — at " + (field ? field.pts.length : 0) + " points outside the lockup the settled splash is within 6 per channel of the HTML plate (T-086)",
     html.length === 4 && !!field && field.pts.length >= 40 && worst.diff <= 6,

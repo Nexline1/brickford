@@ -4,6 +4,29 @@ Owner decision, 2026-09-25: the app should look and feel like a premium app on t
 
 ## 0. The owner's identity decisions (newest first; the newer entry wins)
 
+### 2 Dec 2026: the glow (T-086)
+
+**Owner decision (T-086).** He sent a reference: a telecom app's splash, deep navy at the top fading into a crimson glow at the bottom, and asked to "add some of the gradient colors to the design … take inspiration, don't copy it exactly". His choices: the glow goes on the **sidebar and Today's hero**; the reading areas stay black. (The phone app's start screen gets the same field in a separate step.) Two things are taken from the reference — the vertical navy-to-crimson field and the crimson rising from one corner — and nothing else of that brand.
+
+**What it supersedes.** T-025 items 3–4 ("no decorative gradient anywhere in the chrome"; "the sidebar is a plain, solid `--panel`"), **for the sidebar and Today's hero only**. T-025 removed T-024's glow because the owner found it "too bright, not comfortable for my eyes to stay on the platform for long". That reason still governs: this glow is deep, it is never behind the reading column (`.main` paints nothing), and it is measured so it can never cost a line of text its contrast. Everything else of T-025 — and the whole Light theme — stands.
+
+**Colours (Dark and Auto-dark only), solved in OKLCH with the hue held and lightness solved to a luminance ceiling:**
+
+| Token | Value | OKLCH | Relative luminance | Role |
+|---|---|---|---|---|
+| `--glow-navy` → `--glow-top` | `#041c3d` | 0.230 0.070 257° (the app navy's hue) | 0.0119 | the top of the field, behind the crest |
+| `--glow-crimson` → `--glow-foot` | `#520d1b` | 0.291 0.099 15° (Brickford's crimson `#aa0c38`'s hue) | 0.0216 | the glow in the bottom-left corner |
+
+The crimson is darker than the reference's `#c00a3e` on purpose: `--ink-2` `#98989d`, the sidebar's dimmest text, needs a field at or under 0.0316 for 4.5:1, and on the crimson's own peak it measures **5.11:1**. So no window height, scroll position or text size can put a row on a pixel too bright for it.
+
+**Sidebar.** `background-color` stays the solid `--panel` `#12141c` (what verify-contrast reads, and the status bar's `theme-color`). Over it: a navy wash that starts at `#12141c` at the very top (no seam with the status bar), deepens to `--glow-top` at 120px and is gone by 45% of the height; and a crimson radial anchored at the bottom-left, 340×460px, fading through an easing hint to nothing. The field is pinned to the sidebar's box (no `background-attachment: local`).
+
+**Today's hero.** A faint version on `.card.one.lead::before`, inside the hero's box and behind its contents: navy centred on the top rule towards the right, crimson centred on the bottom hairline towards the left, each fading to nothing before any side, the layer at 0.6 opacity. Its brightest pixel is about 0.007 luminance, under the 0.010 the navy Open button `#3566a8` needs to keep 3:1 against what is around it (it is 3.62:1 on black and only 2.91:1 on the full navy).
+
+**Reduced transparency and more contrast** remove both glows: plain solid colours, as before.
+
+**How it is held.** verify-design photographs the sidebar and the hero with their text made transparent and holds every text rect against the brightest pixel under it (4.5:1), and the hero's button, progress bar and top rule against a 4px ring (≤ 0.010, 3:1), at 1440×900, 1280×720 and 1100×700 (sidebar scrolled to its bottom), with large text, under Auto, and at 390×844. Each check was planted and seen to fail.
+
 ### 1 Dec 2026: black page, midnight sidebar (T-085)
 
 **Owner decision (T-085).** "I don't like the theme colors, I like the darker one better", then: the old near-black theme from before T-080, plus "a touch of the mobile app design" wherever it suits. And the sidebar "doesn't feel right": too wide, and the previous logo was better (he picked the original stacked, medium lockup). This entry reverses T-080's midnight page. Where it and the 25 Nov entry below disagree, this one wins.

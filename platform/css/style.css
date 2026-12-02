@@ -375,6 +375,23 @@
   --panel-ink: #f5f5f7;
   --panel-accent: #78aef0;
   --feature: var(--accent);
+  /* T-086 (owner, 2 Dec 2026: "add some of the gradient colors … take
+     inspiration, don't copy it"; loop/design/brief.md §0, 2 Dec): the glow.
+     Two primitives, solved in OKLCH with the hue held and the lightness
+     solved to a luminance ceiling, not picked by eye:
+       --glow-navy    #041c3d  OKLCH 0.230 0.070 257° (the app navy's hue),
+                               relative luminance 0.0119;
+       --glow-crimson #520d1b  OKLCH 0.291 0.099 15° (Brickford's crimson,
+                               #aa0c38's hue), luminance 0.0216.
+     The crimson's ceiling is the sidebar's dimmest text: --ink-2 #98989d
+     needs a field at or under 0.0316 for 4.5:1, and on the crimson's own
+     peak it measures 5.11:1 — so no window height, scroll or text size can
+     put a row on a pixel too bright for it. The semantic tokens below are
+     the only thing the rules use. */
+  --glow-navy: #041c3d;
+  --glow-crimson: #520d1b;
+  --glow-top: var(--glow-navy);
+  --glow-foot: var(--glow-crimson);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -455,8 +472,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* ---------- Shell ---------- */
 .shell { display: flex; min-height: 100vh; min-height: 100dvh; }
 
-/* The sidebar is a plain, solid --panel in every theme (T-025): no blur, no
-   gradient, no translucent material; a hairline --line is its trailing edge.
+/* The sidebar is a solid --panel in every theme (T-025): no blur, no
+   translucent material; a hairline --line is its trailing edge. Since T-086
+   dark lays a glow over that solid colour (the rule after this one).
    Since T-051 the panel is the card colour in light (white). T-085: in dark it
    is the phone app's midnight #12141c beside the #000 page, and the page's own
    inks still clear 4.5:1 on it (--ink-2 6.40:1, --accent 7.97:1), so nothing
@@ -469,6 +487,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   border-right: 0.5px solid var(--line);
   padding: var(--sp-3) 12px;
   display: flex; flex-direction: column; gap: var(--sp-2);
+}
+
+/* T-086 (owner, 2 Dec; brief §0, which partly supersedes T-025 items 3-4 for
+   the sidebar and Today's hero only): in dark, a navy-to-crimson field. The
+   colour stays the solid --panel #12141c (what every check reads, and the
+   whole fill under reduced transparency or more contrast); over it:
+   - a navy wash that starts AT #12141c, so the status bar (meta theme-color,
+     --panel) meets the sidebar with no seam, deepens to --glow-top behind
+     the crest and is gone by 45% of the height;
+   - a crimson glow anchored at the bottom-left, its radius in px so it is
+     the same size on a 700px and a 1440px window, fading through an easing
+     hint to nothing (CSS interpolates premultiplied, so `transparent` is the
+     crimson's own alpha 0, never a grey).
+   The attachment is the default `scroll`: the field is pinned to the
+   sidebar's box and does not move when the nav scrolls. This selector also
+   covers the phone drawer (below 861px), and outranks that rule's
+   `background` shorthand. Light is untouched. */
+[data-theme="dark"] .sidebar {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(180deg, var(--panel) 0, var(--glow-top) 120px, transparent 45%),
+    radial-gradient(ellipse 340px 460px at 0% 100%, var(--glow-foot) 0, 40%, transparent 100%);
 }
 
 /* T-051: light's espresso re-scoping (its own --ink, --ink-2, --ink-3,
@@ -1374,6 +1414,26 @@ html { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 }
 /* T-080: the dashboard hero's title is a page title, in the app's serif. */
 .one.lead .one-kind { font-family: var(--font-title); }
+/* T-086 (brief §0, 2 Dec): Today's hero, in dark, carries a faint version of
+   the sidebar's field — navy towards the top-right, crimson towards the
+   bottom-left — painted on the hero's own ::before, inside its box and
+   behind its contents, never on .main, so the reading column stays black.
+   Each glow is centred ON one of the hero's ruled edges (the navy on the top
+   rule, the crimson on the bottom hairline) and is no wider than its
+   distance to the side, so it has faded to nothing before it meets a side:
+   no glow is ever cut off into a visible block. The layer is
+   at 0.6 opacity: the brightest pixel is the crimson at 0.6, relative
+   luminance about 0.007, under the 0.010 the navy Open button needs to keep
+   3:1 against what is around it (#3566a8 is 3.62:1 on black and only 2.91:1
+   on the full navy) — so the glow never has to know where the button is. */
+[data-theme="dark"] .card.one.lead { position: relative; isolation: isolate; }
+[data-theme="dark"] .card.one.lead::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(ellipse 30% 100% at 70% 0%, var(--glow-top), 40%, transparent),
+    radial-gradient(ellipse 30% 100% at 30% 100%, var(--glow-foot), 40%, transparent);
+}
 .one-more {
   font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: var(--fs-tiny); font-weight: 500;
   color: var(--ink-3); letter-spacing: 0; vertical-align: 0.35em;
@@ -2166,14 +2226,17 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
    being taken away. */
 /* Every material in the chrome goes solid: the nav bar to the page's --bg it
    was mixed from, the tab bar and the action bar to --surface. The sidebar is
-   already a solid --panel (T-025), so nothing here repaints it. */
+   a solid --panel under its T-086 glow, and the glow goes (here and under
+   more contrast): plain solid colours, as before T-086. */
 @media (prefers-reduced-transparency: reduce) {
+  [data-theme="dark"] .sidebar, [data-theme="dark"] .card.one.lead::before { background-image: none; }
   .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tabbar, .railbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tabbar .tab-bubble { background: var(--accent-soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --line: var(--line-strong); }
+  [data-theme="dark"] .sidebar, [data-theme="dark"] .card.one.lead::before { background-image: none; }
   .card, .unit, .onecounts { border-color: var(--line-strong); }
   /* The same solid chrome, and its edges stated: a 1px --line-strong edge on
      each, the nav bar's shown whether or not anything is under it. */

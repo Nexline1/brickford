@@ -190,8 +190,9 @@
 //   - the theme lists: ALL_THEMES (the press, covers and chips) is light and
 //     dark — the five removed themes have nothing left to measure;
 //   - the glow checks are replaced: on the same four routes, both widths,
-//     both themes, .main generates no ::before layer and neither .main nor
-//     the sidebar paints a background-image;
+//     both themes, .main generates no ::before layer and .main paints no
+//     background-image; T-086 (the owner's 2 Dec glow, brief §0) rewrote the
+//     sidebar half — see T-086 below; it is no longer "no image" in dark;
 //   - the sidebar (spec item 4) is a solid --panel: at 1280 no backdrop-filter,
 //     no background-image, and its luminance below the page --bg, in both
 //     themes; the drawer at 390 and the reduced-transparency / more-contrast
@@ -207,6 +208,39 @@
 //     with app.js held, and after it runs, with zero state writes at boot;
 //   - index.html's PANEL map is the stylesheet's --panel for exactly the two
 //     themes.
+//
+// T-086, the glow (loop/specs/T-086-glow/plan.md and its independent review;
+// the owner's decision of 2 Dec 2026, brief §0, which supersedes T-025 items
+// 3-4 for the sidebar and Today's hero only). T-025's "no gradient in the
+// chrome" checks are rewritten, not loosened:
+//   - on the four decoration routes, both widths, both themes: .main still
+//     has no ::before layer and no background-image (the reading column stays
+//     black); in DARK the sidebar's background-image carries both glow
+//     colours (--glow-navy #041c3d, --glow-gold #372605) while its
+//     background-color is still the solid --panel #12141c, and on / Today's
+//     hero (.card.one.lead::before) carries both too; in LIGHT the sidebar
+//     and the hero paint no image at all (Light is unchanged);
+//   - the 390 drawer rule and the 1280 sidebar: the same solid --panel, no
+//     backdrop-filter, the glow in dark and no image in light;
+//   - under reduced transparency and more contrast: the sidebar and the
+//     hero's ::before paint no background-image in either theme;
+//   - pixels, not declarations (review M7): a gradient behind text is not a
+//     declared pair, so verify-contrast cannot see it. In dark, on /, every
+//     text node in #sidebar and .card.one.lead is made transparent (as are
+//     their SVGs, images, borders and shadows; backgrounds stay), two frames
+//     pass, the window is screenshotted, and for each text rect, inflated by
+//     2px and clipped to the window and the sidebar's scrollport, the
+//     BRIGHTEST pixel under it is compared with the text's computed colour:
+//     >= 4.5:1. And in a 4px ring round the hero's Open button, its progress
+//     bar's fill and its top rule, the brightest pixel is <= 0.010 relative
+//     luminance and each of the three clears 3:1 (WCAG non-text) against it.
+//     At 1440x900, 1280x720 and 1100x700 (the sidebar scrolled to its bottom
+//     at the two short ones), 1280x720 with a 24px root (large text, scrolled
+//     to the bottom), 1440x900 stored Auto on a dark phone, and 390x844 —
+//     where the sidebar is not on screen (T-083 removed the drawer below
+//     861px; verify-shell holds that), so the hero is what is measured and
+//     the run says so. One of today's lectures is marked done first, so the
+//     hero has a progress bar to measure; with none the check fails.
 //
 // T-026b, Problems, Exams and Proof (loop/specs/T-026b-problems-exams-proof/
 // spec.md), at 1440x900 and 390x844 in dark and light on the seed plus a
@@ -395,6 +429,24 @@ const PRESS_ROUTES = ["/", "/course/math110"];
 // --accent-2, the white labels, light --crest. The --fac and --bad inks were
 // re-measured on the new dark fills (the lowest, --bad on --surface-2, 4.7:1).
 // Before T-080 (T-051-1): the iOS palette, read from loop/specs/T-051-apple-system.
+// T-085 (owner, 1 Dec 2026: "I like the darker one better", plus "a touch of the
+// mobile app"; loop/design/brief.md §0, 1 Dec). Dark only; light is unchanged.
+// The page goes back to pure black and the greys to the pre-T-080 ones; the
+// sidebar (--panel) becomes the app's midnight. Old -> new, and why:
+//   dark  --bg/--bg-2              #12141c -> #000000  the black page the owner asked back
+//   dark  --surface                #1e2230 -> #1c1c1e  the pre-T-080 cell
+//   dark  --surface-2/-float       #2a2f40 -> #2c2c2e  the pre-T-080 fill
+//   dark  --line/--line-strong     #363c50/#474e66 -> #38383a/#48484a  the pre-T-080 hairlines
+//   dark  --ink-2/--ink-3          #a9aec2 -> #98989d  the pre-T-080 grey (4.85:1 on #2c2c2e, its worst)
+//   dark  --accent-soft            #2b364b -> #29303b  the tint 14% into the #1c1c1e card (--accent on it 5.77:1;
+//                                                      1.38:1 off the sidebar, 1.28:1 off a card)
+//   dark  --accent-fill/--btn-bg   #1e4f8f -> #3566a8  the navy's own OKLCH hue lifted to L 0.51: white on it
+//                                                      5.81:1 AND 3.62:1 against the #000 page (WCAG non-text 3:1;
+//                                                      #1e4f8f is 2.57:1 on black, the pre-T-080 #0071e3 4.47:1)
+//   dark  --panel                  #1e2230 -> #12141c  the app's midnight: the sidebar and the status bar
+// Unchanged: --ink, --accent/--panel-accent #78aef0 (6.05:1 on #2c2c2e), --gold,
+// --crest, --panel-ink, every --fac/--good/--bad/--urgent (lowest --bad 4.94:1 on
+// #2c2c2e).
 const BRIEF = {
   light: { "--bg": "#f2f1ee", "--bg-2": "#f2f1ee", "--surface": "#ffffff", "--surface-2": "#f2f1ee", "--surface-float": "#ffffff",
            "--line": "#dcdad5", "--line-strong": "#b4b1aa",
@@ -406,14 +458,14 @@ const BRIEF = {
            "--panel": "#ffffff", "--panel-ink": "#12141c", "--panel-accent": "#1e4f8f",
            // T-051-1 r1: the crest, pinned to what it painted before T-051.
            "--crest": "#d3a874" },
-  dark:  { "--bg": "#12141c", "--bg-2": "#12141c", "--surface": "#1e2230", "--surface-2": "#2a2f40", "--surface-float": "#2a2f40",
-           "--line": "#363c50", "--line-strong": "#474e66",
-           "--ink": "#f5f5f7", "--ink-2": "#a9aec2", "--ink-3": "#a9aec2", "--accent": "#78aef0",
-           "--accent-fill": "#1e4f8f", "--accent-soft": "#2b364b", "--gold": "#c89b60", "--accent-2": "#64a8ff",
+  dark:  { "--bg": "#000000", "--bg-2": "#000000", "--surface": "#1c1c1e", "--surface-2": "#2c2c2e", "--surface-float": "#2c2c2e",
+           "--line": "#38383a", "--line-strong": "#48484a",
+           "--ink": "#f5f5f7", "--ink-2": "#98989d", "--ink-3": "#98989d", "--accent": "#78aef0",
+           "--accent-fill": "#3566a8", "--accent-soft": "#29303b", "--gold": "#c89b60", "--accent-2": "#64a8ff",
            "--good": "#30d158", "--bad": "#ff6961", "--urgent": "#ff9f0a",
-           "--btn-bg": "#1e4f8f", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
+           "--btn-bg": "#3566a8", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
            "--fac-math": "#9b99ff", "--fac-ai": "#ff9f0a", "--fac-sys": "#40c8e0", "--fac-phys": "#ff766e", "--fac-res": "#da8fff", "--fac-speech": "#ff7691",
-           "--panel": "#1e2230", "--panel-ink": "#f5f5f7", "--panel-accent": "#78aef0",
+           "--panel": "#12141c", "--panel-ink": "#f5f5f7", "--panel-accent": "#78aef0",
            "--crest": "#dfb46b" },
 };
 // Each theme's --panel: the sidebar's fill (T-025) and what the Home Screen
@@ -424,6 +476,10 @@ const RADII = { "--r-sm": "8px", "--r-md": "12px", "--r-lg": "16px", "--r-xl": "
 // T-024's four glow routes; since T-025 they are where "no decoration" is
 // measured.
 const GLOW_ROUTES = ["/", "/course/math110", "/calendar", "/record"];
+// T-086: the two glow primitives in dark (style.css), as computed style spells
+// them, and a test for "this background-image is the glow": both colours in it.
+const GLOW = { navy: "#041c3d", gold: "#372605" };   // gold, not crimson: owner, 2 Dec
+const hasGlow = img => typeof img === "string" && img.includes(rgb(GLOW.navy)) && img.includes(rgb(GLOW.gold));
 // The primary action's pair: in light a white label on the fill; in dark
 // (T-025) the restored light-grey fill with its dark label. T-051-1: in both,
 // white on the filled tint, as iOS draws a filled button.
@@ -431,7 +487,8 @@ const GLOW_ROUTES = ["/", "/course/math110", "/calendar", "/record"];
 // (was #0071e3, 4.70:1).
 const PRIMARY = {
   light: { bg: "#1e4f8f", ink: "#ffffff", what: "a white label on the navy fill (#1e4f8f, Tokens.primary, 8.17:1)" },
-  dark:  { bg: "#1e4f8f", ink: "#ffffff", what: "a white label on the navy fill (#1e4f8f, Tokens.primary, 8.17:1)" },
+  // T-085: dark's navy is lifted to #3566a8 so the button also clears 3:1 against the black page.
+  dark:  { bg: "#3566a8", ink: "#ffffff", what: "a white label on the navy fill (#3566a8, Tokens.primary's hue at OKLCH L 0.51, 5.81:1)" },
 };
 const hexBytes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).concat(255);
 // T-051-1 (the owner's iPhone, 2026-10-29: row titles on five lines, section
@@ -847,11 +904,15 @@ function installHelpers() {
 // T-025: decoration on .main and the sidebar, as it is right now. The spec
 // allows none: no .main::before layer, and no background-image on .main or
 // the sidebar.
+// T-086: plus the sidebar's colour and Today's hero's ::before layer (null
+// off the dashboard).
 function decorState() {
   const main = document.querySelector(".main"), side = document.querySelector("#sidebar");
   const ms = getComputedStyle(main), gs = getComputedStyle(main, "::before"), ss = getComputedStyle(side);
+  const hero = document.querySelector("#view .card.one.lead"), hs = hero && getComputedStyle(hero, "::before");
   return { content: gs.content, beforeImg: gs.backgroundImage, beforeBg: gs.backgroundColor,
-           mainImg: ms.backgroundImage, mainBg: ms.backgroundColor, sideImg: ss.backgroundImage };
+           mainImg: ms.backgroundImage, mainBg: ms.backgroundColor, sideImg: ss.backgroundImage, sideBg: ss.backgroundColor,
+           hero: hero ? { content: hs.content, img: hs.backgroundImage } : null };
 }
 
 // The phone nav bar, as it is right now.
@@ -976,6 +1037,8 @@ function chromeState() {
   const gs = gl && getComputedStyle(gl);
   return {
     rt: matchMedia("(prefers-reduced-transparency: reduce)").matches, more: matchMedia("(prefers-contrast: more)").matches,
+    sideImg: side.backgroundImage,
+    heroImg: (h => h ? getComputedStyle(h, "::before").backgroundImage : "no hero")(document.querySelector("#view .card.one.lead")),
     topbar: one("#topbar"), tabbar: one("#tabbar"), railbar: one("#railbar"), sidebar: one("#sidebar"), bubble: one("#tabbar .tab-bubble"),
     bg: z.tok("--bg"), surface: z.tok("--surface"), panel: z.tok("--panel"), strong: z.tok("--line-strong"),
     edge: { op: after.opacity, w: parseFloat(after.borderBottomWidth) || 0, col: z.bytes(after.borderBottomColor) },
@@ -3021,12 +3084,189 @@ function t28SeedClips(list) {
       for (const route of GLOW_ROUTES) {
         await go(page, route);
         const g = await page.evaluate(decorState);
-        check(at + " " + route + ": no .main::before decoration, and no background-image on .main or the sidebar",
-          g.content === "none" && g.beforeImg === "none" && g.mainImg === "none" && g.sideImg === "none",
-          "::before content " + g.content + " image " + g.beforeImg.slice(0, 60) + "; .main image " + g.mainImg.slice(0, 60) +
-            " bg " + g.mainBg + "; sidebar image " + g.sideImg.slice(0, 60));
+        // T-086 rewrote the sidebar half of T-025's check (owner, 2 Dec: the
+        // glow on the sidebar and Today's hero; the reading column stays
+        // black). .main's half is T-025's, unchanged.
+        check(at + " " + route + ": no .main::before decoration, and no background-image on .main",
+          g.content === "none" && g.beforeImg === "none" && g.mainImg === "none",
+          "::before content " + g.content + " image " + g.beforeImg.slice(0, 60) + "; .main image " + g.mainImg.slice(0, 60) + " bg " + g.mainBg);
+        if (theme === "dark")
+          check(at + " " + route + ": the sidebar is the glow (T-086) — its image carries --glow-navy " + GLOW.navy + " and --glow-gold " + GLOW.gold + ", its colour is still the solid --panel " + PANEL.dark,
+            hasGlow(g.sideImg) && g.sideBg === rgb(PANEL.dark), "sidebar " + g.sideBg + ", image " + g.sideImg.slice(0, 160));
+        else
+          check(at + " " + route + ": the sidebar paints no background-image (Light is unchanged by T-086)",
+            g.sideImg === "none", "sidebar image " + g.sideImg.slice(0, 80));
+        if (route === "/")
+          check(at + " /: Today's hero " + (theme === "dark" ? "carries the glow on its ::before (both glow colours, T-086)" : "has no glow layer (Light is unchanged)"),
+            !!g.hero && (theme === "dark" ? g.hero.content !== "none" && hasGlow(g.hero.img) : g.hero.img === "none"),
+            g.hero ? "::before content " + g.hero.content + ", image " + g.hero.img.slice(0, 160) : "no .card.one.lead on /");
       }
       check(at + " decoration: no page errors", errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
+  }
+
+  // ---- T-086: the glow, measured in pixels (review M7) ----
+  // verify-contrast reads declared pairs, and a gradient behind text is not
+  // one: the solid --panel it reads is the DARKEST the sidebar gets, not the
+  // brightest. So the field is photographed with the text taken out, and
+  // every text rect is held against the brightest pixel under it.
+  console.log("\nT-086: the glow, measured in pixels (dark)");
+  let t86 = 0;
+  {
+    // Today's lectures, read once from the dashboard, so a later context can
+    // store one of them done before the app boots (the seed rewrites storage
+    // on every load, so this has to ride in as an init script after it).
+    const { ctx, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } }, "dark");
+    await page.goto(URL + "/", { waitUntil: "load" });
+    await page.waitForSelector("#view > *");
+    // The rows of the "Today" list only (other links on the page lead to
+    // lectures of other days).
+    const keys = await page.evaluate(() => {
+      const head = [...document.querySelectorAll("#view h2.ghead")].find(h => /^Today/.test(h.textContent.trim()));
+      const list = head && head.nextElementSibling;
+      return list ? [...list.querySelectorAll("a[href^='#/lesson/']")].map(a => a.getAttribute("href").replace("#/lesson/", "").split("/").join(".")) : [];
+    });
+    check("T-086: today's lectures read from the Today list (" + keys.join(", ") + ")", keys.length >= 2, keys.length + " rows");
+    await ctx.close();
+    // The last of today's lectures watched, its quiz passed, so the day has
+    // a share cleared and the hero draws its bar (and still leads with the
+    // next lecture).
+    const doneSome = new Function("args", "if (window.top !== window) return;" +
+      "const s = JSON.parse(localStorage.getItem('darhikmah_v1') || '{}'); const t = new Date(args[0]).toISOString().slice(0, 10);" +
+      "s.lessons = s.lessons || {};" +
+      JSON.stringify(keys.slice(-1)) + ".forEach(k => { s.lessons[k] = { done: true, verified: false, doneAt: t, notes: '', checks: [], quiz: { passedAt: t } }; });" +
+      "localStorage.setItem('darhikmah_v1', JSON.stringify(s));");
+    const RUNS = [
+      { w: 1440, h: 900, label: "1440x900" },
+      { w: 1280, h: 720, label: "1280x720, sidebar scrolled to its bottom", bottom: true },
+      { w: 1100, h: 700, label: "1100x700, sidebar scrolled to its bottom", bottom: true },
+      { w: 1280, h: 720, label: "1280x720 at a 24px root (large text), sidebar scrolled to its bottom", bottom: true, root: 24 },
+      { w: 1440, h: 900, label: "1440x900, Auto on a dark phone", theme: "auto" },
+      { w: 390, h: 844, label: "390x844", mobile: true },
+    ];
+    const hex6 = p => "#" + p.slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+    for (const r of RUNS) {
+      const { ctx, page, errors } = await fresh(browser,
+        { viewport: { width: r.w, height: r.h }, isMobile: !!r.mobile, hasTouch: !!r.mobile, colorScheme: "dark" }, r.theme || "dark", doneSome);
+      if (r.root) await ctx.addInitScript(rt => { document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = rt + "px"; }); }, r.root);
+      const at = "T-086 " + r.label;
+      await page.goto(URL + "/__boot", { waitUntil: "load" });
+      await page.waitForSelector("#view > *");
+      await themePainted(page, "dark", at);
+      await go(page, "/");
+      if (r.bottom) await page.evaluate(() => { const s = document.querySelector("#sidebar"); s.scrollTop = s.scrollHeight; });
+      // The text, its rects and its colour, and the three non-text marks;
+      // then the text made transparent (backgrounds kept) and two frames.
+      const meta = await page.evaluate(() => {
+        const bytes = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m.length > 3 ? Math.round(m[3] * 255) : 255]; };
+        const side = document.querySelector("#sidebar"), hero = document.querySelector("#view .card.one.lead");
+        const vw = innerWidth, vh = innerHeight;
+        const clip = (b, box) => {
+          const l = Math.max(b.left, 0, box ? box.left : 0), t = Math.max(b.top, 0, box ? box.top : 0);
+          const rr = Math.min(b.right, vw, box ? box.right : vw), bb = Math.min(b.bottom, vh, box ? box.bottom : vh);
+          return rr - l >= 1 && bb - t >= 1 ? { l, t, r: rr, b: bb } : null;
+        };
+        const texts = [];
+        const sideShown = side.checkVisibility();
+        const scopes = [];
+        if (sideShown) scopes.push(["sidebar", side, side.getBoundingClientRect()]);
+        if (hero) scopes.push(["hero", hero, null]);
+        for (const [where, root, box] of scopes) {
+          const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+            if (!n.textContent.trim() || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+            const rg = document.createRange(); rg.selectNodeContents(n);
+            const color = bytes(getComputedStyle(n.parentElement).color);
+            for (const b of rg.getClientRects()) {
+              const c = clip({ left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 }, box);
+              if (c) texts.push({ where, text: n.textContent.trim().slice(0, 40), color, rect: c });
+            }
+          }
+        }
+        const marks = [];
+        if (hero) {
+          const hb = hero.getBoundingClientRect(), hs = getComputedStyle(hero);
+          marks.push({ what: "the top rule", color: bytes(hs.borderTopColor),
+            rect: { l: hb.left, t: hb.top, r: hb.right, b: hb.top + parseFloat(hs.borderTopWidth) } });
+          const go = hero.querySelector(".one-go");
+          if (go) { const b = go.getBoundingClientRect(); marks.push({ what: "the Open button", color: bytes(getComputedStyle(go).backgroundColor), rect: { l: b.left, t: b.top, r: b.right, b: b.bottom } }); }
+          const bar = hero.querySelector(".bar"), fill = bar && bar.querySelector("i");
+          if (bar && fill) { const b = bar.getBoundingClientRect(); marks.push({ what: "the progress bar (its fill)", color: bytes(getComputedStyle(fill).backgroundColor), rect: { l: b.left, t: b.top, r: b.right, b: b.bottom } }); }
+        }
+        const st = document.createElement("style"); st.id = "t86-hide";
+        st.textContent = "#sidebar, #sidebar *, .card.one.lead, .card.one.lead * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; }" +
+          "#sidebar svg, #sidebar img, .card.one.lead svg, .card.one.lead img { visibility: hidden !important; }";
+        document.head.appendChild(st);
+        return { texts, marks, sideShown, hero: !!hero, sideScroll: Math.round(side.scrollTop), sideMax: Math.max(0, side.scrollHeight - side.clientHeight) };
+      });
+      await frames(page);
+      await page.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res))));
+      const shot = await page.screenshot({ type: "png" });
+      // The pixels, decoded by the browser itself (no PNG library): the
+      // brightest relative luminance under each text rect and in each ring.
+      const got = await page.evaluate(async ([b64, meta]) => {
+        const bmp = await createImageBitmap(await (await fetch("data:image/png;base64," + b64)).blob());
+        const cv = new OffscreenCanvas(bmp.width, bmp.height), cx = cv.getContext("2d");
+        cx.drawImage(bmp, 0, 0);
+        const px = cx.getImageData(0, 0, bmp.width, bmp.height).data, k = bmp.width / innerWidth;
+        const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        const maxIn = (rect, hole) => {
+          let best = -1, at = null;
+          const x0 = Math.max(0, Math.floor(rect.l * k)), x1 = Math.min(bmp.width, Math.ceil(rect.r * k));
+          const y0 = Math.max(0, Math.floor(rect.t * k)), y1 = Math.min(bmp.height, Math.ceil(rect.b * k));
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+            // A pixel the element touches at all is the element's, not the ring's
+            // (its edges sit on fractional pixels).
+            if (hole && x + 1 > hole.l * k && x < hole.r * k && y + 1 > hole.t * k && y < hole.b * k) continue;
+            const i = (y * bmp.width + x) * 4, l = L(px[i], px[i + 1], px[i + 2]);
+            if (l > best) { best = l; at = [px[i], px[i + 1], px[i + 2]]; }
+          }
+          return { L: best, px: at };
+        };
+        document.getElementById("t86-hide").remove();
+        return {
+          texts: meta.texts.map(t => Object.assign(t, maxIn(t.rect))),
+          marks: meta.marks.map(m => Object.assign(m, maxIn({ l: m.rect.l - 4, t: m.rect.t - 4, r: m.rect.r + 4, b: m.rect.b + 4 }, m.rect))),
+        };
+      }, [shot.toString("base64"), meta]);
+      const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      const Lc = p => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
+      const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const rated = got.texts.map(t => Object.assign(t, { r: ratio(Lc(t.color), t.L) }));
+      if (r.mobile)
+        check(at + ": the sidebar is not on screen (no drawer below 861px since T-083), so the hero is what is measured",
+          !meta.sideShown, "sidebar visible " + meta.sideShown);
+      else {
+        const sideT = rated.filter(t => t.where === "sidebar");
+        if (r.bottom)
+          check(at + ": the sidebar really is at its bottom (scrollTop = its scroll range)", meta.sideScroll >= meta.sideMax - 1,
+            "scrollTop " + meta.sideScroll + " of " + meta.sideMax);
+        const bad = sideT.filter(t => t.color[3] !== 255 || t.r < 4.5);
+        const worst = sideT.slice().sort((a, b) => a.r - b.r)[0];
+        check(at + ": every sidebar text clears 4.5:1 on the brightest pixel under it (" + sideT.length + " rects)",
+          meta.sideShown && sideT.length >= 10 && bad.length === 0,
+          bad.length ? bad.slice(0, 4).map(t => "\"" + t.text + "\" " + hex6(t.color) + " on " + hex6(t.px) + " (L " + t.L.toFixed(4) + ") " + t.r.toFixed(2) + ":1").join("; ")
+            : worst ? "least \"" + worst.text + "\" " + hex6(worst.color) + " on " + hex6(worst.px) + " (L " + worst.L.toFixed(4) + ") " + worst.r.toFixed(2) + ":1" : "no sidebar text found");
+      }
+      const heroT = rated.filter(t => t.where === "hero");
+      const hbad = heroT.filter(t => t.color[3] !== 255 || t.r < 4.5);
+      const hworst = heroT.slice().sort((a, b) => a.r - b.r)[0];
+      check(at + ": every text in Today's hero clears 4.5:1 on the brightest pixel under it (" + heroT.length + " rects)",
+        meta.hero && heroT.length >= 3 && hbad.length === 0,
+        hbad.length ? hbad.slice(0, 4).map(t => "\"" + t.text + "\" " + hex6(t.color) + " on " + hex6(t.px) + " " + t.r.toFixed(2) + ":1").join("; ")
+          : hworst ? "least \"" + hworst.text + "\" " + hex6(hworst.color) + " on " + hex6(hworst.px) + " (L " + hworst.L.toFixed(4) + ") " + hworst.r.toFixed(2) + ":1" : "no hero text found");
+      const want = ["the top rule", "the Open button", "the progress bar (its fill)"];
+      for (const w of want) {
+        const m = got.marks.find(x => x.what === w);
+        const rr = m ? ratio(Lc(m.color), m.L) : 0;
+        check(at + ": " + w + " — the field in a 4px ring round it is <= 0.010 luminance and it clears 3:1 against that ring's brightest pixel",
+          !!m && m.L >= 0 && m.L <= 0.010 && rr >= 3,
+          m ? hex6(m.color) + " against " + (m.px ? hex6(m.px) : "?") + " (L " + m.L.toFixed(4) + ") " + rr.toFixed(2) + ":1" : "not on the hero");
+      }
+      check(at + ": no page errors", errors.length === 0, errors.join(" | "));
+      t86++;
       await ctx.close();
     }
   }
@@ -3174,9 +3414,12 @@ function t28SeedClips(list) {
       check(at + ": the other tabs are --ink-3", rest.length === 4 && rest.every(x => __same(x.color, t.ink3)),
         rest.map(x => x.name + " " + hx(x.color)).join(", "));
       const d = await page.evaluate(sideState);
-      check("390px " + theme + " drawer: solid --panel (as the sidebar, T-025), no material over the scrim, no image",
-        d.bg[3] === 255 && __same(d.bg, d.panel, 0) && d.bf === "none" && d.img === "none",
-        hx(d.bg) + " (--panel " + hx(d.panel) + "), backdrop-filter " + d.bf + ", image " + d.img);
+      // T-086: the drawer rule keeps the solid --panel and gains the glow in
+      // dark through [data-theme="dark"] .sidebar; light has no image.
+      check("390px " + theme + " drawer: solid --panel (as the sidebar, T-025), no material over the scrim, " +
+          (theme === "dark" ? "the glow over it (T-086)" : "no image"),
+        d.bg[3] === 255 && __same(d.bg, d.panel, 0) && d.bf === "none" && (theme === "dark" ? hasGlow(d.img) : d.img === "none"),
+        hx(d.bg) + " (--panel " + hx(d.panel) + "), backdrop-filter " + d.bf + ", image " + d.img.slice(0, 160));
       check("390px " + theme + " tab bar and drawer: no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
@@ -3188,14 +3431,25 @@ function t28SeedClips(list) {
       await themePainted(page, theme, at);
       const s = await page.evaluate(sideState);
       // T-025 (spec item 4): a plain, solid --panel, darker than the page.
-      check(at + ": a solid --panel (" + PANEL[theme] + "), no backdrop-filter, no background-image",
-        s.bg[3] === 255 && __same(s.bg, s.panel, 0) && __same(s.bg, hexBytes(PANEL[theme]), 0) && s.bf === "none" && s.img === "none",
-        "background " + hx(s.bg) + " (--panel " + hx(s.panel) + "), backdrop-filter " + s.bf + ", image " + s.img);
+      // T-086 (owner, 2 Dec): in dark the glow lies over that solid colour;
+      // light still paints no image.
+      check(at + ": a solid --panel (" + PANEL[theme] + "), no backdrop-filter, " + (theme === "dark" ? "the glow as its image (T-086)" : "no background-image"),
+        s.bg[3] === 255 && __same(s.bg, s.panel, 0) && __same(s.bg, hexBytes(PANEL[theme]), 0) && s.bf === "none" &&
+          (theme === "dark" ? hasGlow(s.img) : s.img === "none"),
+        "background " + hx(s.bg) + " (--panel " + hx(s.panel) + "), backdrop-filter " + s.bf + ", image " + s.img.slice(0, 160));
       // T-051-1: the approved mockup's sidebar is the card colour — white
       // beside the #f2f2f7 page, #1c1c1e beside black — so it is lighter than
       // the page in both themes (it was "darker than the page", T-025).
-      check(at + ": the card colour (--surface), lighter than the page — its luminance above the page --bg's",
-        __same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
+      // T-085 (owner, 1 Dec: a touch of the phone app, on the black page): reversed
+      // in DARK on purpose — the sidebar is the app's midnight #12141c, NOT the
+      // card colour, and still lighter than the #000 page. Light keeps T-051-1's
+      // check unchanged (white, the card colour, on the off-white page).
+      if (theme === "dark")
+        check(at + ": the app's midnight #12141c, not the card colour (--surface), lighter than the page — its luminance above the page --bg's (T-085)",
+          __same(s.bg, hexBytes("#12141c"), 0) && !__same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
+      else
+        check(at + ": the card colour (--surface), lighter than the page — its luminance above the page --bg's",
+          __same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
       check(at + ": a 0.5px --line trailing edge", hairline(s.rightW) && __same(s.rightCol, s.line), s.rightW + "px " + hx(s.rightCol));
       check(at + ": the current item is an --accent-soft pill, --accent label, 8px corners",
         !!s.act && s.act.bg[3] === 255 && __same(s.act.bg, s.soft) && __same(s.act.color, s.accent) && s.act.radius === "8px",
@@ -3346,6 +3600,10 @@ function t28SeedClips(list) {
         const on = feature === "prefers-contrast" ? m.more : m.rt;
         check(at + ": the media query is in effect (matchMedia confirms the emulation)", on,
           "matchMedia(" + feature + ": " + value + ") = " + on);
+        // T-086: the glow goes — plain solid colours, as before it.
+        check(at + ": no glow — the sidebar and Today's hero ::before paint no background-image (T-086)",
+          on && m.sideImg === "none" && m.heroImg === "none",
+          "sidebar image " + m.sideImg.slice(0, 80) + "; hero ::before image " + m.heroImg.slice(0, 80));
         const solid = (x, tokBytes) => !!x && x.bf === "none" && x.bg[3] === 255 && __same(x.bg, tokBytes);
         if (mobile) {
           check(at + ": the nav bar is solid --bg, the tab bar and the action bar solid --surface, none blurred",
@@ -5910,17 +6168,27 @@ function t28SeedClips(list) {
         c8(at + ": the sidebar's BRICKFORD is Playfair Display Bold, tracked 0.14em, loaded and rendering (the app's lockup)",
           wm.first === "Playfair Display" && wm.weight === "700" && Math.abs(wm.ls - 0.14) < 0.005 && wm.status.includes("loaded") && Math.abs(wm.own - wm.fb) > 1,
           JSON.stringify(wm));
-        // T-081 (owner, 25 Nov: "the logo too big", "too much empty space"): the header is one
-        // row, a crest at most 40px tall with BRICKFORD beside it (same centre within 4px), and the
-        // sidebar's footer sits under the nav, not pinned to the window's bottom edge.
+        // T-081 (owner, 25 Nov: "the logo too big", "too much empty space"): the header was one
+        // row, a crest at most 40px tall with BRICKFORD beside it, and the sidebar's footer sits
+        // under the nav, not pinned to the window's bottom edge.
+        // T-085 (owner, 1 Dec: "the previous logo was better"; the sidebar "too wide"): the
+        // one-row header is reversed on purpose to the original stacked lockup — the sidebar at
+        // most 224px wide, a crest 66-74px tall centred in it (within 2px), BRICKFORD below the
+        // crest, the gold rule below the name and the SELF-BUILT UNIVERSITY descriptor below the
+        // rule and visible. The footer-under-the-nav half of T-081 is kept as it was.
         if (!mobile) {
           const hd = await page.evaluate(() => {
-            const sv = document.querySelector(".sidebar .crest svg").getBoundingClientRect(), nm = document.querySelector(".sidebar .crest .name-en").getBoundingClientRect();
+            const q = s => document.querySelector(".sidebar .crest " + s);
+            const sb = document.querySelector(".sidebar").getBoundingClientRect(), sv = q("svg").getBoundingClientRect(), nm = q(".name-en").getBoundingClientRect();
+            const rl = q(".wordrule"), es = q(".est");
             const nav = document.querySelector(".sidebar .nav").getBoundingClientRect(), ft = document.querySelector(".sidebar-foot").getBoundingClientRect();
-            return { h: Math.round(sv.height), dy: Math.abs((sv.top + sv.bottom) / 2 - (nm.top + nm.bottom) / 2), right: nm.left > sv.right, gap: Math.round(ft.top - nav.bottom) };
+            return { w: Math.round(sb.width), h: Math.round(sv.height), dx: Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10,
+                     below: nm.top >= sv.bottom, rule: !!rl && rl.getBoundingClientRect().top >= nm.bottom && rl.checkVisibility(),
+                     est: !!es && es.checkVisibility() && !!rl && es.getBoundingClientRect().top >= rl.getBoundingClientRect().bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
+                     gap: Math.round(ft.top - nav.bottom) };
           });
-          c8(at + ": the sidebar header is one row, a crest of at most 40px with BRICKFORD beside it, and the footer sits under the nav (T-081)",
-            hd.h > 0 && hd.h <= 40 && hd.right && hd.dy <= 4 && hd.gap <= 48, JSON.stringify(hd));
+          c8(at + ": the sidebar is at most 224px wide and its header is the stacked lockup — a 66-74px crest centred, BRICKFORD below it, the gold rule, then SELF-BUILT UNIVERSITY — and the footer sits under the nav (T-085, reversing T-081's one row)",
+            hd.w <= 224 && hd.h >= 66 && hd.h <= 74 && hd.dx <= 2 && hd.below && hd.rule && hd.est && hd.gap <= 48, JSON.stringify(hd));
         }
         c8(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();
@@ -5940,10 +6208,19 @@ function t28SeedClips(list) {
   //     serif behind it, so it is the face actually rendering;
   //   - the filled button is the navy, Tokens.primary #1e4f8f, under white:
   //     the dashboard hero's one action and every filled .btn on the course page.
+  // T-085 (owner, 1 Dec: "the darker one", the black page back): the first is
+  // reversed on purpose — the page in dark is pure #000 again, body paints it and
+  // no page layer is the old midnight or the card colour (midnight belongs to the
+  // sidebar now). The navy is PRIMARY's per theme (dark's lifted to #3566a8), and
+  // it must now also stand off the page it sits on by WCAG's 3:1 for a control:
+  // #1e4f8f is 2.57:1 on #000, the pre-T-080 #0071e3 was 4.47:1.
   let t80 = 0;
   {
     console.log("\nT-080: the phone app's identity");
-    const NAVY = rgb("#1e4f8f"), WHITE = "rgb(255, 255, 255)", MIDNIGHT = rgb(BRIEF.dark["--bg"]);
+    const WHITE = "rgb(255, 255, 255)", BLACK = rgb(BRIEF.dark["--bg"]), OLD_MIDNIGHT = rgb("#12141c"), CARD = rgb(BRIEF.dark["--surface"]);
+    const rgbL = c => { const v = (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+                        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const rgbRatio = (p, q) => { const a = rgbL(p), b = rgbL(q); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
     const identity = () => {
       const vis = s => [...document.querySelectorAll(s)].filter(n => n.checkVisibility());
       const cv = document.createElement("canvas").getContext("2d");
@@ -5986,11 +6263,11 @@ function t28SeedClips(list) {
         }
         const a = seen["/"], b = seen["/course/math110"];
         if (want === "dark") {
-          const black = a.layers.concat(b.layers).filter(l => l.bg === "rgb(0, 0, 0)");
+          const slab = a.layers.concat(b.layers).filter(l => l.bg === OLD_MIDNIGHT || l.bg === CARD);
           t80++;
-          check(at + ": the page is midnight " + BRIEF.dark["--bg"] + ", not #000 — body paints it and no page layer (html, body, shell, .main, #view) is pure black",
-            a.theme === "dark" && black.length === 0 && a.layers[1].bg === MIDNIGHT && b.layers[1].bg === MIDNIGHT,
-            "data-theme " + a.theme + "; " + a.layers.map(l => l.sel + " " + l.bg).join(", ") + (black.length ? "; black: " + black.map(l => l.sel).join(", ") : ""));
+          check(at + ": the page is pure black " + BRIEF.dark["--bg"] + " (T-085, reversing T-080's midnight) — body paints it and no page layer (html, body, shell, .main, #view) is the midnight #12141c or the card colour",
+            a.theme === "dark" && slab.length === 0 && a.layers[1].bg === BLACK && b.layers[1].bg === BLACK,
+            "data-theme " + a.theme + "; " + a.layers.map(l => l.sel + " " + l.bg).join(", ") + (slab.length ? "; midnight/card: " + slab.map(l => l.sel).join(", ") : ""));
         }
         const titles = [["the course page's large title (h1)", b.h1], ["the dashboard hero", a.hero]].concat(mobile ? [["the dashboard's large title", a.large]] : []);
         const off = titles.filter(([, f]) => !isPlayfair(f));
@@ -5999,11 +6276,20 @@ function t28SeedClips(list) {
           a.playfair.length === 1 && a.playfair[0] === "loaded" && b.playfair[0] === "loaded" && off.length === 0,
           "FontFace " + (b.playfair.join(", ") || "none") + "; " + titles.map(([n, f]) => n + " " + faceText(f)).join("; "));
         const filled = a.btns.concat(b.btns);
+        const NAVY = rgb(PRIMARY[want].bg);   // T-085: per theme (dark #3566a8), was #1e4f8f in both
         const notNavy = filled.filter(x => x.bg !== NAVY || x.color !== WHITE);
         t80++;
         check(at + ": the filled button is the navy " + PRIMARY[want].bg + " (Tokens.primary) under white — the hero's one action and every filled .btn on / and /course/math110",
           a.btns.some(x => x.hero) && notNavy.length === 0,
           notNavy.length ? notNavy.slice(0, 3).map(x => "\"" + x.text + "\" " + x.color + " on " + x.bg).join("; ") : filled.length + " filled (" + filled.map(x => x.text).join(" | ").slice(0, 80) + ")");
+        // T-085: the filled button stands off the page it sits on (WCAG 1.4.11, 3:1 for a control),
+        // measured against the body's painted background on both routes.
+        const offPage = filled.map(x => ({ x, r: rgbRatio(x.bg, (a.btns.includes(x) ? a : b).layers[1].bg) }));
+        const low = offPage.filter(o => !(o.r >= 3));
+        t80++;
+        check(at + ": every filled button stands off the page by at least 3:1 (WCAG non-text contrast; T-085)",
+          filled.length > 0 && low.length === 0,
+          low.length ? low.slice(0, 3).map(o => "\"" + o.x.text + "\" " + o.x.bg + " " + o.r.toFixed(2) + ":1").join("; ") : "least " + Math.min(...offPage.map(o => o.r)).toFixed(2) + ":1 on " + a.layers[1].bg);
         check(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();
       }
@@ -6046,7 +6332,8 @@ function t28SeedClips(list) {
       "T-054: Monk Mode at 1440/390 x 2 themes x 2 states, Full day shut and open — one filled primary at most, every control >= 44x44, nothing clipped, every text at 4.5:1, the 3 x 7 map, the Priorities first and the ring of five, and no clip at 7 widths x roots 16/24 (" + t54Checks + " checks)" + "; " +
       "T-080 PR 3: Courses by track with progress bars, the course page's one Continue button and frameless rows, the lecture page's two columns, the Week strip and Practice's red-button line (" + t80c + " checks); " +
       "T-080 PR 2: the grouped sidebar, the Settings sheet, the rail's routes, one filled button per main route, the chevrons, the due note and the Playfair wordmark at 390/1280 x 2 themes (" + t80b + " checks); " +
-      "T-080: the midnight page, Playfair on the titles and the navy filled button at 390/1280 in Dark, Auto-dark and Light (" + t80 + " checks); " +
+      "T-086: the glow — the sidebar and Today's hero carry it in dark only, gone under reduced transparency and more contrast, and every sidebar and hero text held at 4.5:1 against the brightest pixel under it, the hero's button, bar and top rule at 3:1 on a <= 0.010 ring, in " + t86 + " runs; " +
+      "T-080/T-085: the black page (T-085 reversed T-080's midnight), Playfair on the titles and the navy filled button, 3:1 off the page, at 390/1280 in Dark, Auto-dark and Light (" + t80 + " checks); " +
       "T-046: the transcript card, its struck fillers and chips >= 4.5:1, its controls and the question's >= 44x44 at 1440 x 2 themes, and nothing of it on a phone at 390 (" + t46Checks + " checks)"
     : "FAIL — " + fails + " of " + checks + " design checks failed"));
   process.exit(fails === 0 ? 0 : 1);

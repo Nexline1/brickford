@@ -1,5 +1,4 @@
 [
-  {"key":"empty|24|1024|/diag/diag-la|div#diagTimer.timer","item":"T-003"},
   {"key":"empty|24|320|/diag/diag-la|button#timerStop.btn.ghost","item":"T-003"},
   {"key":"empty|24|320|/diag/diag-la|div","item":"T-003"},
   {"key":"empty|24|320|/diag/diag-la|div#diagTimer.timer","item":"T-003"},
@@ -30,7 +29,6 @@
   {"key":"seeded-num|24|390|/quiz/linear-algebra~num|div#quizMount","item":"T-003"},
   {"key":"seeded-num|24|390|/quiz/linear-algebra~num|div.card.q-card.view-enter","item":"T-003"},
   {"key":"seeded-num|24|390|/quiz/linear-algebra~num|div.view-enter","item":"T-003"},
-  {"key":"seeded|24|1024|/diag/diag-la|div#diagTimer.timer","item":"T-003"},
   {"key":"seeded|24|320|/diag/diag-la|button#timerStop.btn.ghost","item":"T-003"},
   {"key":"seeded|24|320|/diag/diag-la|div","item":"T-003"},
   {"key":"seeded|24|320|/diag/diag-la|div#diagTimer.timer","item":"T-003"},

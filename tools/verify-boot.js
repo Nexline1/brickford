@@ -28,6 +28,14 @@
 //      the bundled Playfair Display Bold (loaded, not a fallback), and the first
 //      Flutter frame already has the final glyphs: with every font held back
 //      3 s, its wordmark and subtitle are as wide as after the fonts settle.
+//      T-086: both stages paint the navy-to-gold field, so "off the
+//      background" can no longer mean "off #12141C": the HTML boot is shot a
+//      second time with its lockup visibility:hidden, and that PLATE is the
+//      background — a pixel is ink when it is more than 40 off the plate's own
+//      pixel. And the field itself is compared: at a grid of points outside
+//      the lockup's box the settled Flutter splash is within 6 per channel of
+//      the plate, and the plate carries the glow (its bottom-left corner is the
+//      warm gold, its top centre midnight).
 //   7. back navigation (T-076), at the iPhone 13 size: every page has its own
 //      browser history entry (the engine's multi-entry history, the entry's
 //      state its depth), so an iPhone's back swipe — Safari's history gesture,
@@ -92,22 +100,28 @@ const shineOf = lines => ({ xs: new Set(lines.map(l => l.x)).size, anim: Math.ma
 const hasNumbers = text => /\d+(\.\d+)?\s*(MB|KB|%)|of\s*~|\bLoading/i.test(text);
 
 // ---- 6: one lockup ----
-// The ink bands of a screenshot of the lockup on midnight: rows with any pixel well off the
-// background, grouped into runs (crest, wordmark, rule, subtitle, top to bottom), each with its
-// box in CSS px. Measured in a blank page's canvas, so no PNG decoder is needed here.
-async function bandsOf(browser, png, dpr) {
+// The ink bands of a screenshot of the lockup: rows with any pixel well off the background,
+// grouped into runs (crest, wordmark, rule, subtitle, top to bottom), each with its box in CSS px.
+// T-086: the background is the PLATE — the HTML boot shot with its lockup hidden — pixel for pixel,
+// because the field behind the lockup is a gradient now (it was the one colour #12141C).
+// Measured in a blank page's canvas, so no PNG decoder is needed here.
+async function bandsOf(browser, png, dpr, plate) {
   const page = await browser.newPage();
   try {
-    return await page.evaluate(async ({ b64, dpr }) => {
-      const img = new Image();
-      img.src = "data:image/png;base64," + b64;
-      await img.decode();
-      const c = document.createElement("canvas");
-      c.width = img.width; c.height = img.height;
-      const g = c.getContext("2d");
-      g.drawImage(img, 0, 0);
-      const d = g.getImageData(0, 0, c.width, c.height).data, BG = [0x12, 0x14, 0x1c];
-      const ink = i => Math.max(Math.abs(d[i] - BG[0]), Math.abs(d[i + 1] - BG[1]), Math.abs(d[i + 2] - BG[2])) > 40;
+    return await page.evaluate(async ({ b64, dpr, plate64 }) => {
+      const load = async b => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + b;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        return { c, d: g.getImageData(0, 0, c.width, c.height).data };
+      };
+      const { c, d } = await load(b64), P = (await load(plate64)).d;
+      if (P.length !== d.length) throw new Error("the plate is not the shot's size");
+      const ink = i => Math.max(Math.abs(d[i] - P[i]), Math.abs(d[i + 1] - P[i + 1]), Math.abs(d[i + 2] - P[i + 2])) > 40;
       const bands = [];
       let cur = null;
       for (let y = 0; y < c.height; y++) {
@@ -120,7 +134,38 @@ async function bandsOf(browser, png, dpr) {
       }
       const r = v => Math.round(v / dpr * 10) / 10;
       return bands.map(b => ({ x: r(b.x0), y: r(b.y0), w: r(b.x1 + 1 - b.x0), h: r(b.y1 + 1 - b.y0) }));
-    }, { b64: png.toString("base64"), dpr });
+    }, { b64: png.toString("base64"), dpr, plate64: plate.toString("base64") });
+  } finally { await page.close(); }
+}
+// T-086: the field. A grid of points (CSS px) outside `box` (the lockup, inflated 12px), and each
+// point's pixel in `png` against the plate's: the worst channel difference, and the plate's own
+// colour at its bottom-left and top-centre corners (so a plate with no glow is caught too).
+async function fieldOf(browser, png, plate, dpr, box) {
+  const page = await browser.newPage();
+  try {
+    return await page.evaluate(async ({ b64, plate64, dpr, box }) => {
+      const load = async b => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + b;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width; c.height = img.height;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+      };
+      const A = await load(b64), P = await load(plate64);
+      const W = A.w / dpr, H = A.h / dpr;
+      const at = (im, x, y) => { const i = (Math.min(im.h - 1, Math.round(y * dpr)) * im.w + Math.min(im.w - 1, Math.round(x * dpr))) * 4; return [im.d[i], im.d[i + 1], im.d[i + 2]]; };
+      const pts = [];
+      for (let gy = 0; gy < 10; gy++) for (let gx = 0; gx < 6; gx++) {
+        const x = 4 + gx * (W - 8) / 5, y = 4 + gy * (H - 8) / 9;
+        if (x > box.x - 12 && x < box.x + box.w + 12 && y > box.y - 12 && y < box.y + box.h + 12) continue;
+        const a = at(A, x, y), p = at(P, x, y);
+        pts.push({ x: Math.round(x), y: Math.round(y), a, p, diff: Math.max(...[0, 1, 2].map(k => Math.abs(a[k] - p[k]))) });
+      }
+      return { pts, corner: at(P, 2, H - 2), top: at(P, W / 2, 1) };
+    }, { b64: png.toString("base64"), plate64: plate.toString("base64"), dpr, box });
   } finally { await page.close(); }
 }
 const PARTS = ["crest", "wordmark", "rule", "subtitle"];
@@ -242,7 +287,13 @@ async function oneLockup(browser, BASE) {
     return { wm: st("#boot .wm"), est: st("#boot .est"), faces };
   });
   const hShot = await hpage.screenshot({ path: path.join(OUT, "boot-lockup-html.png") });
-  const html = await bandsOf(browser, hShot, DPR);
+  // T-086: the plate — the same stage with the lockup hidden (its boxes kept), two frames later.
+  await hpage.evaluate(() => new Promise(r => {
+    for (const el of document.querySelectorAll("#boot .crest, #boot .wm, #boot .rule, #boot .est")) el.style.visibility = "hidden";
+    requestAnimationFrame(() => requestAnimationFrame(r));
+  }));
+  const plate = await hpage.screenshot({ path: path.join(OUT, "boot-field-plate.png") });
+  const html = await bandsOf(browser, hShot, DPR, plate);
   await hctx.close();
   const first = css.wm.family.split(",")[0].replace(/"/g, "").trim();
   const face = css.faces.find(f => f.family === first);
@@ -272,8 +323,22 @@ async function oneLockup(browser, BASE) {
   await fpage.waitForTimeout(6000);   // every held font has arrived (3 s) and been laid out
   const settledShot = await fpage.screenshot({ path: path.join(OUT, "boot-lockup-flutter-settled.png") });
   await fctx.close();
-  const settled = await bandsOf(browser, settledShot, DPR);
-  const firstB = firstShot ? await bandsOf(browser, firstShot, DPR) : [];
+  const settled = await bandsOf(browser, settledShot, DPR, plate);
+  const firstB = firstShot ? await bandsOf(browser, firstShot, DPR, plate) : [];
+
+  // T-086: one field. The lockup's box is the HTML bands' union: found against the HTML stage's
+  // own plate, so it is right whatever that field is, and four bands are required.
+  const box = html.length ? { x: Math.min(...html.map(b => b.x)), y: Math.min(...html.map(b => b.y)),
+    w: Math.max(...html.map(b => b.x + b.w)) - Math.min(...html.map(b => b.x)), h: Math.max(...html.map(b => b.y + b.h)) - Math.min(...html.map(b => b.y)) } : null;
+  const field = box ? await fieldOf(browser, settledShot, plate, DPR, box) : null;
+  const hx = p => "#" + p.map(v => v.toString(16).padStart(2, "0")).join("");
+  const worst = field ? field.pts.slice().sort((a, b) => b.diff - a.diff)[0] : null;
+  check("HTML boot: the plate carries the glow — warm gold rising in the bottom-left corner (R > B + 30, G > B + 15), midnight #12141C at the top (T-086)",
+    !!field && field.corner[0] > field.corner[2] + 30 && field.corner[1] > field.corner[2] + 15 && field.top.every((v, i) => Math.abs(v - [0x12, 0x14, 0x1c][i]) <= 3),
+    field ? "corner " + hx(field.corner) + ", top " + hx(field.top) : "no lockup box (" + html.length + " bands)");
+  check("HTML boot and Flutter splash: one field — at " + (field ? field.pts.length : 0) + " points outside the lockup the settled splash is within 6 per channel of the HTML plate (T-086)",
+    html.length === 4 && !!field && field.pts.length >= 40 && worst.diff <= 6,
+    field ? "worst " + worst.diff + " at " + worst.x + "," + worst.y + " (Flutter " + hx(worst.a) + ", HTML " + hx(worst.p) + ")" : "no lockup box (" + html.length + " bands)");
 
   check("HTML boot and Flutter splash: crest, wordmark, rule and subtitle in the same boxes (within 1px)", sameBoxes(html, settled),
     "HTML " + fmt(html) + " | Flutter " + fmt(settled));

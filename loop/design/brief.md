@@ -2,7 +2,75 @@
 
 Owner decision, 2026-09-25: the app should look and feel like a premium app on the App Store, phone first and desktop too. Every design spec (T-005 onward) points here. If a spec and this brief disagree, the brief wins until the owner changes it.
 
-## 0. 25 Nov 2026: the phone app's identity
+## 0. The owner's identity decisions (newest first; the newer entry wins)
+
+### 2 Dec 2026: the glow (T-086)
+
+**Owner decision (T-086).** He sent a reference: a telecom app's splash, deep navy at the top fading into a crimson glow at the bottom, and asked to "add some of the gradient colors to the design … take inspiration, don't copy it exactly". His choices: the glow goes on the **sidebar and Today's hero**; the reading areas stay black. The phone app's start screen gets the same field (below). Only the idea is taken from the reference — a vertical field with a glow rising from one corner — and nothing else of that brand.
+
+**Gold, not crimson (owner, the same day).** The first build used a deep crimson; the owner kept the design but said the colours must not look like the reference brand's. The glow is now **Brickford's own gold**, from the crest's hue: navy at the top into a warm, deep gold at the bottom — the crest's two colours, nobody else's.
+
+**What it supersedes.** T-025 items 3–4 ("no decorative gradient anywhere in the chrome"; "the sidebar is a plain, solid `--panel`"), **for the sidebar and Today's hero only**. T-025 removed T-024's glow because the owner found it "too bright, not comfortable for my eyes to stay on the platform for long". That reason still governs: this glow is deep, it is never behind the reading column (`.main` paints nothing), and it is measured so it can never cost a line of text its contrast. Everything else of T-025 — and the whole Light theme — stands.
+
+**Colours (Dark and Auto-dark only), solved in OKLCH with the hue held and lightness solved to a luminance ceiling:**
+
+| Token | Value | OKLCH | Relative luminance | Role |
+|---|---|---|---|---|
+| `--glow-navy` → `--glow-top` | `#041c3d` | 0.230 0.070 257° (the app navy's hue) | 0.0119 | the top of the field, behind the crest |
+| `--glow-gold` → `--glow-foot` | `#372605` | 0.282 0.053 80° (the crest's gold `#dfb46b`'s hue, held) | 0.0221 | the glow in the bottom-left corner |
+
+The gold is a deep amber, far darker than the crest, on purpose: `--ink-2` `#98989d`, the sidebar's dimmest text, needs a field at or under 0.0316 for 4.5:1, and on the gold's own peak it measures **5.07:1** (`--accent` 6.29:1). So no window height, scroll position or text size can put a row on a pixel too bright for it.
+
+**Sidebar.** `background-color` stays the solid `--panel` `#12141c` (what verify-contrast reads, and the status bar's `theme-color`). Over it: a navy wash that starts at `#12141c` at the very top (no seam with the status bar), deepens to `--glow-top` at 120px and is gone by 45% of the height; and a gold radial anchored at the bottom-left, 340×460px, fading through an easing hint to nothing. The field is pinned to the sidebar's box (no `background-attachment: local`).
+
+**Today's hero.** A faint version on `.card.one.lead::before`, inside the hero's box and behind its contents: navy centred on the top rule towards the right, gold centred on the bottom hairline towards the left, each fading to nothing before any side, the layer at 0.5 opacity (the gold dims less than the crimson did at 0.6, so the layer is fainter). Its brightest pixel is about 0.0072 luminance, under the 0.010 the navy Open button `#3566a8` needs to keep 3:1 against what is around it (it is 3.62:1 on black and only 2.91:1 on the full navy).
+
+**Reduced transparency and more contrast** remove both glows: plain solid colours, as before.
+
+**The phone app's start screen.** Both boot stages — the HTML `#boot` in `app/web/index.html` and the Flutter splash (`BootGlow` behind `SplashApp` in `app/lib/main.dart`) — paint one field, from `Tokens.glowNavy` / `Tokens.glowGold` (the same two values): a wash from midnight `#12141C` at the very top to the navy at 120px, gone by 45%, over a 420px gold circle on the bottom-left corner. Px, not percentages, so the two agree at every window size (Flutter's radius is the px over the shortest side); every fade ends in the colour's own alpha 0, never `transparent`, because Flutter interpolates unpremultiplied and CSS premultiplied. The lockup does not move. The failure screen's text is ≥ 7:1 on the field's brightest point (11.9:1). verify-boot section 6 now finds the lockup against a plate (the HTML boot shot with the lockup hidden) and compares the two stages' fields at 56 points (within 6 per channel; measured: 1).
+
+**How it is held.** verify-design photographs the sidebar and the hero with their text made transparent and holds every text rect against the brightest pixel under it (4.5:1), and the hero's button, progress bar and top rule against a 4px ring (≤ 0.010, 3:1), at 1440×900, 1280×720 and 1100×700 (sidebar scrolled to its bottom), with large text, under Auto, and at 390×844. Each check was planted and seen to fail.
+
+### 1 Dec 2026: black page, midnight sidebar (T-085)
+
+**Owner decision (T-085).** "I don't like the theme colors, I like the darker one better", then: the old near-black theme from before T-080, plus "a touch of the mobile app design" wherever it suits. And the sidebar "doesn't feel right": too wide, and the previous logo was better (he picked the original stacked, medium lockup). This entry reverses T-080's midnight page. Where it and the 25 Nov entry below disagree, this one wins.
+
+**What it supersedes, row by row in the 25 Nov table (Dark column only; Light is unchanged):**
+
+| Token | Was (T-080) | Now (T-085) | Measured (WCAG 2) |
+|---|---|---|---|
+| `--bg`, `--bg-2` | `#12141c` | `#000000` | the page is pure black again |
+| `--surface` | `#1e2230` | `#1c1c1e` | the pre-T-080 cell |
+| `--surface-2`, `--surface-float` | `#2a2f40` | `#2c2c2e` | the pre-T-080 fill |
+| `--line`, `--line-strong` | `#363c50`, `#474e66` | `#38383a`, `#48484a` | the pre-T-080 hairlines |
+| `--ink-2`, `--ink-3` | `#a9aec2` | `#98989d` | 4.85:1 on `#2c2c2e` (its worst), 6.40:1 on the sidebar, 7.31:1 on the page |
+| `--accent-soft` | `#2b364b` | `#29303b` | the tint 14% into the card; `--accent` on it 5.77:1; 1.38:1 off the sidebar, 1.28:1 off a card |
+| `--accent-fill`, `--btn-bg` | `#1e4f8f` | `#3566a8` | the navy's OKLCH hue at L 0.51: white on it 5.81:1 **and** 3.62:1 against `#000` (WCAG non-text 3:1; `#1e4f8f` is only 2.57:1 on black, the pre-T-080 `#0071e3` was 4.47:1) |
+| `--btn-bg-hover` | `#1a437a` | `#3060a2` | one OKLCH L step down: white 6.32:1, 3.32:1 on `#000` |
+| `--panel` | `#1e2230` | `#12141c` | **the app's midnight, on the sidebar only** (and the status bar / `theme-color`) |
+
+Unchanged: `--ink`; `--accent` and `--panel-accent` `#78aef0` (6.05:1 on `#2c2c2e`, 7.97:1 on the sidebar); `--gold`; `--crest`; every `--fac`; `--good`; `--bad` (4.94:1 on `#2c2c2e`); `--urgent`. The 25 Nov line "`--bg` … never `#000`" is withdrawn, and §8's "keep the true black" holds again.
+
+**The touch of the phone app** is the navigation frame. The sidebar is the app's midnight `#12141c` beside the black reading area, and it carries:
+- the gold crest;
+- the navy current-page pill;
+- the Playfair wordmark.
+
+Page titles stay Playfair. The `interface-design` skill advises a sidebar the same colour as the canvas; the owner's approved plan chose the midnight frame on purpose, and that wins here.
+
+**The sidebar** is 220px (was 250), with padding `--sp-3` by 12px.
+- **Header:** the original stacked lockup, in px (T-002):
+  - the crest at 70px;
+  - BRICKFORD in Playfair Bold 19px, tracked 0.14em;
+  - a 34px gold rule;
+  - SELF-BUILT UNIVERSITY in Inter SemiBold 9.5px, tracked 0.2em (decorative, 6.40:1).
+- **Rows:** at least 40px; the two group headers keep 44px. Labels stay in the rem type scale and may wrap at a large text size rather than clip. Icons are 18px.
+
+This reverses T-081's one-row header. T-081's footer under the nav stays. Below 861px nothing changes (tab bar only).
+
+**Default.** It is already Dark when nothing is stored. A device that stored Auto or Light keeps its choice.
+
+### 25 Nov 2026: the phone app's identity (dark column superseded by 1 Dec above)
 
 **Owner decision (T-080).** The owner asked for the website to be improved and, asked which way, answered "match the phone app". The site was iOS settings (pure black, bright blue `#0A84FF` pills, the system font for titles); the Flutter app and the new crest are midnight, navy, gold and Playfair. The site now wears the app's identity. Where this section and the rest of the brief disagree, this section wins.
 

@@ -395,6 +395,24 @@ const PRESS_ROUTES = ["/", "/course/math110"];
 // --accent-2, the white labels, light --crest. The --fac and --bad inks were
 // re-measured on the new dark fills (the lowest, --bad on --surface-2, 4.7:1).
 // Before T-080 (T-051-1): the iOS palette, read from loop/specs/T-051-apple-system.
+// T-085 (owner, 1 Dec 2026: "I like the darker one better", plus "a touch of the
+// mobile app"; loop/design/brief.md §0, 1 Dec). Dark only; light is unchanged.
+// The page goes back to pure black and the greys to the pre-T-080 ones; the
+// sidebar (--panel) becomes the app's midnight. Old -> new, and why:
+//   dark  --bg/--bg-2              #12141c -> #000000  the black page the owner asked back
+//   dark  --surface                #1e2230 -> #1c1c1e  the pre-T-080 cell
+//   dark  --surface-2/-float       #2a2f40 -> #2c2c2e  the pre-T-080 fill
+//   dark  --line/--line-strong     #363c50/#474e66 -> #38383a/#48484a  the pre-T-080 hairlines
+//   dark  --ink-2/--ink-3          #a9aec2 -> #98989d  the pre-T-080 grey (4.85:1 on #2c2c2e, its worst)
+//   dark  --accent-soft            #2b364b -> #29303b  the tint 14% into the #1c1c1e card (--accent on it 5.77:1;
+//                                                      1.38:1 off the sidebar, 1.28:1 off a card)
+//   dark  --accent-fill/--btn-bg   #1e4f8f -> #3566a8  the navy's own OKLCH hue lifted to L 0.51: white on it
+//                                                      5.81:1 AND 3.62:1 against the #000 page (WCAG non-text 3:1;
+//                                                      #1e4f8f is 2.57:1 on black, the pre-T-080 #0071e3 4.47:1)
+//   dark  --panel                  #1e2230 -> #12141c  the app's midnight: the sidebar and the status bar
+// Unchanged: --ink, --accent/--panel-accent #78aef0 (6.05:1 on #2c2c2e), --gold,
+// --crest, --panel-ink, every --fac/--good/--bad/--urgent (lowest --bad 4.94:1 on
+// #2c2c2e).
 const BRIEF = {
   light: { "--bg": "#f2f1ee", "--bg-2": "#f2f1ee", "--surface": "#ffffff", "--surface-2": "#f2f1ee", "--surface-float": "#ffffff",
            "--line": "#dcdad5", "--line-strong": "#b4b1aa",
@@ -406,14 +424,14 @@ const BRIEF = {
            "--panel": "#ffffff", "--panel-ink": "#12141c", "--panel-accent": "#1e4f8f",
            // T-051-1 r1: the crest, pinned to what it painted before T-051.
            "--crest": "#d3a874" },
-  dark:  { "--bg": "#12141c", "--bg-2": "#12141c", "--surface": "#1e2230", "--surface-2": "#2a2f40", "--surface-float": "#2a2f40",
-           "--line": "#363c50", "--line-strong": "#474e66",
-           "--ink": "#f5f5f7", "--ink-2": "#a9aec2", "--ink-3": "#a9aec2", "--accent": "#78aef0",
-           "--accent-fill": "#1e4f8f", "--accent-soft": "#2b364b", "--gold": "#c89b60", "--accent-2": "#64a8ff",
+  dark:  { "--bg": "#000000", "--bg-2": "#000000", "--surface": "#1c1c1e", "--surface-2": "#2c2c2e", "--surface-float": "#2c2c2e",
+           "--line": "#38383a", "--line-strong": "#48484a",
+           "--ink": "#f5f5f7", "--ink-2": "#98989d", "--ink-3": "#98989d", "--accent": "#78aef0",
+           "--accent-fill": "#3566a8", "--accent-soft": "#29303b", "--gold": "#c89b60", "--accent-2": "#64a8ff",
            "--good": "#30d158", "--bad": "#ff6961", "--urgent": "#ff9f0a",
-           "--btn-bg": "#1e4f8f", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
+           "--btn-bg": "#3566a8", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
            "--fac-math": "#9b99ff", "--fac-ai": "#ff9f0a", "--fac-sys": "#40c8e0", "--fac-phys": "#ff766e", "--fac-res": "#da8fff", "--fac-speech": "#ff7691",
-           "--panel": "#1e2230", "--panel-ink": "#f5f5f7", "--panel-accent": "#78aef0",
+           "--panel": "#12141c", "--panel-ink": "#f5f5f7", "--panel-accent": "#78aef0",
            "--crest": "#dfb46b" },
 };
 // Each theme's --panel: the sidebar's fill (T-025) and what the Home Screen
@@ -431,7 +449,8 @@ const GLOW_ROUTES = ["/", "/course/math110", "/calendar", "/record"];
 // (was #0071e3, 4.70:1).
 const PRIMARY = {
   light: { bg: "#1e4f8f", ink: "#ffffff", what: "a white label on the navy fill (#1e4f8f, Tokens.primary, 8.17:1)" },
-  dark:  { bg: "#1e4f8f", ink: "#ffffff", what: "a white label on the navy fill (#1e4f8f, Tokens.primary, 8.17:1)" },
+  // T-085: dark's navy is lifted to #3566a8 so the button also clears 3:1 against the black page.
+  dark:  { bg: "#3566a8", ink: "#ffffff", what: "a white label on the navy fill (#3566a8, Tokens.primary's hue at OKLCH L 0.51, 5.81:1)" },
 };
 const hexBytes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).concat(255);
 // T-051-1 (the owner's iPhone, 2026-10-29: row titles on five lines, section
@@ -3194,8 +3213,16 @@ function t28SeedClips(list) {
       // T-051-1: the approved mockup's sidebar is the card colour — white
       // beside the #f2f2f7 page, #1c1c1e beside black — so it is lighter than
       // the page in both themes (it was "darker than the page", T-025).
-      check(at + ": the card colour (--surface), lighter than the page — its luminance above the page --bg's",
-        __same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
+      // T-085 (owner, 1 Dec: a touch of the phone app, on the black page): reversed
+      // in DARK on purpose — the sidebar is the app's midnight #12141c, NOT the
+      // card colour, and still lighter than the #000 page. Light keeps T-051-1's
+      // check unchanged (white, the card colour, on the off-white page).
+      if (theme === "dark")
+        check(at + ": the app's midnight #12141c, not the card colour (--surface), lighter than the page — its luminance above the page --bg's (T-085)",
+          __same(s.bg, hexBytes("#12141c"), 0) && !__same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
+      else
+        check(at + ": the card colour (--surface), lighter than the page — its luminance above the page --bg's",
+          __same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
       check(at + ": a 0.5px --line trailing edge", hairline(s.rightW) && __same(s.rightCol, s.line), s.rightW + "px " + hx(s.rightCol));
       check(at + ": the current item is an --accent-soft pill, --accent label, 8px corners",
         !!s.act && s.act.bg[3] === 255 && __same(s.act.bg, s.soft) && __same(s.act.color, s.accent) && s.act.radius === "8px",
@@ -5910,17 +5937,27 @@ function t28SeedClips(list) {
         c8(at + ": the sidebar's BRICKFORD is Playfair Display Bold, tracked 0.14em, loaded and rendering (the app's lockup)",
           wm.first === "Playfair Display" && wm.weight === "700" && Math.abs(wm.ls - 0.14) < 0.005 && wm.status.includes("loaded") && Math.abs(wm.own - wm.fb) > 1,
           JSON.stringify(wm));
-        // T-081 (owner, 25 Nov: "the logo too big", "too much empty space"): the header is one
-        // row, a crest at most 40px tall with BRICKFORD beside it (same centre within 4px), and the
-        // sidebar's footer sits under the nav, not pinned to the window's bottom edge.
+        // T-081 (owner, 25 Nov: "the logo too big", "too much empty space"): the header was one
+        // row, a crest at most 40px tall with BRICKFORD beside it, and the sidebar's footer sits
+        // under the nav, not pinned to the window's bottom edge.
+        // T-085 (owner, 1 Dec: "the previous logo was better"; the sidebar "too wide"): the
+        // one-row header is reversed on purpose to the original stacked lockup — the sidebar at
+        // most 224px wide, a crest 66-74px tall centred in it (within 2px), BRICKFORD below the
+        // crest, the gold rule below the name and the SELF-BUILT UNIVERSITY descriptor below the
+        // rule and visible. The footer-under-the-nav half of T-081 is kept as it was.
         if (!mobile) {
           const hd = await page.evaluate(() => {
-            const sv = document.querySelector(".sidebar .crest svg").getBoundingClientRect(), nm = document.querySelector(".sidebar .crest .name-en").getBoundingClientRect();
+            const q = s => document.querySelector(".sidebar .crest " + s);
+            const sb = document.querySelector(".sidebar").getBoundingClientRect(), sv = q("svg").getBoundingClientRect(), nm = q(".name-en").getBoundingClientRect();
+            const rl = q(".wordrule"), es = q(".est");
             const nav = document.querySelector(".sidebar .nav").getBoundingClientRect(), ft = document.querySelector(".sidebar-foot").getBoundingClientRect();
-            return { h: Math.round(sv.height), dy: Math.abs((sv.top + sv.bottom) / 2 - (nm.top + nm.bottom) / 2), right: nm.left > sv.right, gap: Math.round(ft.top - nav.bottom) };
+            return { w: Math.round(sb.width), h: Math.round(sv.height), dx: Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10,
+                     below: nm.top >= sv.bottom, rule: !!rl && rl.getBoundingClientRect().top >= nm.bottom && rl.checkVisibility(),
+                     est: !!es && es.checkVisibility() && !!rl && es.getBoundingClientRect().top >= rl.getBoundingClientRect().bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
+                     gap: Math.round(ft.top - nav.bottom) };
           });
-          c8(at + ": the sidebar header is one row, a crest of at most 40px with BRICKFORD beside it, and the footer sits under the nav (T-081)",
-            hd.h > 0 && hd.h <= 40 && hd.right && hd.dy <= 4 && hd.gap <= 48, JSON.stringify(hd));
+          c8(at + ": the sidebar is at most 224px wide and its header is the stacked lockup — a 66-74px crest centred, BRICKFORD below it, the gold rule, then SELF-BUILT UNIVERSITY — and the footer sits under the nav (T-085, reversing T-081's one row)",
+            hd.w <= 224 && hd.h >= 66 && hd.h <= 74 && hd.dx <= 2 && hd.below && hd.rule && hd.est && hd.gap <= 48, JSON.stringify(hd));
         }
         c8(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();
@@ -5940,10 +5977,19 @@ function t28SeedClips(list) {
   //     serif behind it, so it is the face actually rendering;
   //   - the filled button is the navy, Tokens.primary #1e4f8f, under white:
   //     the dashboard hero's one action and every filled .btn on the course page.
+  // T-085 (owner, 1 Dec: "the darker one", the black page back): the first is
+  // reversed on purpose — the page in dark is pure #000 again, body paints it and
+  // no page layer is the old midnight or the card colour (midnight belongs to the
+  // sidebar now). The navy is PRIMARY's per theme (dark's lifted to #3566a8), and
+  // it must now also stand off the page it sits on by WCAG's 3:1 for a control:
+  // #1e4f8f is 2.57:1 on #000, the pre-T-080 #0071e3 was 4.47:1.
   let t80 = 0;
   {
     console.log("\nT-080: the phone app's identity");
-    const NAVY = rgb("#1e4f8f"), WHITE = "rgb(255, 255, 255)", MIDNIGHT = rgb(BRIEF.dark["--bg"]);
+    const WHITE = "rgb(255, 255, 255)", BLACK = rgb(BRIEF.dark["--bg"]), OLD_MIDNIGHT = rgb("#12141c"), CARD = rgb(BRIEF.dark["--surface"]);
+    const rgbL = c => { const v = (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+                        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const rgbRatio = (p, q) => { const a = rgbL(p), b = rgbL(q); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
     const identity = () => {
       const vis = s => [...document.querySelectorAll(s)].filter(n => n.checkVisibility());
       const cv = document.createElement("canvas").getContext("2d");
@@ -5986,11 +6032,11 @@ function t28SeedClips(list) {
         }
         const a = seen["/"], b = seen["/course/math110"];
         if (want === "dark") {
-          const black = a.layers.concat(b.layers).filter(l => l.bg === "rgb(0, 0, 0)");
+          const slab = a.layers.concat(b.layers).filter(l => l.bg === OLD_MIDNIGHT || l.bg === CARD);
           t80++;
-          check(at + ": the page is midnight " + BRIEF.dark["--bg"] + ", not #000 — body paints it and no page layer (html, body, shell, .main, #view) is pure black",
-            a.theme === "dark" && black.length === 0 && a.layers[1].bg === MIDNIGHT && b.layers[1].bg === MIDNIGHT,
-            "data-theme " + a.theme + "; " + a.layers.map(l => l.sel + " " + l.bg).join(", ") + (black.length ? "; black: " + black.map(l => l.sel).join(", ") : ""));
+          check(at + ": the page is pure black " + BRIEF.dark["--bg"] + " (T-085, reversing T-080's midnight) — body paints it and no page layer (html, body, shell, .main, #view) is the midnight #12141c or the card colour",
+            a.theme === "dark" && slab.length === 0 && a.layers[1].bg === BLACK && b.layers[1].bg === BLACK,
+            "data-theme " + a.theme + "; " + a.layers.map(l => l.sel + " " + l.bg).join(", ") + (slab.length ? "; midnight/card: " + slab.map(l => l.sel).join(", ") : ""));
         }
         const titles = [["the course page's large title (h1)", b.h1], ["the dashboard hero", a.hero]].concat(mobile ? [["the dashboard's large title", a.large]] : []);
         const off = titles.filter(([, f]) => !isPlayfair(f));
@@ -5999,11 +6045,20 @@ function t28SeedClips(list) {
           a.playfair.length === 1 && a.playfair[0] === "loaded" && b.playfair[0] === "loaded" && off.length === 0,
           "FontFace " + (b.playfair.join(", ") || "none") + "; " + titles.map(([n, f]) => n + " " + faceText(f)).join("; "));
         const filled = a.btns.concat(b.btns);
+        const NAVY = rgb(PRIMARY[want].bg);   // T-085: per theme (dark #3566a8), was #1e4f8f in both
         const notNavy = filled.filter(x => x.bg !== NAVY || x.color !== WHITE);
         t80++;
         check(at + ": the filled button is the navy " + PRIMARY[want].bg + " (Tokens.primary) under white — the hero's one action and every filled .btn on / and /course/math110",
           a.btns.some(x => x.hero) && notNavy.length === 0,
           notNavy.length ? notNavy.slice(0, 3).map(x => "\"" + x.text + "\" " + x.color + " on " + x.bg).join("; ") : filled.length + " filled (" + filled.map(x => x.text).join(" | ").slice(0, 80) + ")");
+        // T-085: the filled button stands off the page it sits on (WCAG 1.4.11, 3:1 for a control),
+        // measured against the body's painted background on both routes.
+        const offPage = filled.map(x => ({ x, r: rgbRatio(x.bg, (a.btns.includes(x) ? a : b).layers[1].bg) }));
+        const low = offPage.filter(o => !(o.r >= 3));
+        t80++;
+        check(at + ": every filled button stands off the page by at least 3:1 (WCAG non-text contrast; T-085)",
+          filled.length > 0 && low.length === 0,
+          low.length ? low.slice(0, 3).map(o => "\"" + o.x.text + "\" " + o.x.bg + " " + o.r.toFixed(2) + ":1").join("; ") : "least " + Math.min(...offPage.map(o => o.r)).toFixed(2) + ":1 on " + a.layers[1].bg);
         check(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();
       }
@@ -6046,7 +6101,7 @@ function t28SeedClips(list) {
       "T-054: Monk Mode at 1440/390 x 2 themes x 2 states, Full day shut and open — one filled primary at most, every control >= 44x44, nothing clipped, every text at 4.5:1, the 3 x 7 map, the Priorities first and the ring of five, and no clip at 7 widths x roots 16/24 (" + t54Checks + " checks)" + "; " +
       "T-080 PR 3: Courses by track with progress bars, the course page's one Continue button and frameless rows, the lecture page's two columns, the Week strip and Practice's red-button line (" + t80c + " checks); " +
       "T-080 PR 2: the grouped sidebar, the Settings sheet, the rail's routes, one filled button per main route, the chevrons, the due note and the Playfair wordmark at 390/1280 x 2 themes (" + t80b + " checks); " +
-      "T-080: the midnight page, Playfair on the titles and the navy filled button at 390/1280 in Dark, Auto-dark and Light (" + t80 + " checks); " +
+      "T-080/T-085: the black page (T-085 reversed T-080's midnight), Playfair on the titles and the navy filled button, 3:1 off the page, at 390/1280 in Dark, Auto-dark and Light (" + t80 + " checks); " +
       "T-046: the transcript card, its struck fillers and chips >= 4.5:1, its controls and the question's >= 44x44 at 1440 x 2 themes, and nothing of it on a phone at 390 (" + t46Checks + " checks)"
     : "FAIL — " + fails + " of " + checks + " design checks failed"));
   process.exit(fails === 0 ? 0 : 1);

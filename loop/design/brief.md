@@ -2,7 +2,48 @@
 
 Owner decision, 2026-09-25: the app should look and feel like a premium app on the App Store, phone first and desktop too. Every design spec (T-005 onward) points here. If a spec and this brief disagree, the brief wins until the owner changes it.
 
-## 0. 25 Nov 2026: the phone app's identity
+## 0. The owner's identity decisions (newest first; the newer entry wins)
+
+### 1 Dec 2026: black page, midnight sidebar (T-085)
+
+**Owner decision (T-085).** "I don't like the theme colors, I like the darker one better", then: the old near-black theme from before T-080, plus "a touch of the mobile app design" wherever it suits. And the sidebar "doesn't feel right": too wide, and the previous logo was better (he picked the original stacked, medium lockup). This entry reverses T-080's midnight page. Where it and the 25 Nov entry below disagree, this one wins.
+
+**What it supersedes, row by row in the 25 Nov table (Dark column only; Light is unchanged):**
+
+| Token | Was (T-080) | Now (T-085) | Measured (WCAG 2) |
+|---|---|---|---|
+| `--bg`, `--bg-2` | `#12141c` | `#000000` | the page is pure black again |
+| `--surface` | `#1e2230` | `#1c1c1e` | the pre-T-080 cell |
+| `--surface-2`, `--surface-float` | `#2a2f40` | `#2c2c2e` | the pre-T-080 fill |
+| `--line`, `--line-strong` | `#363c50`, `#474e66` | `#38383a`, `#48484a` | the pre-T-080 hairlines |
+| `--ink-2`, `--ink-3` | `#a9aec2` | `#98989d` | 4.85:1 on `#2c2c2e` (its worst), 6.40:1 on the sidebar, 7.31:1 on the page |
+| `--accent-soft` | `#2b364b` | `#29303b` | the tint 14% into the card; `--accent` on it 5.77:1; 1.38:1 off the sidebar, 1.28:1 off a card |
+| `--accent-fill`, `--btn-bg` | `#1e4f8f` | `#3566a8` | the navy's OKLCH hue at L 0.51: white on it 5.81:1 **and** 3.62:1 against `#000` (WCAG non-text 3:1; `#1e4f8f` is only 2.57:1 on black, the pre-T-080 `#0071e3` was 4.47:1) |
+| `--btn-bg-hover` | `#1a437a` | `#3060a2` | one OKLCH L step down: white 6.32:1, 3.32:1 on `#000` |
+| `--panel` | `#1e2230` | `#12141c` | **the app's midnight, on the sidebar only** (and the status bar / `theme-color`) |
+
+Unchanged: `--ink`; `--accent` and `--panel-accent` `#78aef0` (6.05:1 on `#2c2c2e`, 7.97:1 on the sidebar); `--gold`; `--crest`; every `--fac`; `--good`; `--bad` (4.94:1 on `#2c2c2e`); `--urgent`. The 25 Nov line "`--bg` … never `#000`" is withdrawn, and §8's "keep the true black" holds again.
+
+**The touch of the phone app** is the navigation frame. The sidebar is the app's midnight `#12141c` beside the black reading area, and it carries:
+- the gold crest;
+- the navy current-page pill;
+- the Playfair wordmark.
+
+Page titles stay Playfair. The `interface-design` skill advises a sidebar the same colour as the canvas; the owner's approved plan chose the midnight frame on purpose, and that wins here.
+
+**The sidebar** is 220px (was 250), with padding `--sp-3` by 12px.
+- **Header:** the original stacked lockup, in px (T-002):
+  - the crest at 70px;
+  - BRICKFORD in Playfair Bold 19px, tracked 0.14em;
+  - a 34px gold rule;
+  - SELF-BUILT UNIVERSITY in Inter SemiBold 9.5px, tracked 0.2em (decorative, 6.40:1).
+- **Rows:** at least 40px; the two group headers keep 44px. Labels stay in the rem type scale and may wrap at a large text size rather than clip. Icons are 18px.
+
+This reverses T-081's one-row header. T-081's footer under the nav stays. Below 861px nothing changes (tab bar only).
+
+**Default.** It is already Dark when nothing is stored. A device that stored Auto or Light keeps its choice.
+
+### 25 Nov 2026: the phone app's identity (dark column superseded by 1 Dec above)
 
 **Owner decision (T-080).** The owner asked for the website to be improved and, asked which way, answered "match the phone app". The site was iOS settings (pure black, bright blue `#0A84FF` pills, the system font for titles); the Flutter app and the new crest are midnight, navy, gold and Playfair. The site now wears the app's identity. Where this section and the rest of the brief disagree, this section wins.
 

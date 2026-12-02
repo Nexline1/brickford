@@ -303,7 +303,21 @@
   color-scheme: dark;
   --urgent: #ff9f0a;
   --shade: #000000;
-  /* T-080 (owner, 25 Nov 2026: "match the phone app"; loop/design/brief.md
+  /* T-085 (owner, 1 Dec 2026: "I like the darker one better", plus "a touch of
+     the mobile app"; loop/design/brief.md §0, 1 Dec): the page is pure black
+     again and the surfaces are the pre-T-080 greys — page #000000, cells
+     #1c1c1e, fills #2c2c2e, lines #38383a/#48484a, grey text #98989d — and the
+     app's identity lives in the navigation frame: the sidebar (--panel) is the
+     app's midnight #12141c, with the gold crest and the navy pill. Measured
+     (WCAG 2): --ink-2 4.85:1 on the #2c2c2e fill (its worst), 6.40:1 on the
+     sidebar; --accent #78aef0 6.05:1 on the fill, 7.97:1 on the sidebar. The
+     filled button is the navy's own hue lifted to OKLCH L 0.51, #3566a8: white
+     on it 5.81:1 AND 3.62:1 against the black page (WCAG non-text 3:1; the
+     app's #1e4f8f is 2.57:1 there and the old #0071e3 4.47:1, so the darker
+     navy would have regressed). --accent-soft is the tint 14% into the card,
+     #29303b: --accent on it 5.77:1, 1.38:1 off the sidebar, 1.28:1 off a card.
+     What follows is T-080's note, kept for its history.
+     T-080 (owner, 25 Nov 2026: "match the phone app"; loop/design/brief.md
      §0): the phone app's midnight. The page is Tokens.midnight #12141c, not
      iOS's pure #000000, and the surfaces step up from it — cells #1e2230
      (Tokens.badge), fills #2a2f40 — so a card reads by its fill, not by a
@@ -319,21 +333,22 @@
      #98989d, tint #409cff, fill #0071e3, gold iOS orange #ff9f0a. */
   --fac-math: #9b99ff; --fac-ai: #ff9f0a; --fac-sys: #40c8e0; --fac-phys: #ff766e; --fac-res: #da8fff; --fac-speech: #ff7691;
   --cover-k: 55%;          /* a typeset cover is --fac this far toward black (T-016) */
-  --bg: #12141c;
-  --bg-2: #12141c;
-  --surface: #1e2230;
-  --surface-2: #2a2f40;
-  --surface-float: #2a2f40;
-  --line: #363c50;
-  --line-strong: #474e66;
+  --bg: #000000;
+  --bg-2: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-float: #2c2c2e;
+  --line: #38383a;
+  --line-strong: #48484a;
   --ink: #f5f5f7;
-  --ink-2: #a9aec2;
-  --ink-3: #a9aec2;
+  --ink-2: #98989d;
+  --ink-3: #98989d;
   --accent: #78aef0;
-  --accent-fill: #1e4f8f;
-  /* The tint 14% into the #1e2230 card: the sidebar's current pill and the
-     tinted fills stand off the card (1.31:1) and carry --accent at 5.3:1. */
-  --accent-soft: #2b364b;
+  --accent-fill: #3566a8;
+  /* T-085: the tint 14% into the #1c1c1e card: the sidebar's current pill
+     stands off the #12141c sidebar (1.38:1) and a card (1.28:1) and carries
+     --accent at 5.77:1. */
+  --accent-soft: #29303b;
   /* Wins (the streak, achievements, today's ring): the app's Tokens.gold,
      7.3:1 on the page. Not --crest: the crest is the owner's own #dfb46b and
      stays its own colour (T-051-1 r1's rule, held by verify-design). */
@@ -342,17 +357,21 @@
   --accent-2: #64a8ff;
   --good: #30d158;
   --bad: #ff6961;
-  --btn-bg: #1e4f8f;
+  /* T-085: #3566a8, white 5.81:1, 3.62:1 on #000; the hover one OKLCH L step
+     down, #3060a2 (white 6.32:1, 3.32:1 on #000). */
+  --btn-bg: #3566a8;
   --btn-ink: #ffffff;
-  --btn-bg-hover: #1a437a;
+  --btn-bg-hover: #3060a2;
   --accent-hover: #9ac3f4;
   --bad-hover: #ff8781;
   /* White on the navy fill, as Light draws it. */
   --accent-fill-ink: #ffffff;
   /* A dark shadow on a near-black page is not a shadow: what floats gets a ring. */
   --float: 0 0 0 1px var(--line);
-  /* The sidebar, and the status bar (meta theme-color): the card colour. */
-  --panel: #1e2230;
+  /* The sidebar, and the status bar (meta theme-color). T-085: the app's
+     midnight (Tokens.midnight), not the card colour — the one surface that
+     carries the app's identity on the black page. */
+  --panel: #12141c;
   --panel-ink: #f5f5f7;
   --panel-accent: #78aef0;
   --feature: var(--accent);
@@ -438,14 +457,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* The sidebar is a plain, solid --panel in every theme (T-025): no blur, no
    gradient, no translucent material; a hairline --line is its trailing edge.
-   Since T-051 the panel is the card colour (white in light, #1c1c1e in dark),
-   so the page's own inks clear 4.5:1 on it unchanged and nothing is
-   re-scoped. */
+   Since T-051 the panel is the card colour in light (white). T-085: in dark it
+   is the phone app's midnight #12141c beside the #000 page, and the page's own
+   inks still clear 4.5:1 on it (--ink-2 6.40:1, --accent 7.97:1), so nothing
+   is re-scoped. 220px (was 250, owner: "too wide"), 12px sides: the column
+   says the navigation serves the reading, and its rows may wrap at a large
+   text size rather than clip. */
 .sidebar {
-  width: 250px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto;
+  width: 220px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto;
   background: var(--panel);
   border-right: 0.5px solid var(--line);
-  padding: var(--sp-4) var(--sp-3);
+  padding: var(--sp-3) 12px;
   display: flex; flex-direction: column; gap: var(--sp-2);
 }
 
@@ -459,13 +481,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
    as "too big"; now the crest (32px) and BRICKFORD (Playfair Bold 18px,
    tracked 0.14em) sit on one row, aligned with the nav's icons. In px: a mark
    keeps its proportions at every text size (T-002). */
+/* T-085 (owner, 1 Dec: "the previous logo was better"; he picked the original
+   stacked, medium lockup): the crest at 70px, BRICKFORD under it in Playfair
+   Bold 19px tracked 0.14em, a 34px gold rule, and SELF-BUILT UNIVERSITY in
+   Inter SemiBold 9.5px tracked 0.2em, centred. Still in px, for T-002's
+   reason. CSS tracking also adds space after the last letter, so each tracked
+   line is padded on the left by the same amount to stay optically centred. */
 .crest {
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 10px 14px; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-2);
+  text-align: center;
+  padding: 4px 0 var(--sp-3); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-2);
 }
 .crest .name-en {
-  font-family: var(--font-title); font-weight: 700; font-size: 18px; line-height: 1; color: var(--ink);
-  letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+  font-family: var(--font-title); font-weight: 700; font-size: 19px; line-height: 1.1; color: var(--ink);
+  margin-top: 12px; letter-spacing: 0.14em; padding-left: 0.14em; text-transform: uppercase;
+}
+.crest .wordrule { width: 34px; height: 1px; background: var(--crest); margin: 7px auto; }
+/* Decorative (the name above says it), 6.40:1 on the dark sidebar. */
+.crest .est {
+  font-family: var(--font-body); font-weight: 600; font-size: 9.5px; line-height: 1.2; color: var(--ink-2);
+  letter-spacing: 0.2em; padding-left: 0.2em; text-transform: uppercase;
 }
 
 .nav-group-label { font-size: var(--fs-tiny); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-3); margin: var(--sp-2) var(--sp-2) 2px; }
@@ -475,7 +509,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
    often in the whole app. They are rows now, and they share this rule rather
    than copying it, so the two halves cannot drift apart. */
 .nav a, .navrow {
-  display: flex; align-items: center; gap: 10px; width: 100%;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;   /* T-085: 40px rows on a pointer */
   padding: clamp(8px, 0.5rem, 11px) var(--sp-2); border-radius: var(--r-sm);
   color: var(--ink-2); font-size: var(--fs-small); font-weight: 500; text-decoration: none;
   position: relative;
@@ -486,10 +520,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 /* 0.7 over --ink-2 is a smudge, not a mark. The glyph comes up and colour
    carries the state instead of opacity doing both jobs. */
-.nav a .glyph, .navrow .glyph { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+.nav a .glyph, .navrow .glyph { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }   /* T-085: 18px (was 16) */
 /* Hover and press are --bg-2, the page's section-band grey: on the sidebar
-   material it measures >= 1.09:1 in every theme (>= 1.12:1 on the drawer's
-   solid --surface), with --ink and --ink-2 >= 6.0:1 on it. */
+   material it measures >= 1.09:1 in every theme. T-085: in dark that is the
+   #000 page on the #12141c midnight, so the hover goes slightly DARKER than
+   the panel (1.14:1), with --ink 19.3:1 and --ink-2 7.3:1 on it. */
 .nav a:hover, .navrow:hover { background: var(--bg-2); color: var(--ink); text-decoration: none; }
 /* The current page is a tinted pill: --accent-soft with an --accent label
    (>= 5.3:1 in all seven themes), on --r-sm corners. It was a --bg-2 fill and
@@ -1232,7 +1267,7 @@ i.cmark { display: inline-block; vertical-align: -2px; margin-right: 4px; }
    until T-051-1 made --gold iOS orange), and the cut-outs are the --panel the
    sidebar is painted with, so the device reads as holes in the seal (T-025:
    the sidebar is the panel again). */
-.crest svg { width: 28.57px; height: 32px; display: block; flex: none; }   /* T-081: 32px tall (200:224) */
+.crest svg { width: 62.5px; height: 70px; display: block; margin: 0 auto; }   /* T-085: 70px tall (200:224), centred over the name (T-081 had 32px) */
 /* The crest (owner's artwork, 23 Nov 2026): one gold mark on an open field, so
    the panel it sits on shows through the shield. tools/crest-gen.js writes it. */
 .crest .cr-mark { fill: var(--crest); }
@@ -3497,7 +3532,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   padding: 0 var(--sp-2); border-radius: var(--r-sm); cursor: pointer;
   color: var(--ink-2); font-size: var(--fs-small); font-weight: 500;
 }
-.nav details.nav-group > summary .glyph { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+.nav details.nav-group > summary .glyph { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }   /* T-085: 18px, as the rows */
 .nav details.nav-group > summary::-webkit-details-marker { display: none; }
 .nav details.nav-group > summary:hover { background: var(--bg-2); color: var(--ink); }
 .nav details.nav-group > summary .ng-t { flex: 1; }

@@ -102,3 +102,48 @@ The Flutter SDK (3.47.9) is present at `/opt/flutter`.
 ## Unresolved
 - The motto stays as drawn unless the owner says otherwise.
 - Icons on a light tab bar: the black tile stays, as today.
+
+---
+
+## Independent review: Changes Requested (folded in; supersedes the steps above where they differ)
+The review ran in a fresh context against the repository. No critical findings. All seven major findings and the minor ones are accepted.
+
+- **M1. No pop-in on the splash.** The emblem is decoded before `runApp(SplashApp)`, with `deferFirstFrame` and `precacheImage` then `allowFirstFrame`. verify-boot's first-frame check then compares the crest band of the first frame with the settled one, within 1px. Plant: show the emblem one frame late; it must fail.
+- **M2. verify-boot, every place that names the old lockup:**
+  - the PROBE `:93`, whose selector becomes `#boot .crest-img`;
+  - the `/BRICKFORD/` innerText check at `:395`, which becomes an img that has `alt="Brickford"`, `complete` and `naturalWidth > 0`;
+  - the HTML Playfair wordmark check at `:287`–`302`, which is deleted with a comment;
+  - the plate at `:292`, which now hides `.crest-img, .est`;
+  - `PARTS` and `sameBoxes`, which become two bands (crest and subtitle);
+  - the indices at `:344`;
+  - `TYPES`, which gains `image/webp`, as does verify-offline `:94`;
+  - `tools/boot-files.js` `BOOT_FILES`, which gains the emblem.
+- **M3. Flutter tests.** The `Crest` class is kept: an explicit `SizedBox(width, height)` from the asset's ratio, wrapping `Image.asset(cacheWidth: …)`, so layout never waits on a decode. The `field`/`cut` parameters are removed and the `blocks.dart:283` caller is updated. `app/test/brand_test.dart:80–131` is rewritten deliberately, with T-087 comments.
+- **M4. The shield cannot be cropped "as drawn".** The ribbon covers its point, so a shield-only icon needs part of it redrawn.
+  - **Resolution:** the owner chooses at the stop. The recommendation is the **full emblem everywhere**, icons included. It is roughly square (1110×992) and reads well at 180px (see `mock.png`). At 16px it is a gold badge, not a readable drawing; the old crest was little better there.
+- **M5. Resolution:**
+  - `crest.webp` at the native ~1110px for the boot and the splash;
+  - `crest-sidebar.webp` at about 600px (150 CSS px at 4×);
+  - `cacheWidth` for the 32–34px Flutter crests.
+- **M6. HTML boot first paint.**
+  - The boot `<img>` uses the file Flutter loads (`assets/assets/brand/crest.webp`), so it is one download.
+  - `<head>` gets `<link rel="preload" as="image" fetchpriority="high">`.
+- **M7. Size against history.** In T-081 the owner said the logo was "too big"; in T-085 he chose a 70px crest. At 150px wide the header grows by about 30px; at 120px, by about 5px. The owner chooses (`mock.png` shows both).
+- **Minor:**
+  - **Facts corrected:**
+    - the source is `crest-source.webp`;
+    - verify-clip's baseline has no crest entry;
+    - verify-shell runs at 880/860 and verify-clip at 900;
+    - the footer bottom is 590px at every height, so the header growth fits.
+  - `tools/make-icons.mjs` is deleted, because it regex-reads the old SVG.
+  - `app/index.html`'s Georgia `.wm` fallback is kept: it is the no-JS page, not the logo.
+  - Both `?v=` families are bumped (platform and `app/web`, `?v=3`).
+  - The unused Playfair `@font-face` in `app/web/index.html` is removed only if verify-boot no longer needs it.
+  - The sidebar `<img>` uses no `srcset`, because `sw.js` caches `src` only.
+  - Light theme and dark-theme navy-on-navy-wash are checked in screenshots.
+  - The icon tile stays `#000` unless the owner prefers midnight.
+- **Residual risks:**
+  - The emblem could show row gaps on the plate (the lockup band detection), so run section 6 on the prototype first.
+  - Chromium and Flutter resample the image differently, which could differ by about 1 device px at its edges.
+  - Removing the enclosed checker pockets is still unproven.
+  - The file sizes are estimates.

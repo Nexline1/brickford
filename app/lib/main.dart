@@ -27,9 +27,11 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   // T-072: google_fonts loads a face the first time a style asks for it, so the
   // first frame of anything painted before then is in the engine's fallback
-  // (Roboto), and reflows a moment later. The splash waits for its two faces,
+  // (Roboto), and reflows a moment later. The splash waits for its face,
   // and the app for the faces Home draws, before either is shown.
-  await fontsReady(splashFonts);
+  // T-087: and the splash's crest is an image, decoded here (alongside the face), before the
+  // first frame, so the splash never paints an empty box where the crest will be.
+  await Future.wait([fontsReady(splashFonts), crestReady()]);
   // The crest lockup while the plan is read (web/index.html's #boot paints the
   // same lockup before the engine is up and fades out over it).
   final app = Completer<Widget>();
@@ -40,8 +42,8 @@ Future<void> main() async {
   app.complete(BrickfordApp(model: AppModel(data, prefs, saveDelay: const Duration(milliseconds: 400)), history: history));
 }
 
-/// The faces the splash draws: BRICKFORD and SELF-BUILT UNIVERSITY.
-List<TextStyle> splashFonts() => [GoogleFonts.playfairDisplay(fontWeight: FontWeight.w700), GoogleFonts.inter(fontWeight: FontWeight.w600)];
+/// The face the splash draws: SELF-BUILT UNIVERSITY (T-087: BRICKFORD is the crest's own ribbon).
+List<TextStyle> splashFonts() => [GoogleFonts.inter(fontWeight: FontWeight.w600)];
 
 /// The faces Home draws on its first frame (tools/boot-files.js lists the same files).
 List<TextStyle> shellFonts() => [
@@ -145,7 +147,7 @@ class BootGlow extends StatelessWidget {
   }
 }
 
-/// The splash: the crest, BRICKFORD and SELF-BUILT UNIVERSITY on midnight, under the glow (T-086).
+/// The splash: the crest and SELF-BUILT UNIVERSITY on midnight, under the glow (T-086, T-087).
 class SplashApp extends StatelessWidget {
   const SplashApp({super.key});
 
@@ -161,7 +163,7 @@ class SplashApp extends StatelessWidget {
         home: const Scaffold(
           key: ValueKey('splash'),
           backgroundColor: Tokens.midnight,
-          body: Stack(fit: StackFit.expand, children: [BootGlow(), Center(child: CrestLockup(height: 132))]),
+          body: Stack(fit: StackFit.expand, children: [BootGlow(), Center(child: CrestLockup(width: 240))]),
         ),
       ),
     );

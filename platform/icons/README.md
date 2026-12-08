@@ -1,19 +1,39 @@
 # App icons — how to replace them with your own logo
 
 These PNGs are what iOS and Android use when Brickford is added to a home
-screen, and what browsers show in the tab. Since 23 Nov 2026 they are the
-**owner's crest**: double-keyline shield, laurel wreath, temple, two diamonds,
-in gold `#DFB46B` on black `#090909`, traced from his artwork (left half
-mirrored, so it is exactly symmetric).
+screen, and what browsers show in the tab. Since 7 Dec 2026 (T-087) they are the
+**owner's new crest**, exactly as he drew it: a navy shield with a gold keyline,
+a temple and three open books reading GL · ŌR · IA, a gold laurel wreath, and a
+cream ribbon reading BRICKFORD. It is cut out, never redrawn (the motto stays as
+drawn). The owner chose the **full emblem everywhere** (8 Dec 2026): the icons
+included, with no shield-only crop, on an opaque black tile.
 
-**One master, everything generated.** `crest.svg` here is the only drawing.
-`node tools/crest-gen.js` writes it into the website's sidebar
-(`platform/index.html`, coloured by each theme's `--crest`), the phone app's
-boot screen (`app/web/index.html`), the Flutter painter
-(`app/lib/widgets/crest_data.dart`), and every PNG below, in both
-`platform/icons/` and `app/web/icons/`. To change the logo: replace the path in
-`crest.svg`, run the script, bump the `?v=` token, rebuild the app
-(`tools/build-app.sh`).
+**One source, everything generated.** `crest-source.webp` here is the owner's
+original (1536x1024). It is fully opaque: the grey checkerboard behind the
+emblem is *painted in*, so it has to be cut out.
+
+1. `node tools/crest-cut.js [debug dir]` cuts it out in Chromium's canvas (no
+   image library): a flood fill from the border over the checker's mid-grey,
+   then the checker pockets the flood cannot reach (between the laurel tips and
+   the ribbon), then the fringe un-blended to the navy outline and stray specks
+   dropped. It writes `app/assets/brand/crest.webp` (native, 1110x992) and
+   `crest-sidebar.webp` here (600px wide: the sidebar's 150 CSS px at 4x), and
+   fails if any pixel inside the artwork lost alpha. With a debug dir it also
+   writes the removed pockets in magenta and the emblem on black, midnight and
+   white — white is where a leftover checker pocket would show.
+2. `node tools/crest-gen.js` places them: the website's sidebar and drawer
+   (`platform/index.html`, an `<img>` 150px wide), the phone app's boot screen
+   (`app/web/index.html`, the same file Flutter loads, 240px wide, preloaded),
+   the asset size in `app/lib/widgets/crest.dart`, and every PNG below, in both
+   `platform/icons/` and `app/web/icons/`.
+
+To change the logo: replace `crest-source.webp`, run both scripts, bump both
+`?v=` tokens (`platform/index.html` and `app.js`'s, `platform/manifest.json`'s
+icons, and `app/web`'s), rebuild the app (`tools/build-app.sh`).
+
+The crest is in its own colours, so it no longer follows a theme's `--crest`
+(the token stays for the gold hairlines and badges). On black the navy outline
+nearly vanishes; the gold edge carries the silhouette.
 
 ## Drop your files here, with these exact names
 
@@ -41,11 +61,13 @@ happened.
 
 ## Regenerating from the crest
 
-`node tools/crest-gen.js` renders each icon in Chromium from `crest.svg`: the
-crest at 80% of the square on opaque black for the home-screen and install
-icons, 62% for the maskable one, and 94% for the tab icons (16/32/48), where
-every pixel counts. The crest is 200x224, taller than wide, so it is centred,
-never stretched.
+`node tools/crest-gen.js` renders each icon in Chromium from
+`app/assets/brand/crest.webp`: the emblem's width at 80% of the square on
+opaque black for the home-screen and install icons, 62% for the maskable one,
+and 94% for the tab icons (16/32/48). The emblem is wider than tall
+(1110x992), so it is centred, never stretched. At 16px it is a gold badge
+rather than a readable drawing; the owner accepted that for one crest
+everywhere.
 
 ## What this install does and does not do
 

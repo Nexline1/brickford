@@ -24,6 +24,7 @@ flutter:
   # Listed folder by folder, never `assets/` whole, so a stray copy of a web
   # build's own assets/ output (see .gitignore) can never be bundled back in.
   assets:
+    - assets/brand/
     - assets/data/
     - assets/fonts/inter/
     - assets/fonts/playfair/

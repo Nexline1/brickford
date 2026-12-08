@@ -77,58 +77,83 @@ void main() {
     expect(hits, isEmpty);
   });
 
-  testWidgets('Home: the crest is the mark top-left in gold on midnight, BRICKFORD beside it; the primary pill is navy', (tester) async {
+  // T-087 (owner, 7 Dec 2026): the crest is the owner's artwork, an image (assets/brand/crest.webp)
+  // in its own colours, so the old field/cut colour checks went with the painted mark. What is held
+  // instead: it is that asset, laid out at the asset's own ratio, decoded at the size drawn.
+  testWidgets('Home: the crest is the mark top-left, the owner\'s artwork at its own ratio, BRICKFORD beside it; the primary pill is navy', (tester) async {
     await pumpHome(tester);
     // The branding row's crest (the lecture cards' thumbnails carry a quieter one of their own).
     final crest = find.descendant(of: find.byKey(SheetScaffold.canvasKey).first, matching: find.byType(Crest)).first;
-    final w = tester.widget<Crest>(crest);
-    expect(w.field, Tokens.crest);  // the owner's crest gold, 23 Nov 2026
-    expect(w.cut, Tokens.midnight);
     final at = tester.getTopLeft(crest);
     expect(at.dx, lessThan(40));
     expect(at.dy, lessThan(80));
-    // The 200:224 viewBox.
+    // The artwork's own ratio (1110x992), not the old 200:224 viewBox.
     final size = tester.getSize(crest);
-    expect(size.width / size.height, closeTo(200 / 224, 0.01));
+    expect(Crest.pixels, const Size(1110, 992));
+    expect(size.width / size.height, closeTo(1110 / 992, 0.01));
+    expect(size.height, 32);
+    final img = tester.widget<Image>(find.descendant(of: crest, matching: find.byType(Image)));
+    expect((img.image as ResizeImage).imageProvider, isA<AssetImage>().having((a) => a.assetName, 'asset', Crest.asset));
+    expect((img.image as ResizeImage).width, (size.width * 3).ceil(), reason: 'decoded at the size drawn (dpr 3)');
+    expect(find.bySemanticsLabel('Brickford crest'), findsWidgets);
     expect(find.text('BRICKFORD'), findsWidgets);
     final pill = tester.widget<ElevatedButton>(find.descendant(of: find.byType(PillButton).first, matching: find.byType(ElevatedButton)));
     expect(pill.style!.backgroundColor!.resolve({}), Tokens.accent);
     expect(pill.style!.foregroundColor!.resolve({}), Colors.white);
   });
 
-  testWidgets('the splash: the large crest over BRICKFORD and SELF-BUILT UNIVERSITY', (tester) async {
+  test('the crest asset is in the bundle and is the size Crest.pixels says (T-087)', () {
+    final b = File('assets/brand/crest.webp').readAsBytesSync();
+    expect(String.fromCharCodes(b.sublist(0, 4)), 'RIFF');
+    expect(String.fromCharCodes(b.sublist(8, 12)), 'WEBP');
+    expect(String.fromCharCodes(b.sublist(12, 16)), 'VP8X', reason: 'an extended WebP: the one with an alpha channel');
+    int le24(int o) => b[o] | b[o + 1] << 8 | b[o + 2] << 16;
+    expect(Size(1.0 + le24(24), 1.0 + le24(27)), Crest.pixels);
+    expect(File('pubspec.yaml').readAsStringSync(), contains('    - assets/brand/\n'));
+  });
+
+  // T-087: the splash's lockup is the crest (its ribbon reads BRICKFORD) over SELF-BUILT UNIVERSITY;
+  // the separate wordmark and gold rule are gone.
+  testWidgets('the splash: the large crest over SELF-BUILT UNIVERSITY, no second BRICKFORD', (tester) async {
     tester.view.physicalSize = const Size(375 * 3, 812 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const SplashApp());
     await tester.pumpAndSettle();
     expect(find.byType(CrestLockup), findsOneWidget);
-    expect(tester.getSize(find.byType(Crest)).height, greaterThanOrEqualTo(100));
-    expect(find.text('BRICKFORD'), findsOneWidget);
+    expect(tester.getSize(find.byType(Crest)).width, closeTo(240, 1e-9));
+    expect(find.text('BRICKFORD'), findsNothing);
     expect(find.text('SELF-BUILT UNIVERSITY'), findsOneWidget);
+    expect(find.bySemanticsLabel('Brickford crest'), findsOneWidget);
+    // The full file, not a resized decode: main() decodes exactly this before the first frame.
+    final img = tester.widget<Image>(find.descendant(of: find.byType(Crest), matching: find.byType(Image)));
+    expect(img.image, isA<AssetImage>().having((a) => a.assetName, 'asset', Crest.asset));
   });
 
   // T-072: the HTML boot screen (web/index.html #boot) paints this lockup in CSS px before the
   // engine is up, so it has to be one fixed set of numbers: no ScreenUtil .sp, no system text
   // scale, even leading (CSS half-leading), and the heights the CSS line-heights copy.
+  // T-087: the crest is 240 wide at its own ratio, then an 18px gap (web/index.html's #boot .est
+  // margin) and the subtitle, unchanged.
   testWidgets('the splash lockup is the same logical px at every screen size and text scale (T-072)', (tester) async {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    final html = File('web/index.html').readAsStringSync();
+    expect(html, contains('#boot .crest-img { display: block; width: 240px; height: auto; }'));
+    expect(html, contains('#boot .est { margin: calc(18px - 0.268px) 0 -0.268px;'));
+    expect(html, contains('<img class="crest-img" src="assets/assets/brand/crest.webp" width="1110" height="992"'));
     for (final size in const [Size(375, 812), Size(390, 844), Size(430, 932), Size(1280, 800)]) {
       tester.view.physicalSize = size * 2;
       tester.view.devicePixelRatio = 2;
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(const SplashApp());
       await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(Crest)), const Size(132 * 200 / 224, 132), reason: '$size');
-      final wm = tester.widget<Text>(find.text('BRICKFORD')).style!;
-      expect(wm.fontFamily, contains('PlayfairDisplay'));
-      expect(wm.fontWeight, FontWeight.w700);
-      expect(wm.fontSize, closeTo(26.4, 1e-9), reason: '$size');
-      expect(wm.letterSpacing, closeTo(26.4 * 0.14, 1e-9));
-      expect(wm.height, 1.1);
-      expect(wm.leadingDistribution, TextLeadingDistribution.even);
+      final crest = tester.getRect(find.byType(Crest));
+      expect(crest.width, closeTo(240, 1e-9), reason: '$size');
+      expect(crest.height, closeTo(240 * 992 / 1110, 1e-9), reason: '$size');
+      final sub = tester.getRect(find.text('SELF-BUILT UNIVERSITY'));
+      expect(sub.top - crest.bottom, closeTo(18, 1e-9), reason: '$size');
       final est = tester.widget<Text>(find.text('SELF-BUILT UNIVERSITY')).style!;
       expect(est.fontFamily, contains('Inter'));
       expect(est.fontWeight, FontWeight.w600);
@@ -136,9 +161,7 @@ void main() {
       expect(est.letterSpacing, closeTo(11.22 * 0.2, 1e-9));
       expect(est.height, 1.2);
       expect(est.leadingDistribution, TextLeadingDistribution.even);
-      for (final t in ['BRICKFORD', 'SELF-BUILT UNIVERSITY']) {
-        expect(tester.renderObject<RenderParagraph>(find.text(t)).textScaler, TextScaler.noScaling, reason: '$t at $size');
-      }
+      expect(tester.renderObject<RenderParagraph>(find.text('SELF-BUILT UNIVERSITY')).textScaler, TextScaler.noScaling, reason: 'at $size');
     }
   });
 

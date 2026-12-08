@@ -280,7 +280,7 @@ class FallbackTile extends StatelessWidget {
           Positioned(
             right: 18,
             top: 14,
-            child: Opacity(opacity: 0.8, child: Crest(height: 34, cut: Color(0xFF172238), semantic: null)),
+            child: Opacity(opacity: 0.8, child: Crest(height: 34, semantic: null)),
           ),
           if (code != null)
             Positioned(

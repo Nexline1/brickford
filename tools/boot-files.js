@@ -7,7 +7,7 @@
 //    JSON.parse then JSON.stringify, so the values are identical).
 // 2. Sums the bytes a first start on iOS Safari reads before the first frame
 //    (BOOT_FILES: main.dart.js, the full CanvasKit, the startup data the app's
-//    BrickfordData.files names, the manifests and the fonts Home draws) and
+//    BrickfordData.files names, the manifests, the fonts Home draws and the crest) and
 //    writes the sum into index.html's __BOOT_TOTAL_BYTES__, the boot screen's
 //    "of ~N MB". Chromium reads the smaller canvaskit/chromium build, so there
 //    the count ends under the total; the boot screen says "~".
@@ -25,6 +25,8 @@ const BOOT_FILES = [
   ...DATA,
   ...["Regular", "Medium", "SemiBold", "Bold", "ExtraBold"].map(w => "assets/assets/fonts/inter/Inter-" + w + ".ttf"),
   "assets/assets/fonts/playfair/PlayfairDisplay-Bold.ttf",
+  // T-087: the crest, which the boot screen shows and the splash decodes before its first frame.
+  "assets/assets/brand/crest.webp",
 ];
 module.exports = { BOOT_FILES };
 

@@ -998,8 +998,7 @@ function sideState() {
   const z = window.__dz;
   const s = document.querySelector("#sidebar"), cs = getComputedStyle(s);
   const act = document.querySelector(".sidebar .nav a.active"), as = act && getComputedStyle(act);
-  // The crest (23 Nov 2026) is one gold mark on an open field: .cr-mark, and nothing painted over it.
-  const field = document.querySelector(".crest .cr-mark"), cut = document.querySelector(".crest svg > :not(.cr-mark)");
+  // T-087: the crest is the owner's artwork, an <img> (crestState, below); the painted mark is gone.
   // A token as the sidebar's contents see it (T-025: light's espresso sidebar
   // re-scopes its inks), resolved on a probe inside the nav.
   const sideTok = n => {
@@ -1016,8 +1015,18 @@ function sideState() {
     rightW: parseFloat(cs.borderRightWidth) || 0, rightCol: z.bytes(cs.borderRightColor), line: z.tok("--line"), strong: z.tok("--line-strong"),
     act: act ? { text: act.textContent.trim(), bg: z.bytes(as.backgroundColor), color: z.bytes(as.color), radius: as.borderTopLeftRadius } : null,
     soft: sideTok("--accent-soft"), accent: sideTok("--accent"), gold: sideTok("--gold"), crest: sideTok("--crest"),
-    field: field ? z.bytes(getComputedStyle(field).fill) : null, cut: cut ? z.bytes(getComputedStyle(cut).fill) : null,
   };
+}
+
+// T-087 (owner, 7 Dec 2026): the sidebar's crest is the owner's own artwork, cut out by
+// tools/crest-cut.js and placed by tools/crest-gen.js: one <img>, decoded (awaited, so a slow
+// decode is not read as a broken one), and nothing of the old painted mark (svg, .cr-mark) left.
+async function crestState() {
+  const i = document.querySelector(".sidebar .crest .crest-img");
+  if (!i) return null;
+  try { await i.decode(); } catch (e) {}
+  return { src: i.getAttribute("src"), alt: i.getAttribute("alt"), complete: i.complete, nw: i.naturalWidth, nh: i.naturalHeight,
+           imgs: document.querySelectorAll(".sidebar .crest img").length, old: document.querySelectorAll(".sidebar .crest svg, .sidebar .crest .cr-mark").length };
 }
 
 // Every material in the chrome, for the reduced-transparency and more-contrast
@@ -3454,14 +3463,17 @@ function t28SeedClips(list) {
       check(at + ": the current item is an --accent-soft pill, --accent label, 8px corners",
         !!s.act && s.act.bg[3] === 255 && __same(s.act.bg, s.soft) && __same(s.act.color, s.accent) && s.act.radius === "8px",
         s.act ? "\"" + s.act.text + "\" " + hx(s.act.bg) + " (--accent-soft " + hx(s.soft) + "), label " + hx(s.act.color) + ", " + s.act.radius : "no current nav item");
-      // T-051-1 r1: the field is --crest, pinned to the pre-T-051 brand colour
-      // (it was --gold, which T-051-1 made iOS orange), so it still matches
-      // the home-screen icon.
-      // 23 Nov 2026: the owner's crest is one mark on an open field (the sidebar shows
-      // through the shield), so there are no cut-outs to colour any more.
-      check(at + ": the crest is one mark in --crest (" + BRIEF[theme]["--crest"] + ", the brand's, not --gold), on an open field",
-        !!s.field && __same(s.field, s.crest) && __same(s.field, hexBytes(BRIEF[theme]["--crest"])) && !__same(s.field, s.gold) && !s.cut,
-        "mark " + (s.field ? hx(s.field) : "?") + " (--crest " + hx(s.crest) + ", --gold " + hx(s.gold) + ")" + (s.cut ? ", and something else painted over it" : ""));
+      // T-051-1 r1: the field was --crest, pinned to the pre-T-051 brand colour.
+      // 23 Nov 2026: the owner's crest was one mark on an open field.
+      // T-087 (owner, 7 Dec 2026: "change the logo everywhere to this"): replaced on purpose. The
+      // crest is the owner's artwork in its own navy, gold and cream, so it no longer reads --crest
+      // (the token stays: the gold hairlines and badges use it). What is held instead: one <img>,
+      // icons/crest-sidebar.webp under the page's ?v=, decoded (a broken src fails), alt "Brickford",
+      // and none of the old painted mark left in the header.
+      const ci = await page.evaluate(crestState);
+      check(at + ": the crest is the owner's artwork — one <img>, icons/crest-sidebar.webp?v=, loaded, alt \"Brickford\", no painted mark left (T-087)",
+        !!ci && ci.imgs === 1 && /^icons\/crest-sidebar\.webp\?v=[^"]+$/.test(ci.src) && ci.complete && ci.nw > 0 && ci.nh > 0 && ci.alt === "Brickford" && ci.old === 0,
+        JSON.stringify(ci));
       check(at + ": no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
@@ -6068,7 +6080,9 @@ function t28SeedClips(list) {
   //     and the rail's go-buttons end in the drawn chevron;
   //   - the hero's "due on Problems" note is on its own line, above the button;
   //   - the sidebar's wordmark is Playfair Display, loaded and rendering
-  //     (the owner, on the live PR 1: the app's lockup).
+  //     (the owner, on the live PR 1: the app's lockup). T-087: removed with the
+  //     wordmark itself (the new crest's ribbon reads BRICKFORD); the header is
+  //     the crest and SELF-BUILT UNIVERSITY.
   let t80b = 0;
   {
     console.log("\nT-080 PR 2: fewer buttons, grouped");
@@ -6157,17 +6171,9 @@ function t28SeedClips(list) {
         c8(at + ": the hero's due note is on its own line above its button" + (mobile ? "" : ", and the button is content-sized (under half the card)"),
           hero.due && hero.below && (mobile || hero.w < hero.col / 2), JSON.stringify(hero));
         // the lockup's wordmark
-        const wm = await page.evaluate(async () => {
-          await document.fonts.ready;
-          const n = document.querySelector(".crest .name-en"), cs = getComputedStyle(n), cv = document.createElement("canvas").getContext("2d");
-          const text = n.textContent.trim().toUpperCase(), fam = cs.fontFamily, rest = fam.split(",").slice(1).join(",") || "serif";
-          const w = f => { cv.font = cs.fontWeight + " " + cs.fontSize + " " + f; return cv.measureText(text).width; };
-          return { first: fam.split(",")[0].replace(/["']/g, "").trim(), weight: cs.fontWeight, ls: parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize),
-                   status: [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "Playfair Display").map(f => f.status), own: w(fam), fb: w(rest) };
-        });
-        c8(at + ": the sidebar's BRICKFORD is Playfair Display Bold, tracked 0.14em, loaded and rendering (the app's lockup)",
-          wm.first === "Playfair Display" && wm.weight === "700" && Math.abs(wm.ls - 0.14) < 0.005 && wm.status.includes("loaded") && Math.abs(wm.own - wm.fb) > 1,
-          JSON.stringify(wm));
+        // T-087 (owner, 7 Dec 2026): removed on purpose. This measured the sidebar's BRICKFORD in
+        // Playfair Display Bold; that wordmark is now part of the artwork (the crest's ribbon), so
+        // there is no text left to measure. The lockup check below holds that it stays gone.
         // T-081 (owner, 25 Nov: "the logo too big", "too much empty space"): the header was one
         // row, a crest at most 40px tall with BRICKFORD beside it, and the sidebar's footer sits
         // under the nav, not pinned to the window's bottom edge.
@@ -6176,19 +6182,27 @@ function t28SeedClips(list) {
         // most 224px wide, a crest 66-74px tall centred in it (within 2px), BRICKFORD below the
         // crest, the gold rule below the name and the SELF-BUILT UNIVERSITY descriptor below the
         // rule and visible. The footer-under-the-nav half of T-081 is kept as it was.
+        // T-087 (owner, 7-8 Dec 2026: the new crest; 150px wide, then 9 Dec "too big": 110px): changed on purpose. The crest's
+        // own ribbon reads BRICKFORD, so the wordmark and the gold rule are gone: the sidebar at most
+        // 224px wide, the crest 106-114px wide and centred in it (within 2px), at its own ratio
+        // (1110:992, within 2%), SELF-BUILT UNIVERSITY visible below it, and no BRICKFORD text node
+        // anywhere in the header (the old wordmark put back fails). The footer half is unchanged.
         if (!mobile) {
           const hd = await page.evaluate(() => {
             const q = s => document.querySelector(".sidebar .crest " + s);
-            const sb = document.querySelector(".sidebar").getBoundingClientRect(), sv = q("svg").getBoundingClientRect(), nm = q(".name-en").getBoundingClientRect();
-            const rl = q(".wordrule"), es = q(".est");
+            const sb = document.querySelector(".sidebar").getBoundingClientRect(), cr = q(".crest-img"), sv = cr && cr.getBoundingClientRect();
+            const es = q(".est"), hdr = document.querySelector(".sidebar .crest");
+            const words = [];
+            const tw = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT);
+            for (let n; (n = tw.nextNode());) if (/brickford/i.test(n.textContent)) words.push(n.textContent.trim());
             const nav = document.querySelector(".sidebar .nav").getBoundingClientRect(), ft = document.querySelector(".sidebar-foot").getBoundingClientRect();
-            return { w: Math.round(sb.width), h: Math.round(sv.height), dx: Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10,
-                     below: nm.top >= sv.bottom, rule: !!rl && rl.getBoundingClientRect().top >= nm.bottom && rl.checkVisibility(),
-                     est: !!es && es.checkVisibility() && !!rl && es.getBoundingClientRect().top >= rl.getBoundingClientRect().bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
-                     gap: Math.round(ft.top - nav.bottom) };
+            return { w: Math.round(sb.width), cw: sv ? Math.round(sv.width * 10) / 10 : 0, ratio: sv && sv.height ? Math.round(sv.width / sv.height * 1000) / 1000 : 0,
+                     dx: sv ? Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10 : 99,
+                     est: !!es && !!sv && es.checkVisibility() && es.getBoundingClientRect().top >= sv.bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
+                     words, gap: Math.round(ft.top - nav.bottom) };
           });
-          c8(at + ": the sidebar is at most 224px wide and its header is the stacked lockup — a 66-74px crest centred, BRICKFORD below it, the gold rule, then SELF-BUILT UNIVERSITY — and the footer sits under the nav (T-085, reversing T-081's one row)",
-            hd.w <= 224 && hd.h >= 66 && hd.h <= 74 && hd.dx <= 2 && hd.below && hd.rule && hd.est && hd.gap <= 48, JSON.stringify(hd));
+          c8(at + ": the sidebar is at most 224px wide and its header is the crest, 106-114px wide and centred at its own ratio, then SELF-BUILT UNIVERSITY, no BRICKFORD text beside the crest's own — and the footer sits under the nav (T-087, after T-085's stacked lockup)",
+            hd.w <= 224 && hd.cw >= 106 && hd.cw <= 114 && Math.abs(hd.ratio / (1110 / 992) - 1) <= 0.02 && hd.dx <= 2 && hd.est && hd.words.length === 0 && hd.gap <= 48, JSON.stringify(hd));
         }
         c8(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();
@@ -6331,7 +6345,7 @@ function t28SeedClips(list) {
       "T-045: Problems as what's due now at 1440/390 x 2 themes — one quiz waiting, one catch-up, one pset, one lab, nothing due, the daily review, a grandfathered unlock — the rows, tags and why-lines worked out from storage, Coming up <= 3, the empty state, and the dashboard's line (" + t45Checks + " checks)" + "; " +
       "T-054: Monk Mode at 1440/390 x 2 themes x 2 states, Full day shut and open — one filled primary at most, every control >= 44x44, nothing clipped, every text at 4.5:1, the 3 x 7 map, the Priorities first and the ring of five, and no clip at 7 widths x roots 16/24 (" + t54Checks + " checks)" + "; " +
       "T-080 PR 3: Courses by track with progress bars, the course page's one Continue button and frameless rows, the lecture page's two columns, the Week strip and Practice's red-button line (" + t80c + " checks); " +
-      "T-080 PR 2: the grouped sidebar, the Settings sheet, the rail's routes, one filled button per main route, the chevrons, the due note and the Playfair wordmark at 390/1280 x 2 themes (" + t80b + " checks); " +
+      "T-080 PR 2: the grouped sidebar, the Settings sheet, the rail's routes, one filled button per main route, the chevrons, the due note and the crest header (T-087) at 390/1280 x 2 themes (" + t80b + " checks); " +
       "T-086: the glow — the sidebar and Today's hero carry it in dark only, gone under reduced transparency and more contrast, and every sidebar and hero text held at 4.5:1 against the brightest pixel under it, the hero's button, bar and top rule at 3:1 on a <= 0.010 ring, in " + t86 + " runs; " +
       "T-080/T-085: the black page (T-085 reversed T-080's midnight), Playfair on the titles and the navy filled button, 3:1 off the page, at 390/1280 in Dark, Auto-dark and Light (" + t80 + " checks); " +
       "T-046: the transcript card, its struck fillers and chips >= 4.5:1, its controls and the question's >= 44x44 at 1440 x 2 themes, and nothing of it on a phone at 390 (" + t46Checks + " checks)"

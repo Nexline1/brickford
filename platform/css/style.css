@@ -533,12 +533,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   text-align: center;
   padding: 4px 0 var(--sp-3); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-2);
 }
-.crest .name-en {
-  font-family: var(--font-title); font-weight: 700; font-size: 19px; line-height: 1.1; color: var(--ink);
-  margin-top: 12px; letter-spacing: 0.14em; padding-left: 0.14em; text-transform: uppercase;
-}
-.crest .wordrule { width: 34px; height: 1px; background: var(--crest); margin: 7px auto; }
-/* Decorative (the name above says it), 6.40:1 on the dark sidebar. */
+/* T-087 (owner, 7 Dec 2026: "change the logo everywhere to this"): the owner's
+   crest as drawn, 110px wide and centred (150 on 7 Dec; "too big", 9 Dec). Its ribbon reads BRICKFORD, so the
+   wordmark and the gold rule under it are gone; SELF-BUILT UNIVERSITY stays.
+   The width and height attributes reserve its box before it has decoded. */
+.crest .crest-img { width: 110px; height: auto; display: block; margin: 0 auto 10px; }
+/* Decorative (the crest's alt says it), 6.40:1 on the dark sidebar. */
 .crest .est {
   font-family: var(--font-body); font-weight: 600; font-size: 9.5px; line-height: 1.2; color: var(--ink-2);
   letter-spacing: 0.2em; padding-left: 0.2em; text-transform: uppercase;
@@ -1309,10 +1309,8 @@ i.cmark { display: inline-block; vertical-align: -2px; margin-right: 4px; }
    until T-051-1 made --gold iOS orange), and the cut-outs are the --panel the
    sidebar is painted with, so the device reads as holes in the seal (T-025:
    the sidebar is the panel again). */
-.crest svg { width: 62.5px; height: 70px; display: block; margin: 0 auto; }   /* T-085: 70px tall (200:224), centred over the name (T-081 had 32px) */
-/* The crest (owner's artwork, 23 Nov 2026): one gold mark on an open field, so
-   the panel it sits on shows through the shield. tools/crest-gen.js writes it. */
-.crest .cr-mark { fill: var(--crest); }
+/* T-087: the crest is the owner's artwork now, an image in its own navy, gold
+   and cream (.crest .crest-img, above); it no longer reads --crest. */
 
 /* ---------- Faculty colour, applied where a subject is identified ---------- */
 .fac-math { --fac: var(--fac-math); }
@@ -2620,7 +2618,7 @@ html.drawer-open, html.drawer-open body { overflow: hidden; }
      headless Chromium: the text was 230px and is 243px, in a 220px column at
      768 (overflow 10 -> 23px) and a 206px column at 1024 and 1280 (24 ->
      37px). At a 16px root it is 162px (was 153) and fits every column. */
-  /* T-080 PR 2: the wordmark is a fixed 22px lockup now (see .crest .name-en), so it needs no cap here. */
+  /* T-080 PR 2: the wordmark is a fixed lockup now (since T-087, the crest image's own ribbon), so it needs no cap here. */
 }
 
 /* ============================================================

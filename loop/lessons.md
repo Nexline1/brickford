@@ -38,4 +38,5 @@
 - A new section on a page can shift a harness that reads by position (verify-app reads /record's 2nd .gh-meta): grep the harnesses for the route before adding a .ghead above existing ones (T-069).
 - On a Windows checkout (core.autocrlf=true) export-data --check calls every JSON stale and each verify-app plant is then "caught" by that, proving nothing: run verify-app and build-app from an autocrlf=false clone, and read which check caught each plant (T-074).
 - A field written into an existing lesson entry can leave it without notes/checks: every handler that indexes st.checks/st.notes must default them, not only when the entry is missing (T-074 r1).
+- A "first frame already has X" check must hold X back (route it 3 s, as the fonts are): from a local server an image decodes within the screenshot's latency, so a splash that drew it a frame late passed until the .webp was held too (T-087).
 - Timing gates (verify-boot's 300 ms checks) fail when verify-app plants run alongside: run the browser gates and the plant suite one after the other, and re-run a lone timing failure idle before calling it real (T-079).

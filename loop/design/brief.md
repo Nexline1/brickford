@@ -4,6 +4,18 @@ Owner decision, 2026-09-25: the app should look and feel like a premium app on t
 
 ## 0. The owner's identity decisions (newest first; the newer entry wins)
 
+### 7 Dec 2026: the new crest (T-087)
+
+**Owner decision (T-087).** He sent new artwork and asked to "change the logo everywhere to this": a navy shield with a gold keyline, a temple and three open books reading GL · ŌR · IA, a gold laurel wreath, and a cream ribbon reading BRICKFORD. At the approval stop (8 Dec) he chose: the sidebar emblem **150px wide**; the **full crest everywhere**, every icon included (favicons 16/32/48, apple-touch 180, 192, 512, maskable 512 at ~62%), with no shield-only crop and no redraw; the motto as drawn; the icon tile stays `#000`.
+
+**What it supersedes.** The 23 Nov crest (one gold even-odd path, `platform/icons/crest.svg`, painted in `--crest`) and T-085's stacked lockup (70px crest, BRICKFORD in Playfair, a gold rule, SELF-BUILT UNIVERSITY). The crest's own ribbon reads BRICKFORD, so the separate wordmark and gold rule are **gone** from the sidebar, the drawer, the phone app's HTML boot and its Flutter splash; SELF-BUILT UNIVERSITY stays under the emblem. The crest is the artwork's own navy, gold and cream in every theme, so it no longer reads `--crest` (the token stays for the gold hairlines and badges). The phone app's toolbar crests (32px) and the lecture thumbnails' seal (34px) are the same full emblem, decoded at the size drawn.
+
+**Where it comes from.** `platform/icons/crest-source.webp` (1536x1024, the checkerboard painted in) is cut out by `tools/crest-cut.js` (Chromium canvas, no dependency) into `app/assets/brand/crest.webp` (1110x992) and `platform/icons/crest-sidebar.webp` (600 wide), and `tools/crest-gen.js` places them and renders the icons. `platform/icons/README.md` has the steps.
+
+**Sizes.** Sidebar: 150 x 134 CSS px, centred, then SELF-BUILT UNIVERSITY 10px below. Splash and HTML boot: 240 x 214.5, then an 18px gap and SELF-BUILT UNIVERSITY (Inter SemiBold 11.22px, unchanged); the boot `<img>` is the file Flutter loads (one download, preloaded), and the splash decodes it before its first frame, so neither stage shows an empty box.
+
+**How it is held.** verify-design: the sidebar crest is one `<img>` of `icons/crest-sidebar.webp`, decoded, alt "Brickford", no painted mark left; the header is the crest 146-154px wide, centred within 2px at its own ratio, SELF-BUILT UNIVERSITY below and no BRICKFORD text node (the Playfair wordmark check is removed with the wordmark). verify-boot section 6: two bands (crest, subtitle) in the same boxes in the HTML boot and the Flutter splash within 1px, and the first Flutter frame's crest in its final box. app/test/brand_test.dart: the asset, its size, the splash's px.
+
 ### 2 Dec 2026: the glow (T-086)
 
 **Owner decision (T-086).** He sent a reference: a telecom app's splash, deep navy at the top fading into a crimson glow at the bottom, and asked to "add some of the gradient colors to the design … take inspiration, don't copy it exactly". His choices: the glow goes on the **sidebar and Today's hero**; the reading areas stay black. The phone app's start screen gets the same field (below). Only the idea is taken from the reference — a vertical field with a glow rising from one corner — and nothing else of that brand.

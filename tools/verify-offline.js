@@ -90,8 +90,9 @@ const SHELL_ROUTES = (function () {
 const pngSize = f => { const b = fs.readFileSync(f); return b.toString("ascii", 1, 4) === "PNG" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
 
 // ---------- the server ----------
+// T-087: .webp, the sidebar crest (platform/icons/crest-sidebar.webp).
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json", ".png": "image/png", ".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8" };
+  ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf", ".md": "text/markdown; charset=utf-8" };
 // hang: a test on the path; a match is accepted and never answered (one bar
 // of signal, a Wi-Fi with nothing behind it), and held until release().
 // heads: the app's own question to the network (probeNet: HEAD ../sw.js), counted.

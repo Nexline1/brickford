@@ -23,11 +23,15 @@
 //   5. startup does not read summaries.json, nothing comes from a CDN or any
 //      host but this one, and the data JSON is served minified.
 //   6. one lockup (T-072), at 390x844 x2: the HTML boot and the Flutter splash
-//      put the crest, BRICKFORD, the rule and SELF-BUILT UNIVERSITY in the same
-//      boxes (within 1px, measured from the pixels), the HTML wordmark is set in
-//      the bundled Playfair Display Bold (loaded, not a fallback), and the first
-//      Flutter frame already has the final glyphs: with every font held back
-//      3 s, its wordmark and subtitle are as wide as after the fonts settle.
+//      put the crest and SELF-BUILT UNIVERSITY in the same boxes (within 1px,
+//      measured from the pixels), and the first Flutter frame already has the
+//      final crest and glyphs: with every font held back 3 s, its crest is in
+//      the same box and its subtitle as wide as after the fonts settle.
+//      T-087 (owner, 7 Dec 2026): the crest is the owner's artwork, an image whose
+//      ribbon reads BRICKFORD, so the wordmark and the rule (two of T-072's four
+//      bands) and the HTML Playfair check went with them; the image is decoded
+//      before the splash's first frame (main.dart crestReady), which the
+//      first-frame check holds.
 //      T-086: both stages paint the navy-to-gold field, so "off the
 //      background" can no longer mean "off #12141C": the HTML boot is shot a
 //      second time with its lockup visibility:hidden, and that PLATE is the
@@ -56,8 +60,9 @@ const { BOOT_FILES } = require("./boot-files.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, "loop/specs/T-064-flutter-app/shots"));
+// T-087: .webp, the crest (app/assets/brand/crest.webp), which the boot screen and the splash load.
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm",
-  ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".otf": "font/otf", ".woff2": "font/woff2", ".bin": "application/octet-stream",
+  ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".ttf": "font/ttf", ".otf": "font/otf", ".woff2": "font/woff2", ".bin": "application/octet-stream",
   ".frag": "text/plain", ".txt": "text/plain", ".md": "text/markdown", ".pdf": "application/pdf" };
 
 let fails = 0;
@@ -83,14 +88,17 @@ function serve() {
 // Recorded from the first script on every page: whether #boot is on screen at
 // DOMContentLoaded, the boot line every 200 ms, and when the first frame came.
 const PROBE = () => {
-  window.__probe = { boot0: null, lines: [], firstFrame: null, t0: performance.now() };
+  window.__probe = { boot0: null, lines: [], firstFrame: null, crestAt: null, t0: performance.now() };
+  // T-087: the boot screen's crest is an <img> (it was an inline SVG): when it has decoded.
   document.addEventListener("DOMContentLoaded", () => {
-    const b = document.getElementById("boot");
-    window.__probe.boot0 = b ? { display: getComputedStyle(b).display, text: b.innerText.slice(0, 80) } : null;
+    const b = document.getElementById("boot"), i = document.querySelector("#boot .crest-img");
+    window.__probe.boot0 = b ? { display: getComputedStyle(b).display, text: b.innerText.slice(0, 80),
+      crest: i ? { alt: i.getAttribute("alt"), src: i.getAttribute("src") } : null } : null;
+    if (i) i.decode().then(() => { window.__probe.crestAt = { t: performance.now() - window.__probe.t0, nw: i.naturalWidth, complete: i.complete }; }, () => {});
   });
   window.addEventListener("flutter-first-frame", () => { window.__probe.firstFrame = performance.now() - window.__probe.t0; });
   const iv = setInterval(() => {
-    const c = document.querySelector("#boot .crest svg"), b = document.getElementById("boot");
+    const c = document.querySelector("#boot .crest-img"), b = document.getElementById("boot");
     if (c && b) window.__probe.lines.push({ x: Math.round(c.getBoundingClientRect().x), anim: document.getAnimations().filter(a => a instanceof CSSAnimation).length, text: b.innerText.replace(/\s+/g, " ").slice(0, 80) });
     else clearInterval(iv);
   }, 200);
@@ -101,7 +109,8 @@ const hasNumbers = text => /\d+(\.\d+)?\s*(MB|KB|%)|of\s*~|\bLoading/i.test(text
 
 // ---- 6: one lockup ----
 // The ink bands of a screenshot of the lockup: rows with any pixel well off the background,
-// grouped into runs (crest, wordmark, rule, subtitle, top to bottom), each with its box in CSS px.
+// grouped into runs (crest, subtitle, top to bottom; T-087: the wordmark and rule are gone), each
+// with its box in CSS px.
 // T-086: the background is the PLATE — the HTML boot shot with its lockup hidden — pixel for pixel,
 // because the field behind the lockup is a gradient now (it was the one colour #12141C).
 // Measured in a blank page's canvas, so no PNG decoder is needed here.
@@ -168,10 +177,11 @@ async function fieldOf(browser, png, plate, dpr, box) {
     }, { b64: png.toString("base64"), plate64: plate.toString("base64"), dpr, box });
   } finally { await page.close(); }
 }
-const PARTS = ["crest", "wordmark", "rule", "subtitle"];
+// T-087: two bands, the crest (whose ribbon reads BRICKFORD) and the subtitle; T-072 had four.
+const PARTS = ["crest", "subtitle"];
 const fmt = bs => bs.map((b, i) => (PARTS[i] || "extra") + " " + b.x + "," + b.y + " " + b.w + "x" + b.h).join("; ");
-// Two lockups agree when they have the same four bands and every edge is within 1 CSS px.
-const sameBoxes = (a, b) => a.length === 4 && b.length === 4 &&
+// Two lockups agree when they have the same two bands and every edge is within 1 CSS px.
+const sameBoxes = (a, b) => a.length === PARTS.length && b.length === PARTS.length &&
   a.every((p, i) => ["x", "y", "w", "h"].every(k => Math.abs(p[k] - b[i][k]) <= 1));
 
 async function backNavigation(browser, BASE) {
@@ -280,29 +290,24 @@ async function oneLockup(browser, BASE) {
   const hpage = await hctx.newPage();
   await hpage.goto(BASE + "app-web/", { waitUntil: "domcontentloaded" });
   await hpage.evaluate(() => document.fonts.ready);
+  await hpage.evaluate(() => document.querySelector("#boot .crest-img").decode().catch(() => {}));   // T-087: the crest is an image
   await hpage.waitForTimeout(300);
-  const css = await hpage.evaluate(() => {
-    const st = s => { const c = getComputedStyle(document.querySelector(s)); return { family: c.fontFamily, size: c.fontSize, weight: c.fontWeight, spacing: c.letterSpacing }; };
-    const faces = [...document.fonts].map(f => ({ family: f.family.replace(/"/g, ""), weight: f.weight, status: f.status }));
-    return { wm: st("#boot .wm"), est: st("#boot .est"), faces };
-  });
   const hShot = await hpage.screenshot({ path: path.join(OUT, "boot-lockup-html.png") });
   // T-086: the plate — the same stage with the lockup hidden (its boxes kept), two frames later.
   await hpage.evaluate(() => new Promise(r => {
-    for (const el of document.querySelectorAll("#boot .crest, #boot .wm, #boot .rule, #boot .est")) el.style.visibility = "hidden";
+    for (const el of document.querySelectorAll("#boot .crest-img, #boot .est")) el.style.visibility = "hidden";   // T-087: the two parts
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
   const plate = await hpage.screenshot({ path: path.join(OUT, "boot-field-plate.png") });
   const html = await bandsOf(browser, hShot, DPR, plate);
   await hctx.close();
-  const first = css.wm.family.split(",")[0].replace(/"/g, "").trim();
-  const face = css.faces.find(f => f.family === first);
-  check("HTML boot: BRICKFORD is set in the bundled Playfair Display Bold, loaded (not a fallback, not Georgia)",
-    /playfair/i.test(first) && css.wm.weight === "700" && !!face && face.weight === "700" && face.status === "loaded",
-    "font-family " + css.wm.family + " " + css.wm.weight + " " + css.wm.size + "; face " + (face ? face.weight + " " + face.status : "none"));
+  // T-087: "HTML boot: BRICKFORD is set in the bundled Playfair Display Bold" is deleted on purpose:
+  // the boot screen has no BRICKFORD text left to set (the crest's ribbon carries the name).
 
   // The Flutter splash on its own: the boot screen hidden, the data held (so the splash stays),
   // every font held back 3 s (so a frame painted before they arrive is a fallback frame).
+  // T-087: and the crest (.webp) held back 3 s too, so a splash that drew its first frame before
+  // the crest had decoded would be photographed with an empty box where the crest goes.
   const fctx = await ctxOf();
   await fctx.addInitScript(() => {
     window.__ff = null;
@@ -312,7 +317,7 @@ async function oneLockup(browser, BASE) {
     });
   });
   await fctx.route(/assets\/assets\/data\//, () => {});
-  await fctx.route(/\.(ttf|otf)(\?|$)/, async r => { await new Promise(res => setTimeout(res, 3000)); await r.continue().catch(() => {}); });
+  await fctx.route(/\.(ttf|otf|webp)(\?|$)/, async r => { await new Promise(res => setTimeout(res, 3000)); await r.continue().catch(() => {}); });
   const fpage = await fctx.newPage();
   await fpage.goto(BASE + "app-web/", { waitUntil: "commit" });
   let firstShot = null;
@@ -327,7 +332,7 @@ async function oneLockup(browser, BASE) {
   const firstB = firstShot ? await bandsOf(browser, firstShot, DPR, plate) : [];
 
   // T-086: one field. The lockup's box is the HTML bands' union: found against the HTML stage's
-  // own plate, so it is right whatever that field is, and four bands are required.
+  // own plate, so it is right whatever that field is, and both bands are required (T-087: two, not four).
   const box = html.length ? { x: Math.min(...html.map(b => b.x)), y: Math.min(...html.map(b => b.y)),
     w: Math.max(...html.map(b => b.x + b.w)) - Math.min(...html.map(b => b.x)), h: Math.max(...html.map(b => b.y + b.h)) - Math.min(...html.map(b => b.y)) } : null;
   const field = box ? await fieldOf(browser, settledShot, plate, DPR, box) : null;
@@ -337,13 +342,16 @@ async function oneLockup(browser, BASE) {
     !!field && field.corner[0] > field.corner[2] + 30 && field.corner[1] > field.corner[2] + 15 && field.top.every((v, i) => Math.abs(v - [0x12, 0x14, 0x1c][i]) <= 3),
     field ? "corner " + hx(field.corner) + ", top " + hx(field.top) : "no lockup box (" + html.length + " bands)");
   check("HTML boot and Flutter splash: one field — at " + (field ? field.pts.length : 0) + " points outside the lockup the settled splash is within 6 per channel of the HTML plate (T-086)",
-    html.length === 4 && !!field && field.pts.length >= 40 && worst.diff <= 6,
+    html.length === PARTS.length && !!field && field.pts.length >= 40 && worst.diff <= 6,
     field ? "worst " + worst.diff + " at " + worst.x + "," + worst.y + " (Flutter " + hx(worst.a) + ", HTML " + hx(worst.p) + ")" : "no lockup box (" + html.length + " bands)");
 
-  check("HTML boot and Flutter splash: crest, wordmark, rule and subtitle in the same boxes (within 1px)", sameBoxes(html, settled),
+  check("HTML boot and Flutter splash: the crest and the subtitle in the same boxes (within 1px; T-087, the crest's ribbon is the wordmark now)", sameBoxes(html, settled),
     "HTML " + fmt(html) + " | Flutter " + fmt(settled));
-  check("the first Flutter frame has the final glyphs: BRICKFORD and SELF-BUILT UNIVERSITY as wide as after the fonts settle (fonts held 3 s)",
-    firstB.length === 4 && settled.length === 4 && [1, 3].every(i => Math.abs(firstB[i].w - settled[i].w) <= 1 && Math.abs(firstB[i].x - settled[i].x) <= 1),
+  // T-087: and the crest is in it already, in its final box (main.dart decodes it before the first
+  // frame), not an empty box that fills a frame later.
+  check("the first Flutter frame has the final crest and glyphs: the crest in the same box (within 1px) and SELF-BUILT UNIVERSITY as wide as after the fonts settle (fonts and crest held 3 s)",
+    firstB.length === PARTS.length && settled.length === PARTS.length &&
+      ["x", "y", "w", "h"].every(k => Math.abs(firstB[0][k] - settled[0][k]) <= 1) && Math.abs(firstB[1].w - settled[1].w) <= 1 && Math.abs(firstB[1].x - settled[1].x) <= 1,
     firstShot ? "first " + fmt(firstB) + " | settled " + fmt(settled) : "no first frame");
 }
 
@@ -392,8 +400,12 @@ async function oneLockup(browser, BASE) {
         check("  it renders the app: first frame, boot screen gone, Home on screen", probe.firstFrame != null && home > 0 && !lastBoot,
           probe.firstFrame != null ? "first frame at " + Math.round(probe.firstFrame) + " ms" : "boot screen still says: " + (lastBoot || "").slice(0, 160));
         if (entry === "app-web/") {
-          check("the boot screen is on screen at the first paint (DOMContentLoaded), with the wordmark",
-            probe.boot0 && probe.boot0.display !== "none" && /BRICKFORD/.test(probe.boot0.text), JSON.stringify(probe.boot0));
+          // T-087: the wordmark is the crest's ribbon now, so "with the wordmark" (/BRICKFORD/ in the
+          // text) became: the crest <img>, alt "Brickford", decoded before Flutter's first frame.
+          check("the boot screen is on screen at the first paint (DOMContentLoaded), with the crest (alt \"Brickford\", decoded before the first frame) and SELF-BUILT UNIVERSITY",
+            probe.boot0 && probe.boot0.display !== "none" && /SELF-BUILT UNIVERSITY/.test(probe.boot0.text) && !!probe.boot0.crest && probe.boot0.crest.alt === "Brickford" &&
+              !!probe.crestAt && probe.crestAt.complete && probe.crestAt.nw > 0 && probe.firstFrame != null && probe.crestAt.t <= probe.firstFrame,
+            JSON.stringify({ boot0: probe.boot0, crestAt: probe.crestAt, firstFrame: probe.firstFrame }));
           const sh = shineOf(probe.lines);
           check("the loading screen shows no size, progress or 'Loading' text, and the crest is a still logo (no animation, no 3D)", !hasNumbers(sh.text) && sh.anim === 0 && sh.xs <= 1,
             probe.lines.length + " samples, " + sh.xs + " distinct crest positions, " + sh.anim + " running animations; text: " + (sh.text.slice(0, 120) || "(none)"));

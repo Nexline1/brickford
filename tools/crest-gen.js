@@ -67,13 +67,13 @@ swap(P("app/lib/widgets/crest.dart"), "static const pixels = Size(", ";", "stati
   const page = await b.newPage();
   const src = "data:image/webp;base64," + fs.readFileSync(P("app/assets/brand/crest.webp")).toString("base64");
   // share: the emblem's longer side (its width: it is 1110x992) as a share of the square.
-  const render = async (out, size, share) => {
+  const render = async (out, size, share, clear) => {
     const w = size * share, h = w * FULL[1] / FULL[0];
     await page.setViewportSize({ width: size, height: size });
-    await page.setContent('<html><body style="margin:0;width:' + size + 'px;height:' + size + 'px;background:' + GROUND + ';overflow:hidden">' +
+    await page.setContent('<html><body style="margin:0;width:' + size + 'px;height:' + size + 'px;background:' + (clear ? 'transparent' : GROUND) + ';overflow:hidden">' +
       '<img src="' + src + '" style="position:absolute;left:' + (size - w) / 2 + 'px;top:' + (size - h) / 2 + 'px;width:' + w + 'px;height:' + h + 'px"></body></html>');
     await page.waitForFunction(() => { const i = document.images[0]; return i.complete && i.naturalWidth > 0; });
-    for (const o of [].concat(out)) await page.screenshot({ path: P(o), omitBackground: false });
+    for (const o of [].concat(out)) await page.screenshot({ path: P(o), omitBackground: !!clear });
   };
   // Home screens and installs: the emblem at 80% on black (opaque: iOS composites any
   // transparency onto black, and an emblem with room around it reads as an icon).
@@ -82,10 +82,12 @@ swap(P("app/lib/widgets/crest.dart"), "static const pixels = Size(", ";", "stati
   await render(["platform/icons/icon-512.png", "app/web/icons/icon-512.png"], 512, 0.80);
   // Android's adaptive mask may crop to a circle: keep the emblem inside the middle ~62%.
   await render(["platform/icons/icon-maskable-512.png", "app/web/icons/icon-maskable-512.png"], 512, 0.62);
-  // The browser tab: as large as the square allows, on black so it reads on a light tab bar too.
-  await render(["platform/icons/favicon-48.png", "app/web/icons/favicon-48.png"], 48, 0.94);
-  await render(["platform/icons/favicon-32.png", "app/web/favicon.png"], 32, 0.94);
-  await render(["platform/icons/favicon-16.png", "app/web/icons/favicon-16.png"], 16, 0.94);
+  // The browser tab: the emblem alone, as wide as the square, on a TRANSPARENT ground (T-088,
+  // owner, 9 Dec 2026: the black tile "looks really awful" in his browser's tab bar). The crest's
+  // own navy outline carries its edge on a light tab bar. Home-screen icons above stay opaque.
+  await render(["platform/icons/favicon-48.png", "app/web/icons/favicon-48.png"], 48, 1, true);
+  await render(["platform/icons/favicon-32.png", "app/web/favicon.png"], 32, 1, true);
+  await render(["platform/icons/favicon-16.png", "app/web/icons/favicon-16.png"], 16, 1, true);
   await b.close();
   console.log("crest-gen: 3 places and 13 icons written from app/assets/brand/crest.webp (" + FULL.join("x") + ") and platform/icons/crest-sidebar.webp (" + SIDE.join("x") + ")");
 })().catch(e => { console.error(e); process.exit(1); });

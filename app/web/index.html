@@ -27,10 +27,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Brickford">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=4">
-  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=4">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=4">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=5">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=5">
   <title>Brickford</title>
   <link rel="manifest" href="manifest.json">
   <!-- T-072: the boot screen's face, the very file the app bundles (same origin, no other host),
@@ -48,9 +48,9 @@
     /* The boot screen (T-064 boot). Static HTML, so it is on screen from the
        first paint, before any script: the crest and SELF-BUILT UNIVERSITY. It stays
        until Flutter reports its first frame.
-       T-072: it is the Flutter splash's lockup to the pixel (CrestLockup(width: 240) in
+       T-072: it is the Flutter splash's lockup to the pixel (CrestLockup(width: 180) in
        lib/widgets/crest.dart, fixed logical px). T-087 (owner, 7 Dec 2026): the crest is the
-       owner's artwork, 240 wide at its own ratio, and its ribbon reads BRICKFORD, so the
+       owner's artwork, 180 wide at its own ratio, and its ribbon reads BRICKFORD, so the
        separate wordmark and gold rule are gone; then an 18px gap and SELF-BUILT UNIVERSITY
        11.22/1.2 at .2em in Inter SemiBold. font-display: block, so the words wait for their own
        face rather than flash a fallback. tools/verify-boot.js section 6 measures both screens.
@@ -83,7 +83,7 @@
       letter-spacing: 0.2em; padding-left: 0.2em; color: #A9AEC2; }
     /* The crest: just the logo, still. No numbers, no motion: it is only a wait. Its width and
        height attributes reserve the box before it decodes; the height follows its own ratio. */
-    #boot .crest-img { display: block; width: 240px; height: auto; }
+    #boot .crest-img { display: block; width: 180px; height: auto; }
     #boot .fail { display: none; max-width: 460px; width: 100%; margin-top: 26px; font-size: 14px; color: #E6E8EF; }
     #boot.failed .fail { display: block; }
     #boot.failed { justify-content: flex-start; overflow: auto; }

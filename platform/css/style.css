@@ -534,10 +534,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   padding: 4px 0 var(--sp-3); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-2);
 }
 /* T-087 (owner, 7 Dec 2026: "change the logo everywhere to this"): the owner's
-   crest as drawn, 150px wide and centred. Its ribbon reads BRICKFORD, so the
+   crest as drawn, 110px wide and centred (150 on 7 Dec; "too big", 9 Dec). Its ribbon reads BRICKFORD, so the
    wordmark and the gold rule under it are gone; SELF-BUILT UNIVERSITY stays.
    The width and height attributes reserve its box before it has decoded. */
-.crest .crest-img { width: 150px; height: auto; display: block; margin: 0 auto 10px; }
+.crest .crest-img { width: 110px; height: auto; display: block; margin: 0 auto 10px; }
 /* Decorative (the crest's alt says it), 6.40:1 on the dark sidebar. */
 .crest .est {
   font-family: var(--font-body); font-weight: 600; font-size: 9.5px; line-height: 1.2; color: var(--ink-2);

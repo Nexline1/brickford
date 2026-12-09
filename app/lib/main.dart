@@ -163,7 +163,7 @@ class SplashApp extends StatelessWidget {
         home: const Scaffold(
           key: ValueKey('splash'),
           backgroundColor: Tokens.midnight,
-          body: Stack(fit: StackFit.expand, children: [BootGlow(), Center(child: CrestLockup(width: 240))]),
+          body: Stack(fit: StackFit.expand, children: [BootGlow(), Center(child: CrestLockup(width: 180))]),
         ),
       ),
     );

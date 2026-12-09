@@ -6182,9 +6182,9 @@ function t28SeedClips(list) {
         // most 224px wide, a crest 66-74px tall centred in it (within 2px), BRICKFORD below the
         // crest, the gold rule below the name and the SELF-BUILT UNIVERSITY descriptor below the
         // rule and visible. The footer-under-the-nav half of T-081 is kept as it was.
-        // T-087 (owner, 7-8 Dec 2026: the new crest, 150px wide): changed on purpose. The crest's
+        // T-087 (owner, 7-8 Dec 2026: the new crest; 150px wide, then 9 Dec "too big": 110px): changed on purpose. The crest's
         // own ribbon reads BRICKFORD, so the wordmark and the gold rule are gone: the sidebar at most
-        // 224px wide, the crest 146-154px wide and centred in it (within 2px), at its own ratio
+        // 224px wide, the crest 106-114px wide and centred in it (within 2px), at its own ratio
         // (1110:992, within 2%), SELF-BUILT UNIVERSITY visible below it, and no BRICKFORD text node
         // anywhere in the header (the old wordmark put back fails). The footer half is unchanged.
         if (!mobile) {
@@ -6201,8 +6201,8 @@ function t28SeedClips(list) {
                      est: !!es && !!sv && es.checkVisibility() && es.getBoundingClientRect().top >= sv.bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
                      words, gap: Math.round(ft.top - nav.bottom) };
           });
-          c8(at + ": the sidebar is at most 224px wide and its header is the crest, 146-154px wide and centred at its own ratio, then SELF-BUILT UNIVERSITY, no BRICKFORD text beside the crest's own — and the footer sits under the nav (T-087, after T-085's stacked lockup)",
-            hd.w <= 224 && hd.cw >= 146 && hd.cw <= 154 && Math.abs(hd.ratio / (1110 / 992) - 1) <= 0.02 && hd.dx <= 2 && hd.est && hd.words.length === 0 && hd.gap <= 48, JSON.stringify(hd));
+          c8(at + ": the sidebar is at most 224px wide and its header is the crest, 106-114px wide and centred at its own ratio, then SELF-BUILT UNIVERSITY, no BRICKFORD text beside the crest's own — and the footer sits under the nav (T-087, after T-085's stacked lockup)",
+            hd.w <= 224 && hd.cw >= 106 && hd.cw <= 114 && Math.abs(hd.ratio / (1110 / 992) - 1) <= 0.02 && hd.dx <= 2 && hd.est && hd.words.length === 0 && hd.gap <= 48, JSON.stringify(hd));
         }
         c8(at + ": no page errors", errors.length === 0, errors.join(" | "));
         await ctx.close();

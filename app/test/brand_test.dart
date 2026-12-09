@@ -121,7 +121,7 @@ void main() {
     await tester.pumpWidget(const SplashApp());
     await tester.pumpAndSettle();
     expect(find.byType(CrestLockup), findsOneWidget);
-    expect(tester.getSize(find.byType(Crest)).width, closeTo(240, 1e-9));
+    expect(tester.getSize(find.byType(Crest)).width, closeTo(180, 1e-9));
     expect(find.text('BRICKFORD'), findsNothing);
     expect(find.text('SELF-BUILT UNIVERSITY'), findsOneWidget);
     expect(find.bySemanticsLabel('Brickford crest'), findsOneWidget);
@@ -133,14 +133,14 @@ void main() {
   // T-072: the HTML boot screen (web/index.html #boot) paints this lockup in CSS px before the
   // engine is up, so it has to be one fixed set of numbers: no ScreenUtil .sp, no system text
   // scale, even leading (CSS half-leading), and the heights the CSS line-heights copy.
-  // T-087: the crest is 240 wide at its own ratio, then an 18px gap (web/index.html's #boot .est
+  // T-087: the crest is 180 wide at its own ratio (240 until the owner's "too big", 9 Dec), then an 18px gap (web/index.html's #boot .est
   // margin) and the subtitle, unchanged.
   testWidgets('the splash lockup is the same logical px at every screen size and text scale (T-072)', (tester) async {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     final html = File('web/index.html').readAsStringSync();
-    expect(html, contains('#boot .crest-img { display: block; width: 240px; height: auto; }'));
+    expect(html, contains('#boot .crest-img { display: block; width: 180px; height: auto; }'));
     expect(html, contains('#boot .est { margin: calc(18px - 0.268px) 0 -0.268px;'));
     expect(html, contains('<img class="crest-img" src="assets/assets/brand/crest.webp" width="1110" height="992"'));
     for (final size in const [Size(375, 812), Size(390, 844), Size(430, 932), Size(1280, 800)]) {
@@ -150,8 +150,8 @@ void main() {
       await tester.pumpWidget(const SplashApp());
       await tester.pumpAndSettle();
       final crest = tester.getRect(find.byType(Crest));
-      expect(crest.width, closeTo(240, 1e-9), reason: '$size');
-      expect(crest.height, closeTo(240 * 992 / 1110, 1e-9), reason: '$size');
+      expect(crest.width, closeTo(180, 1e-9), reason: '$size');
+      expect(crest.height, closeTo(180 * 992 / 1110, 1e-9), reason: '$size');
       final sub = tester.getRect(find.text('SELF-BUILT UNIVERSITY'));
       expect(sub.top - crest.bottom, closeTo(18, 1e-9), reason: '$size');
       final est = tester.widget<Text>(find.text('SELF-BUILT UNIVERSITY')).style!;

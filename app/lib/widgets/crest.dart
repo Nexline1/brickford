@@ -80,21 +80,21 @@ ImageStreamListener? _crestHold;
 /// The splash draws it, and web/index.html's #boot draws the same lockup in CSS
 /// px before the engine is up (T-072), so every measure is a fixed fraction of
 /// [width] in logical px: no ScreenUtil .sp, no system text scale, and even
-/// leading, which is CSS's half-leading. For width 240: the crest 240 wide at its
+/// leading, which is CSS's half-leading. For width 180: the crest 180 wide at its
 /// own ratio, an 18 gap, SELF-BUILT UNIVERSITY 11.22/1.2 at .2em.
 class CrestLockup extends StatelessWidget {
-  const CrestLockup({super.key, this.width = 240});
+  const CrestLockup({super.key, this.width = 180});
   final double width;
 
   @override
   Widget build(BuildContext context) {
-    final est = width * 0.04675;
+    final est = 11.22; // T-087, 9 Dec: the subtitle and its gap stay fixed when the crest shrinks (web/index.html #boot .est)
     return MediaQuery.withNoTextScaling(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Crest(height: width * Crest.pixels.height / Crest.pixels.width, resize: false),
-          SizedBox(height: width * 0.075),
+          const SizedBox(height: 18),
           Text(
             'SELF-BUILT UNIVERSITY',
             style: body(est, color: Tokens.onMidnight2, weight: FontWeight.w600).copyWith(

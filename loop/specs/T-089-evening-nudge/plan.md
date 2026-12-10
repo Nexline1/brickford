@@ -54,3 +54,19 @@ The owner's working method applies: plan, independent review, one approval stop,
 - A manual dispatch with `force` delivers a real notification to the owner's phone. The owner confirms.
 - One real scheduled run at 19:00: the Actions log shows the decision.
 - The existing gates (content, logic, shell, contrast, design, clip, flows) run on the Settings change.
+
+---
+
+## Independent review: Changes Requested (folded in; supersedes the text above where they differ)
+- **M1. The file's shape.** The file is `syncPayload()`: `{v, updatedAt, device, state:{studyDays, lessons, …}, ledgers}`, in plain JSON. The check reads `doc.state.studyDays`, which must be an array of `YYYY-MM-DD` strings; otherwise the file is malformed and the check notifies. Fixtures are built from the real payload shape, and the top-level-`studyDays` bug is planted.
+- **M2. What "done" means.** The rule is **sealed**: "Mark done" was pressed, which is what the Today page shows. The message counts today's watched lectures (`state.lessons[*].doneAt === today`) and says so, for example: "2 lectures watched, day not sealed: tap Mark done". The owner confirms this rule at the stop.
+- **M3. Keeping the private copy in step.** `tools/nudge-check.sha256` pins the script's hash. The copy in the private repo carries the same hash in its header and is checked when it is deployed, not continuously. verify-nudge asserts the script's start date equals `DAR.START_DATE`.
+- **M4. No silent failure.** The script's failure fails the job. ntfy is retried 3 times with backoff, and an `if: failure()` step sends "Brickford reminder check failed".
+- **M5. Reading the file.** A sparse, shallow checkout of `progress/` and the script only. The workflow has `permissions: contents: read` and a 20 MB size guard; anything over the guard counts as malformed and notifies.
+- **Minor.**
+  - "Today" is computed in Asia/Bahrain. A run that GitHub starts late, past Bahrain midnight, is skipped.
+  - The sync hint is shown when `updatedAt` falls before today in Bahrain.
+  - ntfy is sent as JSON with an ASCII-safe body. The topic has 32 or more random characters and is never echoed.
+  - The workflow has a `concurrency` group. A test dispatch plus the scheduled run can still notify twice on the same day, which is accepted.
+  - The script is not pinned to any Node version.
+  - Scheduled runs can be 15–60 minutes late and are occasionally dropped. This is stated to the owner.

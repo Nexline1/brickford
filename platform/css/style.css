@@ -3622,6 +3622,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .courses-go { margin: var(--sp-2) 0 var(--sp-3); }
 /* T-080 PR 2: under the due note the button needs no section's worth of space. */
 .one-due + .one-go { margin-top: var(--sp-2); }
+/* T-090: Today's progress bar, inside the hero (it replaced the 4px bar and
+   the "N / M today" in the line above). The bar is .bar.sweep, so it grows
+   in on first paint and the reduced-motion kill-switch stills it; a 4px gap
+   on every side keeps the T-086 ring round it clear of text. Full, the fill
+   is --gold and the row is the seal button (44px, a fingertip). Then one
+   line for the whole plan. */
+.day-prog {
+  display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin-top: 12px;
+  padding: 0; background: none; border: 0; font: inherit; color: inherit; text-align: left;
+}
+button.day-prog { min-height: 44px; cursor: pointer; }
+.day-prog .bar { display: block; flex: 1 1 auto; height: 8px; margin: 4px 0; }
+.bar.gold > i { background: var(--gold); }
+.day-prog .dp-t { flex: none; font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
+.day-prog.full .dp-t { color: var(--ink); font-weight: 600; }
+.dp-plan { margin-top: 6px; font-size: var(--fs-footnote); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ---------- T-080 PR 3: the course page ----------
    A header of its own: who teaches it and a ring for how much is watched,

@@ -69,7 +69,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final monk = e.monkDay(today);
     final items = e.scheduledFor(today);
     final real = items.where((it) => !it.pseudo).toList();
-    final doneN = real.where(e.schedDone).length;
+    // T-090: the paused window (30 Nov-17 Dec) schedules nothing; Home says when the plan restarts.
+    final paused = e.isPaused(today);
+    final sched = real.where((it) => !truthy(it.l?['optional'])).toList();
+    final doneN = sched.where(e.schedDone).length;
+    double w(SchedItem it) => 1 / (it.spanN ?? 1);
+    final allW = sched.fold<double>(0, (a, it) => a + w(it));
+    final gotW = sched.where(e.schedDone).fold<double>(0, (a, it) => a + w(it));
+    final plan = e.planProgress();
     final owed = e.backlogCount();
     final next = e.nextAction();
     final reviewsN = e.reviewsDue().length;
@@ -120,7 +127,6 @@ class _HomeScreenState extends State<HomeScreen> {
           runSpacing: 6.h,
           children: [
             Stat(icon: Icons.local_fire_department_outlined, value: '${e.streak()}', semantic: 'streak'),
-            Stat(icon: Icons.task_alt, value: '$doneN/${real.length}', semantic: 'cleared today'),
             if (owed > 0) Stat(icon: Icons.history, value: owed > 20 ? '20+' : '$owed', semantic: 'owed'),
             if (rest) const Stat(icon: Icons.bedtime_outlined, value: '', semantic: 'rest day'),
           ],
@@ -203,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => openMonk(context),
               ),
             ),
-            if (!rest && !e.sealedToday && ge(today, e.START_DATE))
+            if (!rest && !paused && !e.sealedToday && ge(today, e.START_DATE))
               Semantics(
                 identifier: 'chip-seal',
                 child: BrickChip(
@@ -236,8 +242,27 @@ class _HomeScreenState extends State<HomeScreen> {
               : next.kind == 'recall'
               ? openRecall
               : null,
+          progress: _DayProgress(
+            n: doneN,
+            of: sched.length,
+            frac: allW > 0 ? (gotW / allW).clamp(0.0, 1.0) : 0.0,
+            sealed: e.sealedToday,
+            plan: '${plan.n} of ${plan.of} lectures \u00b7 Last lecture: ${_dayShort(plan.last, year: true)}',
+            onSeal: () => m.sealDay(),
+          ),
         ),
         SizedBox(height: 18.h),
+        if (paused) ...[
+          ItemBlock(
+            key: const ValueKey('home-paused'),
+            id: 'home-paused',
+            leading: const LeadTile(icon: Icons.pause_circle_outline),
+            title: 'Paused \u00b7 plan restarts ${_dayShort(Engine.V3_START)}',
+            subtitle: 'nothing is scheduled until then',
+            onTap: () => openCalendar(context),
+          ),
+          SizedBox(height: 18.h),
+        ],
         // T-079 (app.js owedBannerHTML): which lectures are behind and by how much, first under the next action.
         ...owedBanner(e.owedList(), open: owedOpen, onMore: () => setState(() => owedOpen = !owedOpen), onOpen: open),
         // The daily review (app.js: "Recall due"): only while something is due.
@@ -265,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
               mark: m.markOf(it.key),
               onTap: () => open(it.cid!, it.ui!, it.li!),
             ),
-        if (items.isEmpty)
+        if (items.isEmpty && !paused)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 32.h),
             child: Icon(
@@ -358,13 +383,86 @@ List<Widget> practiceToday(BuildContext context, AppModel m) {
   ];
 }
 
+const _dow3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const _mon3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// "Fri 18 Dec" / "Wed 7 Jul 2027" (app.js dayShort).
+String _dayShort(String iso, {bool year = false}) {
+  final p = iso.split('-');
+  return '${_dow3[dowOf(iso)]} ${int.parse(p[2])} ${_mon3[int.parse(p[1]) - 1]}${year ? ' ${p[0]}' : ''}';
+}
+
+/// T-090 (app.js dayProgHTML): today's share of lectures cleared (the quiz gate counts; a lecture spanning n
+/// days counts 1/n), filling in the accent and gold when full, where it becomes the seal action ("sealed" once
+/// sealed); then the plan line. No bar on a day with no lectures. It grows on first paint and moves when a
+/// lecture is cleared, and holds still when the platform asks for reduced motion. Building it writes nothing.
+class _DayProgress extends StatelessWidget {
+  const _DayProgress({required this.n, required this.of, required this.frac, required this.sealed, required this.plan, required this.onSeal});
+  final int n, of;
+  final double frac;
+  final bool sealed;
+  final String plan;
+  final VoidCallback onSeal;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = of > 0 && n >= of;
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final label = '$n / $of today${full ? (sealed ? ' \u00b7 sealed' : ' \u00b7 Seal the day') : ''}';
+    final row = Row(
+      children: [
+        Expanded(
+          child: TweenAnimationBuilder<double>(
+            key: const ValueKey('home-day-bar'),
+            tween: Tween(begin: 0, end: frac),
+            duration: still ? Duration.zero : const Duration(milliseconds: 600),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, _) => LinearProgressIndicator(
+              value: v,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+              color: full ? Tokens.goldInk : Tokens.accent,
+              backgroundColor: Tokens.track,
+              // Flutter's progress semantics take a number for the value; the words go in the label.
+              semanticsLabel: 'Today\u2019s lectures, $n of $of cleared',
+              semanticsValue: '${(frac * 100).round()}',
+            ),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Text(label, key: const ValueKey('home-day-count'), style: body(13, color: full ? Tokens.ink : Tokens.ink2, weight: full ? FontWeight.w600 : FontWeight.w400)),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (of > 0)
+          full && !sealed
+              ? Semantics(
+                  button: true,
+                  identifier: 'home-day-seal',
+                  child: InkWell(
+                    key: const ValueKey('home-day-seal'),
+                    onTap: onSeal,
+                    child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: row),
+                  ),
+                )
+              : Padding(padding: EdgeInsets.symmetric(vertical: 4.h), child: row),
+        SizedBox(height: 6.h),
+        Text(plan, key: const ValueKey('home-plan-line'), style: body(12.5, color: Tokens.ink2)),
+      ],
+    );
+  }
+}
+
 /// The next-up card: a soft accent-washed gradient, the one action's title,
 /// and the primary pill.
 class _NextUp extends StatelessWidget {
-  const _NextUp({required this.icon, required this.label, required this.title, required this.code, this.onPressed});
+  const _NextUp({required this.icon, required this.label, required this.title, required this.code, this.onPressed, this.progress});
   final IconData icon;
   final String label, title, code;
   final VoidCallback? onPressed;
+  final Widget? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +501,7 @@ class _NextUp extends StatelessWidget {
               ),
             ],
           ),
+          if (progress != null) ...[SizedBox(height: 12.h), progress!],
           SizedBox(height: 14.h),
           PillButton(key: const ValueKey('home-next'), icon: icon, label: label, onPressed: onPressed),
         ],

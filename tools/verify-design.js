@@ -6310,6 +6310,140 @@ function t28SeedClips(list) {
     }
   }
 
+  // ---- T-090: the progress bar inside Today's hero (loop/specs/T-090-restart-dec18/plan.md, review M4/M5) ----
+  // On Fri 18 Dec (the restart: cs100.0.5, cs100.0.6, cs100.2.1, none with a quiz) at 1440 and 390, light and
+  // dark: the bar is in the hero, a role=progressbar with its aria values, and the "N / M today" count left the
+  // hero's head line for the bar's label; its fill (pixels, not the rule) is the share of today's lectures
+  // cleared, a lecture spanning n days counting 1/n; the plan line is every lecture the plan schedules, counted
+  // here from scheduledFor over the plan's days, and the last day that schedules one; marking a lecture watched
+  // moves the fill; full, the fill is --gold and the row is the seal button, which seals and then reads
+  // "sealed"; drawing it writes nothing. On Thu 17 Dec (paused): "Paused · plan restarts Fri 18 Dec", no bar,
+  // no seal button anywhere in the view, no Calibration row, the plan line still there.
+  console.log("\nT-090: the progress bar on Today");
+  {
+    const z_bytes = c => (String(c).match(/[\d.]+/g) || []).map(Number);
+    const t090 = async (clock, w, theme, lessons, studyDays) => {
+      const ctx = await browser.newContext({ timezoneId: "UTC", reducedMotion: "reduce", viewport: { width: w, height: w < 600 ? 844 : 900 }, isMobile: w < 600, hasTouch: w < 600 });
+      await ctx.clock.setFixedTime(new Date(clock + "T12:00:00Z"));
+      await ctx.route(/^https?:/, r => { if (/api\.github\.com/.test(r.request().url())) githubHits++; return r.abort(); });
+      await ctx.addInitScript(s => { if (window.top === window && !sessionStorage.getItem("__t090")) { sessionStorage.setItem("__t090", "1"); localStorage.setItem("darhikmah_v1", s); } },
+        JSON.stringify({ lessons: lessons || {}, problems: {}, studyDays: studyDays || [], review: {}, settings: { theme, themeNavyOnce: true } }));
+      await ctx.addInitScript(countWrites);
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", e => errors.push(e.message));
+      await page.goto(URL + "/__test", { waitUntil: "load" });
+      await page.waitForFunction(() => !!window.__brickfordTest, null, { timeout: 10000 });
+      await page.evaluate(() => { location.hash = "#/"; });
+      await page.waitForSelector("#view .card.one.lead .dp-plan", { timeout: 8000 });
+      return { ctx, page, errors };
+    };
+    const settle = page => page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
+    const read = page => page.evaluate(() => {
+      const T = window.__brickfordTest, t = new Date().toISOString().slice(0, 10);
+      const hero = document.querySelector("#view .card.one.lead");
+      const dp = hero.querySelector(".day-prog"), pb = dp && dp.querySelector("[role=progressbar]"), fill = pb && pb.querySelector("i");
+      const plan = hero.querySelector(".dp-plan");
+      const sched = T.scheduledFor(t).filter(i => !i.pseudo && !i.l.optional);
+      const cl = sched.filter(i => T.lessonCleared(i.cid + "." + i.ui + "." + i.li));
+      const W = i => 1 / (i.spanN || 1), all = sched.reduce((a, i) => a + W(i), 0), got = cl.reduce((a, i) => a + W(i), 0);
+      // The plan, counted here: every non-optional lecture scheduledFor gives over the plan's study days, once each.
+      const ks = new Set();
+      let lastDay = null;
+      for (let d = 0; d < T.planDays(); d++) { const iso = T.dateForStudy(d); const xs = T.scheduledFor(iso).filter(i => !i.pseudo); if (xs.length) lastDay = iso; xs.forEach(i => { if (!i.l.optional) ks.add(i.cid + "." + i.ui + "." + i.li); }); }
+      let n = 0; ks.forEach(k => { if (T.lessonCleared(k)) n++; });
+      const dd = new Date(lastDay + "T00:00:00Z");
+      const lastTxt = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dd.getUTCDay()] + " " + dd.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dd.getUTCMonth()] + " " + dd.getUTCFullYear();
+      const probe = document.createElement("span"); probe.style.color = "var(--gold)"; hero.appendChild(probe); const gold = getComputedStyle(probe).color; probe.remove();
+      const bR = pb && pb.getBoundingClientRect(), fR = fill && fill.getBoundingClientRect(), dR = dp && dp.getBoundingClientRect();
+      return {
+        has: !!pb, inHero: !!pb && hero.contains(pb), tag: dp ? dp.tagName : null, act: dp ? dp.getAttribute("data-act") : null, h: dR ? dR.height : 0,
+        aria: pb ? { now: pb.getAttribute("aria-valuenow"), min: pb.getAttribute("aria-valuemin"), max: pb.getAttribute("aria-valuemax"), text: pb.getAttribute("aria-valuetext") } : null,
+        label: dp ? (dp.querySelector(".dp-t") || {}).textContent : null, head: (hero.querySelector(".ghead.oh .gh-meta") || {}).textContent || "",
+        frac: bR && bR.width ? fR.width / bR.width : null, fillCol: fill ? getComputedStyle(fill).backgroundColor : null, gold,
+        plan: plan ? plan.textContent : null, wantPlan: n + " of " + ks.size + " lectures \u00b7 Last lecture: " + lastTxt,
+        want: { n: cl.length, of: sched.length, frac: all ? got / all : 0 }, writes: window.__stateWrites,
+        stored: JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").studyDays || [], today: t,
+      };
+    });
+    const R18 = "2026-12-18", KS = ["cs100.0.5", "cs100.0.6", "cs100.2.1"];
+    const cleared = ks => Object.fromEntries(ks.map(k => [k, { done: true, doneAt: R18, notes: "", checks: [] }]));
+    for (const w of [1440, 390]) for (const theme of ["light", "dark"]) {
+      const at = "T-090 " + w + "px " + theme;
+      // 0%, then a lecture marked watched through its page: the fill moves.
+      {
+        const { ctx, page, errors } = await t090(R18, w, theme, {});
+        await settle(page);
+        const a = await read(page);
+        check(at + ": the bar is inside Today's hero, a role=progressbar with aria-valuemin 0, -max 100, -now and -valuetext, and the hero's head line no longer carries the count",
+          a.has && a.inHero && !!a.aria && a.aria.min === "0" && a.aria.max === "100" && a.aria.now === "0" && a.aria.text === "0 of 3 lectures cleared today" && !/today/.test(a.head),
+          JSON.stringify({ aria: a.aria, head: a.head }));
+        check(at + ": at 0% the label is \"0 / 3 today\", the fill is empty (pixels), and the plan line is " + a.wantPlan,
+          a.label === "0 / 3 today" && a.want.of === 3 && a.frac !== null && a.frac < 0.01 && a.plan === a.wantPlan, JSON.stringify({ label: a.label, frac: a.frac, plan: a.plan }));
+        await page.evaluate(() => window.__brickfordTest.render());
+        const a2 = await read(page);
+        check(at + ": drawing Today (and a forced re-render) writes nothing", a2.writes === a.writes && a.writes === 0, a.writes + " then " + a2.writes + " write(s)");
+        await page.evaluate(() => { location.hash = "#/lesson/cs100/0/5"; });
+        await page.waitForSelector("#view [data-act=toggleDone]", { timeout: 8000 });
+        await page.click("#view [data-act=toggleDone]");
+        await page.evaluate(() => { location.hash = "#/"; });
+        await page.waitForSelector("#view .card.one.lead .dp-plan", { timeout: 8000 });
+        await settle(page);
+        const b = await read(page);
+        check(at + ": marking a lecture watched moves the fill to a third (pixels), \"1 / 3 today\", aria-valuenow 33, and the plan line counts it",
+          b.label === "1 / 3 today" && b.want.n === 1 && Math.abs(b.frac - 1 / 3) < 0.01 && b.aria.now === "33" && b.plan === b.wantPlan && /^1 of /.test(b.plan) && !__same(z_bytes(b.fillCol), z_bytes(b.gold)),
+          JSON.stringify({ label: b.label, frac: b.frac, now: b.aria && b.aria.now, plan: b.plan }));
+        check(at + ": no page errors (0% and part-way)", errors.length === 0, errors.join(" | "));
+        await ctx.close();
+      }
+      // 100%: gold, the seal action, then sealed.
+      {
+        const { ctx, page, errors } = await t090(R18, w, theme, cleared(KS));
+        await settle(page);
+        const c = await read(page);
+        check(at + ": all three cleared, the fill is full and --gold, the label \"3 / 3 today · Seal the day\", and the row is the seal button (>= 44px)",
+          c.frac > 0.99 && __same(z_bytes(c.fillCol), z_bytes(c.gold)) && c.label === "3 / 3 today \u00b7 Seal the day" && c.tag === "BUTTON" && c.act === "studied" && c.h >= 44 && c.aria.now === "100",
+          JSON.stringify({ frac: c.frac, fill: c.fillCol, gold: c.gold, label: c.label, tag: c.tag, h: c.h }));
+        await page.click("#view .card.one.lead .day-prog[data-act=studied]");
+        await page.waitForFunction(() => { const d = document.querySelector("#view .card.one.lead .day-prog"); return d && d.tagName !== "BUTTON"; }, null, { timeout: 4000 }).catch(() => {});
+        const d = await read(page);
+        check(at + ": pressing it seals the day (today stored in studyDays); the bar then reads \"3 / 3 today · sealed\" and is no longer a button",
+          d.stored.includes(d.today) && d.label === "3 / 3 today \u00b7 sealed" && d.tag === "DIV" && !d.act, JSON.stringify({ label: d.label, tag: d.tag, sealed: d.stored.includes(d.today) }));
+        check(at + ": no page errors (100%)", errors.length === 0, errors.join(" | "));
+        await ctx.close();
+      }
+    }
+    // A lecture that spans two days counts half on each: Sun 20 Dec carries Monty Hall, part 1/2 of CS50P's
+    // Regular Expressions and two Storytelling lectures; with every whole one cleared the fill is 3 / 3.5, not 3 / 4.
+    {
+      const { ctx, page, errors } = await t090("2026-12-20", 390, "light", Object.fromEntries(["math130.0.5", "spch100.4.5", "spch100.4.6"].map(k => [k,
+        { done: true, doneAt: "2026-12-20", notes: "", checks: [], quiz: { passedAt: "2026-12-20", at: "2026-12-20T10:00:00.000Z", firstTry: 1, total: 1, attempts: 1 } }])));
+      await settle(page);
+      const s = await read(page);
+      const span = await page.evaluate(() => window.__brickfordTest.scheduledFor("2026-12-20").filter(i => i.spanN > 1).map(i => i.cid + "." + i.ui + "." + i.li + " " + i.dayN + "/" + i.spanN));
+      check("T-090 390px: on Sun 20 Dec, with the part 1/2 of a two-day lecture the only one not cleared, the fill is 3 / 3.5 of the bar (pixels), not 3 / 4",
+        span.join() === "cs100.0.7 1/2" && s.label === "3 / 4 today" && Math.abs(s.frac - 3 / 3.5) < 0.01 && Math.abs(s.want.frac - 3 / 3.5) < 1e-9 && s.aria.now === "86",
+        JSON.stringify({ span, label: s.label, frac: s.frac, now: s.aria && s.aria.now }));
+      check("T-090 390px: no page errors (a spanning lecture)", errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
+    // The paused window: Thu 17 Dec.
+    for (const w of [1440, 390]) {
+      const { ctx, page, errors } = await t090("2026-12-17", w, "light", {});
+      const p = await page.evaluate(() => {
+        const v = document.querySelector("#view");
+        return { heads: [...v.querySelectorAll(".ghead:not(.oh)")].map(h => h.textContent.replace(/\s+/g, " ").trim()), rows: [...v.querySelectorAll(".glist .g-t")].map(e => e.textContent.trim()),
+          seal: v.querySelectorAll("[data-act=studied]").length, bar: !!v.querySelector(".card.one.lead .day-prog"), plan: (v.querySelector(".card.one.lead .dp-plan") || {}).textContent || null };
+      });
+      const r = await read(page);
+      check("T-090 " + w + "px: on Thu 17 Dec (paused) Today reads \"Paused · plan restarts Fri 18 Dec\", with no bar, no seal button and no Calibration row; the plan line stays",
+        p.rows.includes("Paused \u00b7 plan restarts Fri 18 Dec") && p.heads.some(h => /^Today/.test(h) && /paused$/.test(h)) && p.seal === 0 && !p.bar && !p.rows.some(t => /Calibration/.test(t)) && p.plan === r.wantPlan,
+        JSON.stringify(p));
+      check("T-090 " + w + "px: no page errors (paused)", errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
+  }
+
   await browser.close();
 
   console.log("");

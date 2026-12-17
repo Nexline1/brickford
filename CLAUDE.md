@@ -155,12 +155,37 @@ Fri 20 Nov is left with only an optional lecture, so `dayStatus` now returns `co
 past day whose every lecture is optional (it owes nothing), where it used to fall through to the
 activity reading.
 
+**On 17 December 2026 they overrode it a seventh time** (the ninth reset in all, T-090, and the
+second that did not move `START_DATE`). He had not studied since early December and wanted to
+restart from Friday 18 December and commit. The refusal came first, with the numbers: **16 study
+days and 66 lectures (about 57 hours) owed on 30 Nov–17 Dec**; the last lecture moving from Fri
+18 Jun to Wed 7 Jul 2027; the final day (Tue 13 Feb 2029) and the gates not moving. He chose
+"Reset anyway: 18 Dec restart", then clarified: "don't drop … I need to finish everything, so
+don't just remove or skip lectures." So it was carried out as a **shift with nothing dropped**,
+re-packed (his choice at the stop over copying the old rows day for day, which would have broken
+the Friday rule). The mechanism, so nobody re-derives it: Plan v3's three lines are still built at
+`PLAN_V3_FROM` (30 Nov) — the same 588 lectures in the same order per line — and `planV3()` packs
+them from **`V3_START` (2026-12-18)** under the same rules; `scheduledFor` returns `[]` for
+`PLAN_V3_FROM <= iso < V3_START` (`isPaused`), so those 16 days owe nothing, are not rest days, and
+read by their real activity on the calendar (mostly missed; the two lectures he watched then stay
+watched and show ✓ when the plan reaches them). Fri 18 Dec is cs100.0.5, cs100.0.6, cs100.2.1 (a
+Friday has no Storytelling); Monty Hall is Sun 20 Dec; the last lecture is **Wed 7 Jul 2027**,
+computed by `planV3().last` and `tools/plan-dates.js`, not written anywhere. `owedList` does not
+trust a `scheduledFor` frozen inside the paused window (a lecture frozen on 1 Dec reads due on its
+restarted day, not 13+ days late), in app.js and engine.dart alike (`docs/SYNCED-STATE.md`).
+Nothing in the stored state was touched; the streak was already 0 and `streakFrom` did not move.
+About **7 lectures owed from before 30 Nov stay owed** — that is "don't drop", and he was told. The
+dates are in `loop/specs/T-090-restart-dec18/dates.md`. The same change put a progress bar inside
+Today's hero (website and phone app): today's lectures cleared, gold and the seal action when
+full, and a line with the plan's lectures cleared and the last lecture's date.
+
 So: refuse first, show the numbers, and if they reaffirm, do it and update this file. Do not
 refuse twice — the rule exists to interrupt a reflex, not to hold the owner hostage to a past
 version of themselves.
 
-**Count, for whoever reads this next: this is reset number eight** (27 Jul → 30 Jul → 12 Aug →
-14 Sep → 23 Sep → 6 Oct → 23 Oct → 29 Nov, the last one maths only). That is not an argument for refusing twice, and it is not a reason to
+**Count, for whoever reads this next: this is reset number nine** (27 Jul → 30 Jul → 12 Aug →
+14 Sep → 23 Sep → 6 Oct → 23 Oct → 29 Nov, maths only → 17 Dec, a shift of Plan v3 to 18 Dec with
+nothing dropped). That is not an argument for refusing twice, and it is not a reason to
 editorialise at the owner. It is a fact the next session should have, because the honest thing
 to check first is whether a reset is being asked for in place of a fix — at least twice on record the
 screen around one was a device that was not syncing: 14 Sep's `never SYNCED`, and the week of
@@ -238,7 +263,7 @@ years. Not a `START_DATE` reset.
   next lectures in order reaches 150. When none does — one line left with ~48-minute lectures, where
   three are 144 and four are 192 — the floor wins and the day is the smallest total over it, never 4 h.
   verify-logic asserts both, and that each day over 180 is minimal (dropping any line's last lecture
-  takes it under 150). 21 of 173 days are over 180; the longest is 209.
+  takes it under 150). 21 of 173 days are over 180; the longest is 209 (re-packed from 18 Dec by T-090: 24 of 173, the longest 219).
 - **The lines keep v2's order.** Maths is every lecture the plan had from 5 Nov on; AI / Build is v2's
   line from what v2 had on 30 Nov; Storytelling its fixed windows from 30 Nov. Each is sorted only so
   nothing comes before an in-line `needs` (v1 never read the map: `math130.0.6` needs
@@ -252,8 +277,10 @@ years. Not a `START_DATE` reset.
   baseline (rounded gate by gate they sum to 731 against 730, and a fresh plan read a day behind).
 - **Where it lives:** `planV3` in `platform/js/app.js` (ported 1:1 in `app/lib/engine/engine.dart`),
   simulated by `tools/plan-dates.js` (verify-logic holds the two equal day by day; verify-app holds Dart
-  equal to JS on every date). The dates are in `loop/specs/T-084-plan-v3/dates.md`: the last lecture is
-  Fri 18 Jun 2027 (it was 28 Jan 2028 under v2).
+  equal to JS on every date). The 29 Nov plan's dates are in `loop/specs/T-084-plan-v3/dates.md` (last
+  lecture Fri 18 Jun 2027; it was 28 Jan 2028 under v2). **Since T-090 (17 Dec) the packing starts at
+  `V3_START`, 2026-12-18, and 30 Nov–17 Dec is paused** (reset nine, above): the dates are in
+  `loop/specs/T-090-restart-dec18/dates.md`, last lecture Wed 7 Jul 2027.
 
 ## The streak, and what resetting it may touch
 

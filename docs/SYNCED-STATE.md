@@ -74,6 +74,21 @@ the moment it is frozen. Until then every start re-derives the same values.
 
 A lesson entry may hold only `scheduledFor` (a lecture that was due and not watched yet).
 
+#### Two windows where a stored `scheduledFor` is not the due date
+
+Two plan changes moved lectures after devices had already frozen dates for them. Nothing stored was
+rewritten (no migration touches `scheduledFor`), so the old values stay in the file. The app does not
+trust them when it works out what is owed, and a reader computing lateness should not either:
+
+- **2026-11-05 .. 2026-11-29, maths only** (T-084, 29 Nov 2026). Those days owe no maths; Plan v3
+  schedules that maths again from 30 Nov.
+- **2026-11-30 .. 2026-12-17, every lecture** (T-090, 17 Dec 2026: the restart). These days are
+  paused: they schedule nothing and owe nothing, and Plan v3 is packed from Fri 2026-12-18 instead. A
+  lecture frozen on one of them is due on its day in the restarted plan (Monty Hall, `math130.0.5`,
+  frozen on 1 Dec, is due Sun 2026-12-20).
+
+New dates are never frozen inside either window, because the plan puts nothing there.
+
 ## Lateness is the reader's job
 
 The app stores when a lecture was due and when it was first watched, and computes nothing from

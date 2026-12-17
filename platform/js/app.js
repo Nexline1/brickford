@@ -1327,6 +1327,9 @@
     // T-084: from PLAN_V3_FROM on, Plan v3 (below). Before it v1/v2 run unchanged, except that
     // the maths (Theory) items of V3_MATH_FROM..PLAN_V3_FROM are dropped: those days owe no maths,
     // because v3 schedules that maths again from 30 Nov. Every date before V3_MATH_FROM is untouched.
+    // T-090: the restart. PLAN_V3_FROM..V3_START is paused: those days schedule nothing and owe nothing
+    // (they are not rest days; dayStatus reads them by their real activity). Plan v3 packs from V3_START.
+    if (isPaused(iso)) return [];
     if (iso >= PLAN_V3_FROM) return scheduledV3(iso, d);
     const items = iso >= PLAN_V2_FROM ? scheduledV2(iso, d) : scheduledV1(iso);
     return iso >= V3_MATH_FROM ? items.filter(it => !v3Dropped(iso, it.track)) : items;
@@ -1596,6 +1599,11 @@
   // app/lib/engine/engine.dart ports this (verify-app).
   const PLAN_V3_FROM = "2026-11-30";                // a Monday (owner, 29 Nov 2026)
   const V3_MATH_FROM = "2026-11-05";                // the first maths day missed: Monty Hall, Simpson's Paradox
+  // T-090 (owner, 17 Dec 2026, reset nine): the restart. The lines are still built at PLAN_V3_FROM (the same
+  // lectures in the same order, nothing dropped); the packing starts at V3_START under the same rules, and
+  // PLAN_V3_FROM..V3_START is paused (scheduledFor [], owes nothing, not rest).
+  const V3_START = "2026-12-18";                    // a Friday
+  const isPaused = iso => iso >= PLAN_V3_FROM && iso < V3_START;
   const V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
   const V3_TRACKS = ["Theory", "Build", "Publish"];
   const V3_SHARE = { Theory: V2_MATH, Build: V2_AI, Publish: SPEECH_BUDGET };
@@ -1608,7 +1616,7 @@
     const needs = k => (PRE[k] || {}).needs || [];
     const v2 = planV2();
     const idxOf = iso => { const i = studyIndex(iso); return i >= 0 ? i : studyIndex(addStudyDays(iso, 0)); };
-    const cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM);
+    const cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM), start = idxOf(V3_START);
     const lines = { Theory: [], Build: [], Publish: [] }, seen = new Set();
     const add = (t, f) => {
       const k = lessonKey(f.cid, f.ui, f.li);
@@ -1643,8 +1651,8 @@
     V3_TRACKS.forEach(t => lines[t].forEach(e => { home[e.k] = t; }));
     const pos = { Theory: 0, Build: 0, Publish: 0 }, used = { Theory: 0, Build: 0, Publish: 0 }, span = {}, doneDay = {};
     const rows = {};
-    let last = cut;
-    for (let day = cut; day < planDays(); day++) {
+    let last = start;
+    for (let day = start; day < planDays(); day++) {   // T-090: packing starts at V3_START (the lines above are built at cut)
       const fri = dowOf(dateForStudy(day)) === SPEECH_OFF_DOW;
       const row = { Theory: [], Build: [], Publish: [], min: 0 };
       V3_TRACKS.forEach(t => {                             // a long lecture continues first
@@ -1700,7 +1708,7 @@
       last = day;
       if (V3_TRACKS.every(t => pos[t] >= lines[t].length && !span[t])) break;
     }
-    return (_v3 = { cut, lines, rows, last });
+    return (_v3 = { cut, start, lines, rows, last });
   }
   function scheduledV3(iso, d) {
     const row = planV3().rows[d];
@@ -1945,6 +1953,23 @@
     }
     return _planDate[k] || null;
   }
+  // T-090: the plan line under Today's bar. Every lecture the plan schedules (non-optional, once each), read
+  // with planOnly over its study days, remembered (the plan does not depend on S); then how many of them are
+  // cleared (lessonCleared: the quiz gate counts) and the plan's last lecture day (planV3().last). A read.
+  let _planKeys = null;
+  function planProgress() {
+    if (!_planKeys) {
+      const ks = new Set(), was = planOnly;
+      planOnly = true;
+      try {
+        for (let i = 0; i < planDays(); i++) scheduledFor(dateForStudy(i)).forEach(it => { if (!it.pseudo && !it.l.optional) ks.add(lessonKey(it.cid, it.ui, it.li)); });
+      } finally { planOnly = was; }
+      _planKeys = [...ks];
+    }
+    let n = 0;
+    _planKeys.forEach(k => { if (lessonCleared(k)) n++; });
+    return { n, of: _planKeys.length, last: dateForStudy(planV3().last) };
+  }
   // Whether lecture k holds back the one after it. The owner's decision
   // (2026-10-15, "lock from go-live only"): only a lecture the plan puts on
   // or after QUIZ_GATE_FROM can block — one scheduled before it never does,
@@ -2118,7 +2143,8 @@
         if (it.l.optional || seen.has(k) || schedDone(it) || v2Rescheduled(iso, k)) return;
         seen.add(k);
         // T-084: nor is a maths date frozen on a day that no longer owes maths (5-29 Nov): v3 schedules it again.
-        const sf = (S.lessons[k] || {}).scheduledFor, due = sf && sf <= iso && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) ? sf : iso;   // a stored date later than the walk's, or not a study day, is not trusted
+        // T-090: nor a date frozen in the paused window (30 Nov-17 Dec): the restart schedules it again.
+        const sf = (S.lessons[k] || {}).scheduledFor, due = sf && sf <= iso && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) && !isPaused(sf) ? sf : iso;   // a stored date later than the walk's, or not a study day, is not trusted
         out.push({ k, it, title: it.l.t, due, late: Math.max(0, now - studyIndex(due)) });
       });
     }
@@ -3152,6 +3178,31 @@
       '<div class="glist owed-list">' + late.map(owedRow).join("") + "</div></details>";
   }
 
+  // T-090: "Fri 18 Dec" / "Wed 7 Jul 2027" (UTC, so the date never shifts with the zone).
+  const DOW3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dayShort = (iso, yr) => { const d = new Date(iso + "T00:00:00Z"); return DOW3[d.getUTCDay()] + " " + d.getUTCDate() + " " + MON3[d.getUTCMonth()] + (yr ? " " + d.getUTCFullYear() : ""); };
+  // T-090 (owner, 17 Dec 2026: "a bar that shows progress ... so that I get excited as I finish"): inside
+  // Today's hero, the share of today's lectures cleared (lessonCleared, the quiz gate counts; a lecture that
+  // spans n days counts 1/n here), then the plan line: lectures cleared of every lecture the plan schedules,
+  // and the plan's last lecture. Full, the bar turns gold and is the seal action; sealed, it says so. No bar
+  // on a day with no lectures (a rest day, the paused window). A read: nothing here writes.
+  function dayProgHTML(real, sealed) {
+    const pp = planProgress();
+    const plan = '<p class="dp-plan">' + pp.n + " of " + pp.of + " lectures \u00b7 Last lecture: " + esc(dayShort(pp.last, true)) + "</p>";
+    const sched = real.filter(it => !it.l.optional);
+    if (!sched.length) return plan;
+    const w = it => 1 / (it.spanN || 1);
+    const all = sched.reduce((a, it) => a + w(it), 0), got = sched.filter(schedDone).reduce((a, it) => a + w(it), 0);
+    const n = sched.filter(schedDone).length, f = all ? Math.min(1, got / all) : 0, full = n === sched.length;
+    const label = n + " / " + sched.length + " today" + (full ? (sealed ? " \u00b7 sealed" : " \u00b7 Seal the day") : "");
+    const bar = '<span class="bar sweep' + (full ? " gold" : "") + '" role="progressbar" aria-label="Today\u2019s lectures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      Math.round(f * 100) + '" aria-valuetext="' + n + " of " + sched.length + ' lectures cleared today"><i style="--w:' + f + "; transform:scaleX(" + f + ');"></i></span>';
+    const inner = bar + '<span class="dp-t">' + label + "</span>";
+    return (full && !sealed
+      ? '<button type="button" class="day-prog full" data-act="studied">' + inner + "</button>"
+      : '<div class="day-prog' + (full ? " full" : "") + '">' + inner + "</div>") + plan;
+  }
+
   V.dashboard = function () {
     const resting = isRestDay(todayISO()) && todayISO() >= D.START_DATE;
     const day = Math.max(1, (resting ? studyIndex(prevStudyDay(todayISO())) : studyToday()) + 1);
@@ -3159,9 +3210,8 @@
     const studiedToday = S.studyDays.includes(todayISO());
     const todaySched = scheduledFor(todayISO());
     const real = todaySched.filter(it => !it.pseudo);
-    const doneToday = real.filter(schedDone).length;
     const dueN = problemsDue().n;
-    const dayPct = real.length ? (doneToday / real.length) * 100 : (studiedToday ? 100 : 0);
+    const paused = isPaused(todayISO());
     const cta = nextAction();
     const sealed = '<div class="grow done-row"><span class="g-lead">' + TICK + "</span>" +
       '<span class="g-main"><span class="g-t">Deep Track marked for today</span></span></div>';
@@ -3184,21 +3234,27 @@
       '<div class="ghead oh"><span class="gh-day">Day ' + day +   // T-080 PR 3: no zero padding
       " \u00b7 Week " + f.week + "</span>" +
       '<span class="gh-meta">Phase ' + f.phase +
-      (real.length ? " \u00b7 " + doneToday + " / " + real.length + " today"
-        : studiedToday ? " \u00b7 day sealed" : "") + "</span>" +
+      (!real.length && studiedToday ? " \u00b7 day sealed" : "") + "</span>" +
       "</div>" +
       '<h1 class="one-kind dash-title" data-tb-title="Today">' + esc(cta.title) + "</h1>" +
       '<p class="one-hint">' + esc(cta.code) + " \u00b7 " + esc(cta.hint) + "</p>" +
       // T-045: one line when anything is due on Problems.
       (dueN ? '<a class="one-due" href="#/workshop">' + dueN + " due on Problems</a>" : "") +
-      (dayPct > 0
-        ? '<div style="max-width:420px; margin-top:10px;"><div class="bar sweep"><i style="--w:' + (dayPct / 100) + '; transform:scaleX(' + (dayPct / 100) + ');"></i></div></div>'
-        : "") +
+      // T-090: the day's progress bar (it replaced the old bar and the "N / M today" in the line above) and the plan line.
+      dayProgHTML(real, studiedToday) +
       '<a class="btn lg one-go" href="' + cta.href + '">' + esc(cta.verb) + CHEV + "</a>" +
       "</div>" +
 
       // ---- The day's own work ----
-      (resting
+      (paused
+        // T-090: 30 Nov-17 Dec schedule nothing; the plan restarts on V3_START. No seal, no Calibration card.
+        ? '<h2 class="ghead">Today<span class="gh-meta">paused</span></h2>' +
+          '<div class="glist">' +
+          '<a class="grow" href="#/calendar"><span class="g-lead">\u2014</span>' +
+          '<span class="g-main"><span class="g-t">Paused \u00b7 plan restarts ' + esc(dayShort(V3_START)) + "</span>" +
+          '<span class="g-s">nothing is scheduled until then</span></span></a>' +
+          "</div>"
+        : resting
         // A rest day has to look deliberate: part of the plan, not a hole in it.
         ? '<h2 class="ghead">' + esc(REST_NAME) + '<span class="gh-meta">rest day</span></h2>' +
           '<div class="glist">' +
@@ -6464,7 +6520,7 @@
   const TX_MODEL = "onnx-community/whisper-large-v3-turbo";
   const TX_REVISION = "360ebcde2559d60bb474678be3c1de9ef347d01a";
   const TX_MODEL_MB = 1115;
-  const TX_WORKER = "js/transcribe-worker.js?v=20261209b";
+  const TX_WORKER = "js/transcribe-worker.js?v=20261217a";
   const TX_MSG = {
     unsupported: "This browser cannot run the speech model, so this one stays audio only.",
     download: "Could not download the speech model. The recording is kept.",
@@ -9094,7 +9150,7 @@
     // T-067, for verify-logic and tools/plan-dates.js: the cutover and the v1 path (reads only).
     PLAN_V2_FROM, scheduledV1,
     // T-084, for verify-logic and tools/plan-dates.js: Plan v3's cutover and its constants (reads only).
-    PLAN_V3_FROM, V3_MATH_FROM, V3: Object.freeze({ FLOOR: V3_FLOOR, CAP: V3_CAP, CEIL: V3_CEIL, SPAN: V3_SPAN }), planDays, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
+    PLAN_V3_FROM, V3_MATH_FROM, V3_START, isPaused, planV3Start: () => planV3().start, planV3Last: () => planV3().last, planProgress: () => planProgress(), V3: Object.freeze({ FLOOR: V3_FLOOR, CAP: V3_CAP, CEIL: V3_CEIL, SPAN: V3_SPAN }), planDays, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
     // T-079, for verify-logic and verify-app: the owed list (a read), without the schedule item.
     owedList: () => owedList().map(e => ({ k: e.k, title: e.title, due: e.due, late: e.late })),
     // T-016, for tools/verify-flows.js: a message as the lecture's player would

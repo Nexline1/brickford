@@ -561,6 +561,8 @@ class Engine {
     if (d < 0) return [];
     // T-084: from PLAN_V3_FROM on, Plan v3. Before it v1/v2 run unchanged (T-067: v2 from its cutover), except
     // that the maths (Theory) items of V3_MATH_FROM..PLAN_V3_FROM are dropped (app.js scheduledFor).
+    // T-090: PLAN_V3_FROM..V3_START is paused: nothing scheduled, nothing owed, not rest (app.js scheduledFor).
+    if (isPaused(iso)) return [];
     if (ge(iso, PLAN_V3_FROM)) return scheduledV3(iso, d);
     final items = ge(iso, PLAN_V2_FROM) ? scheduledV2(iso, d) : scheduledV1(iso);
     return ge(iso, V3_MATH_FROM) ? items.where((it) => !v3Dropped(iso, it.track)).toList() : items;
@@ -861,6 +863,9 @@ class Engine {
   // ---------- Plan v3 (T-084): app.js planV3, ported line for line ----------
   static const PLAN_V3_FROM = '2026-11-30';
   static const V3_MATH_FROM = '2026-11-05';
+  // T-090 (owner, 17 Dec 2026): the restart. The lines are built at PLAN_V3_FROM; packing starts at V3_START.
+  static const V3_START = '2026-12-18';
+  bool isPaused(String iso) => ge(iso, PLAN_V3_FROM) && lt(iso, V3_START);
   static const int V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
   static const V3_TRACKS = ['Theory', 'Build', 'Publish'];
   static const V3_SHARE = {'Theory': V2_MATH, 'Build': V2_AI, 'Publish': SPEECH_BUDGET};
@@ -876,7 +881,7 @@ class Engine {
       return i >= 0 ? i : studyIndex(addStudyDays(iso, 0));
     }
 
-    final cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM);
+    final cut = idxOf(PLAN_V3_FROM), from = idxOf(V3_MATH_FROM), start = idxOf(V3_START);
     final lines = <String, List<V3Entry>>{'Theory': [], 'Build': [], 'Publish': []};
     final seen = <String>{};
     void add(String t, FlatLesson f) {
@@ -943,8 +948,8 @@ class Engine {
     final span = <String, V3Span?>{'Theory': null, 'Build': null, 'Publish': null};
     final doneDay = <String, int>{};
     final rows = <int, V3Row>{};
-    var last = cut;
-    for (var day = cut; day < planDays(); day++) {
+    var last = start;
+    for (var day = start; day < planDays(); day++) {
       final fri = dowOf(dateForStudy(day)) == SPEECH_OFF_DOW;
       final row = V3Row();
       for (final t in V3_TRACKS) {
@@ -1056,7 +1061,7 @@ class Engine {
       last = day;
       if (V3_TRACKS.every((t) => pos[t]! >= lines[t]!.length && span[t] == null)) break;
     }
-    return _v3 = PlanV3(cut, lines, rows, last);
+    return _v3 = PlanV3(cut, start, lines, rows, last);
   }
 
   List<SchedItem> scheduledV3(String iso, int d) {
@@ -1167,6 +1172,32 @@ class Engine {
     return _planDate[k];
   }
 
+  /// T-090 (app.js planProgress): every lecture the plan schedules (non-optional, once each), read with
+  /// planOnly and remembered; how many are cleared; and the plan's last lecture day. A read.
+  List<String>? _planKeys;
+  ({int n, int of, String last}) planProgress() {
+    if (_planKeys == null) {
+      final ks = <String>{};
+      final was = planOnly;
+      planOnly = true;
+      try {
+        for (var i = 0; i < planDays(); i++) {
+          for (final it in scheduledFor(dateForStudy(i))) {
+            if (!it.pseudo && !truthy(it.l?['optional'])) ks.add(it.key);
+          }
+        }
+      } finally {
+        planOnly = was;
+      }
+      _planKeys = ks.toList();
+    }
+    var n = 0;
+    for (final k in _planKeys!) {
+      if (lessonCleared(k)) n++;
+    }
+    return (n: n, of: _planKeys!.length, last: dateForStudy(planV3().last));
+  }
+
   bool lessonBlocks(String k) =>
       !truthy(lessonAt(k)?['optional']) &&
       hasQuiz(k) &&
@@ -1258,7 +1289,8 @@ class Engine {
         if (!owed.contains(it.key)) continue;
         final sf = _map(lessons[it.key])['scheduledFor'];
         // T-084: a maths date frozen on a day that no longer owes maths (5-29 Nov) is not trusted either.
-        final due = sf is String && sf.isNotEmpty && le(sf, iso) && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) ? sf : iso;
+        // T-090: nor a date frozen in the paused window (30 Nov-17 Dec).
+        final due = sf is String && sf.isNotEmpty && le(sf, iso) && studyIndex(sf) >= 0 && !v3Dropped(sf, it.track) && !isPaused(sf) ? sf : iso;
         final late = now - studyIndex(due);
         out.add(OwedEntry(it.key, it, it.title, due, late < 0 ? 0 : late));
       }
@@ -1667,8 +1699,8 @@ class V3Row {
 }
 
 class PlanV3 {
-  const PlanV3(this.cut, this.lines, this.rows, this.last);
-  final int cut, last;
+  const PlanV3(this.cut, this.start, this.lines, this.rows, this.last);
+  final int cut, start, last;
   final Map<String, List<V3Entry>> lines;
   final Map<int, V3Row> rows;
 }

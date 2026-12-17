@@ -62,3 +62,42 @@ The owner's method applies: plan, review, one stop, implement, audit. No merge u
 - All gates: content, logic, sync-loop, shell, contrast, flows, design, clip, offline, density, app, boot; `flutter analyze` and `flutter test`.
 - Screenshots of Today at 1440 and 390, dark and light: 0%, part-way and 100%.
 - A fixed-clock check that Fri 18 Dec's list equals the old 30 Nov's.
+
+---
+
+## Independent review: Changes Requested (folded in; supersedes the text above where they differ)
+The reviewer ran the shift on a patched copy and dumped every day.
+
+**Nothing is dropped.** The three lines (588 keys) are identical in order, and the last lecture is Wed 2027-07-07.
+
+**C1. "18 Dec = old 30 Nov" is false.** 18 Dec is a Friday, so it has no Storytelling and the day packs differently:
+- 18 Dec: cs100.0.5, cs100.0.6, cs100.2.1;
+- Sun 20 Dec: Monty Hall;
+- 118 of 173 days differ from the old row at the same offset.
+
+**Corrected promise:** the same lectures in the same order in each line, re-packed to the calendar under the same rules. The owner chooses re-pack (recommended) or translate (old rows copied day for day, which breaks the Friday rule) at the stop. verify-logic asserts:
+- the per-line key sequences equal the 30 Nov plan's;
+- the first packed day is `studyIndex(V3_START)`;
+- the paused days schedule `[]`, are not rest and owe nothing;
+- the last date is computed, not written in.
+
+**M1. Lectures frozen in the paused window.** About 57 lectures can carry a frozen `scheduledFor` inside the window. To handle them:
+- guard `owedList` in app.js;
+- port the guard to `engine.dart` (`owedList`), with a verify-app fixture: frozen 2026-12-01 and due 20 Dec reads late 0 on 20 Dec;
+- document the exception in `docs/SYNCED-STATE.md`.
+
+**M2. Paused days on Today.** An `isPaused(iso)` helper. Today on a paused day reads "Paused · plan restarts Fri 18 Dec", with no seal button and no Calibration card; the same in Flutter `home_screen.dart`. In the calendar the paused days show their real activity (mostly red, 2 partial), and the owner is told.
+
+**M3. Older owed lectures.** About **7** lectures owed from before 30 Nov stay owed after the restart: his synced state shows 62 owed now, 55 of them in the paused window. This is consistent with "don't drop"; the owner is told.
+
+**M4/M5. The progress bar** goes **inside** Today's lead card, replacing the existing `dayPct` bar and the "x / y today" count, so density does not grow.
+- It fills on **cleared** lectures (`schedDone`, quiz gate included), with a multi-day lecture counted by its share.
+- At 100% it turns gold and becomes the seal action; once sealed it reads "sealed".
+- The plan line under it: lectures cleared of the plan total, memoised under `planOnly`, plus "Last lecture: <planV3().last>".
+- Animation reuses `.bar.sweep` and its reduced-motion rule.
+- Density is re-measured; if the baseline would grow, the owner is asked.
+
+**Minor.**
+- `plan-dates.js` `simulateV3`: line building stays at `cut`, packing starts at `start`.
+- verify-logic's v3 loops move to `V3_START`; `planV3()` returns `start`; the test hook exports `V3_START`.
+- Revision PDFs, the .ics export and the nudge script are unaffected.

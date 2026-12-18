@@ -387,10 +387,11 @@ async function shot(page, name) {
 // (Plan v3's first day, before the revision week's Sunday 6 Dec) holds all of it again - four lectures
 // today, owed, practice due, the hero in a shelf course - with the same checks; only the two literals
 // that name the fixture's day moved with it (the first Sunday, and "today").
-// T-090: 30 Nov-17 Dec is paused (no lectures), so the premise moved again, the same way: Mon 21 Dec, three days
-// into the restart and before the revision week's Sunday 27 Dec - three lectures today (the head of MATH 110, which
-// is on the shelf), owed, practice due. Again only the two literals naming the day moved.
-const UX_DAY = "2026-12-21";
+// T-090: 30 Nov-17 Dec is paused (no lectures), so the premise moved again, the same way: Tue 29 Dec, before the
+// revision week's Sunday 3 Jan - three lectures today (the hero in MATH 110, on the shelf), owed, practice due (the restart's first maths lectures,
+// 20-25 Dec, have no practice items, so an earlier day had no "Today's practice"). Again only the two literals
+// naming the day moved.
+const UX_DAY = "2026-12-29";
 async function uxFresh(browser, w, extra) {
   const f = await fresh(browser, w, null, "/__test", UX_DAY);
   await f.page.evaluate(extra => {
@@ -605,7 +606,7 @@ async function t083Flows(browser) {
       const { ctx, page, errors } = await uxFresh(browser, w);
       await go(page, "/review");
       const pw = await page.evaluate(() => ({ slots: document.querySelectorAll("#view .wk-slot, #view .wk-weeks").length, line: ((document.querySelector("#view .wk-none") || {}).textContent || "").trim() }));
-      check("(ux #14) " + at + ": with nothing sealed, Past weeks is one line naming the first Sunday, and no week cards", pw.slots === 0 && pw.line === "Sealed weeks appear here; the first opens Sunday 27 Dec."   /* T-084: the fixture day moved to 30 Nov; T-090: to 21 Dec */, JSON.stringify(pw));
+      check("(ux #14) " + at + ": with nothing sealed, Past weeks is one line naming the first Sunday, and no week cards", pw.slots === 0 && pw.line === "Sealed weeks appear here; the first opens Sunday 3 Jan."   /* T-084: the fixture day moved to 30 Nov; T-090: to 29 Dec */, JSON.stringify(pw));
       check("(ux #14) " + at + ": no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
@@ -630,7 +631,7 @@ async function t083Flows(browser) {
         await page.waitForSelector("dialog.ask-sheet", { state: "detached", timeout: 4000 }).catch(() => {});
         const w1 = await writes(page), after1 = await snap();
         check("(ux #5) " + at + ": picking a backup asks first, setting the backup beside this device (lectures watched, days sealed), and Cancel writes nothing",
-          asked && /Backup made 20 Oct 1 lecture watched 1 day sealed/.test(cmp) && /This device today 21 Dec 31 lectures watched/.test(cmp) /* T-084: the fixture day moved to 30 Nov; T-090: to 21 Dec */ && w1 === w0 && after1 === before,
+          asked && /Backup made 20 Oct 1 lecture watched 1 day sealed/.test(cmp) && /This device today 29 Dec 31 lectures watched/.test(cmp) /* T-084: the fixture day moved to 30 Nov; T-090: to 29 Dec */ && w1 === w0 && after1 === before,
           JSON.stringify({ asked, cmp, writes: w1 - w0, same: after1 === before }));
         await page.setInputFiles("#importFile", file);
         await page.waitForSelector("dialog.ask-sheet[open]", { timeout: 4000 });

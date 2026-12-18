@@ -1,0 +1,118 @@
+plants against /home/user/brickford (5401400)
+sha256 before:
+  40330437c180d836d32c9541a990b9e4a0e9931e127e60cec761427944b42aaf  platform/js/app.js
+  5f0d3e02edc1cd39621c1caea50bf7da3b428785650ce9c04e0b9ecacf559c39  platform/css/style.css
+  9a927018523edca794b8665c7ce0314598845f65783f960b3781c1659e597115  app/lib/engine/engine.dart
+  f01b24303ee2cc186d0856a48de76f685ecceffeb8dcbfcc71cdecea10d7c0a6  tools/plan-dates.js
+== plant paused-schedules -> node tools/verify-logic.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-090: every study day 2026-11-30 .. 17 Dec schedules nothing (no lecture, no Frontier item) and none reads rest — 2026-11-30 schedules ~Frontier ~Frontier; 2026-12-01 schedules ~Frontier ~Frontier; 2026-12-02 schedules ~Frontier ~Frontier; 2026-12-0
+  FAIL  T-090: on a paused day nothing is scheduled, today reads "today" (not rest) and a past paused day reads by its activity (missed), and nothing owed is due in the window — 10 Dec: 2 scheduled, today, 1 Dec missed; owed in window: none; cs100.2.0 due 20
+2 of 319 invariant(s) FAILED
+  exit 1, expected failure seen (caught, as required)
+== plant pack-from-cut -> node tools/verify-logic.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084: from Plan v3, removing storytelling keeps every other line's order (Theory and Build lectures in the same sequence) — Theory 275 DIFFER at 0, Build 140 DIFFER at 0
+  FAIL  v2: no lecture is scheduled before one of its needs — 10, first: math110.1.14 on 2026-12-18 needs math110.1.13 (never scheduled); math120.1.13 on 2026-12-18 needs math120.1.12 (never scheduled); ai200.3.0 on 2026-12-18 needs cs100.0.8 (never schedule
+  FAIL  v2: the Atlas shows one ordered line per track (Math & Physics, AI / Python, Storytelling), each in the plan's order — Math & Physics: MATH 130 > MATH 110 > MATH 120 > PHYS 100 > MATH 140 > MATH 210 > MATH 160 > PHYS 300 > MATH 150 > PHYS 200 | AI / 
+  FAIL  T-084 / T-090: Plan v3's lines start Mon 2026-11-30, its packing Fri 2026-12-18, and its first maths (2026-12-20) opens with math130.0.5 (Monty Hall, Simpson's Paradox) — v3 at study index 38 (2026-11-30), packed from 54 (2026-12-18), first maths 202
+  FAIL  T-090: Fri 2026-12-18 carries cs100.0.5, cs100.0.6, cs100.2.1 (Unit Tests, File I/O, Transformers) — math110.1.14 math120.1.13 ai200.3.0
+  FAIL  T-084 / T-090: each line's v3 sequence (packed from 2026-12-18) is its v2 order from the 30 Nov start (maths from math130.0.5), sorted only so no lecture precedes an in-line need: nothing dropped, nothing added — Theory differs at 0: want math130.0.5
+  FAIL  T-084: every v3 day equals tools/plan-dates.js's v3 simulation, line by line (2026-11-30 .. 2027-07-07; T-090: packed from 2026-12-18) — 388 differ, first: 2026-12-18 Theory: plan-dates - | app math110.1.14 math120.1.13; 2026-12-18 Build: plan-dates 
+  FAIL  T-090: the last lecture is computed, not written: planV3().last = the simulation's last day = the last day with a lecture (2027-06-18), after the 29 Nov plan's 2027-06-18 — hook 2027-06-18, simulation 2027-07-07, last scheduled 2027-06-18; final day 
+  exit 1, expected failure seen (caught, as required)
+== plant owed-paused-trusted -> node tools/verify-logic.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-090: on a paused day nothing is scheduled, today reads "today" (not rest) and a past paused day reads by its activity (missed), and nothing owed is due in the window — 10 Dec: 0 scheduled, today, 1 Dec missed; owed in window: math130.0.5@2026-12-01
+  FAIL  T-090: a lecture frozen on 1 Dec (paused) that the restart puts on Sun 20 Dec is due 20 Dec and 0 days late on 20 Dec — math130.0.5 due 2026-12-01 late 16
+2 of 319 invariant(s) FAILED
+  exit 1, expected failure seen (caught, as required)
+== plant drop-a-lecture -> node tools/verify-logic.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  T-084 / T-090: each line's v3 sequence (packed from 2026-12-18) is its v2 order from the 30 Nov start (maths from math130.0.5), sorted only so no lecture precedes an in-line need: nothing dropped, nothing added — Theory differs at 3: want math110.1.4
+  FAIL  T-084: every v3 day equals tools/plan-dates.js's v3 simulation, line by line (2026-11-30 .. 2027-07-07; T-090: packed from 2026-12-18) — 338 differ, first: 2026-12-23 Theory: plan-dates math110.1.4 | app math120.1.3; 2026-12-24 Theory: plan-dates mat
+  FAIL  T-090: the last lecture is computed, not written: planV3().last = the simulation's last day = the last day with a lecture (2027-07-06), after the 29 Nov plan's 2027-06-18 — hook 2027-07-06, simulation 2027-07-07, last scheduled 2027-07-06; final day 
+3 of 319 invariant(s) FAILED
+  exit 1, expected failure seen (caught, as required)
+== plant sim-packs-from-cut -> node tools/verify-logic.js
+  restored tools/plan-dates.js (cmp identical)
+  FAIL  T-084: every v3 day equals tools/plan-dates.js's v3 simulation, line by line (2026-11-30 .. 2027-06-18; T-090: packed from 2026-12-18) — 433 differ, first: 2026-11-30 Theory: plan-dates math130.0.5 math110.1.3 | app -; 2026-11-30 Build: plan-dates cs
+  FAIL  T-090: the last lecture is computed, not written: planV3().last = the simulation's last day = the last day with a lecture (2027-07-07), after the 29 Nov plan's 2027-06-18 — hook 2027-07-07, simulation 2027-06-18, last scheduled 2027-07-07; final day 
+2 of 319 invariant(s) FAILED
+  exit 1, expected failure seen (caught, as required)
+== plant no-gold -> node tools/verify-design.js
+  restored platform/css/style.css (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  switch (c2): nothing stored, Light picked, reload: stays light (stored "light" + marker) — data-theme dark, --bg rgb(0, 0, 0), stored {"raw":false}
+  FAIL  T-090 1440px light: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":1,"fill":"rgb(30, 79, 143)","gold":"rgb(138, 95, 18)","label":"3 / 3 today · Seal the day
+  FAIL  T-090 1440px dark: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":1,"fill":"rgb(120, 174, 240)","gold":"rgb(200, 155, 96)","label":"3 / 3 today · Seal the d
+  FAIL  T-090 390px light: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":1,"fill":"rgb(30, 79, 143)","gold":"rgb(138, 95, 18)","label":"3 / 3 today · Seal the day"
+  FAIL  T-090 390px dark: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":1,"fill":"rgb(120, 174, 240)","gold":"rgb(200, 155, 96)","label":"3 / 3 today · Seal the da
+  exit 1, expected failure seen (caught, as required)
+== plant fill-unweighted -> node tools/verify-design.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  T-090 390px: on Sun 20 Dec, with the part 1/2 of a two-day lecture the only one not cleared, the fill is 3 / 3.5 of the bar (pixels), not 3 / 4 — {"span":["cs100.0.7 1/2"],"label":"3 / 4 today","frac":0.75,"now":"75"}
+  exit 1, expected failure seen (caught, as required)
+== plant plan-count-off -> node tools/verify-design.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  T-090 1440px light: at 0% the label is "0 / 3 today", the fill is empty (pixels), and the plan line is 0 of 668 lectures · Last lecture: Wed 7 Jul 2027 — {"label":"0 / 3 today","frac":0,"plan":"0 of 669 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 1440px light: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0.3333333640225794,"now":"33","plan":"1 of 669 lectures · Last lecture: We
+  FAIL  T-090 1440px dark: at 0% the label is "0 / 3 today", the fill is empty (pixels), and the plan line is 0 of 668 lectures · Last lecture: Wed 7 Jul 2027 — {"label":"0 / 3 today","frac":0,"plan":"0 of 669 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 1440px dark: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0.3333333640225794,"now":"33","plan":"1 of 669 lectures · Last lecture: Wed
+  FAIL  T-090 390px light: at 0% the label is "0 / 3 today", the fill is empty (pixels), and the plan line is 0 of 668 lectures · Last lecture: Wed 7 Jul 2027 — {"label":"0 / 3 today","frac":0,"plan":"0 of 669 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 390px light: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0.3333333333333333,"now":"33","plan":"1 of 669 lectures · Last lecture: Wed
+  FAIL  T-090 390px dark: at 0% the label is "0 / 3 today", the fill is empty (pixels), and the plan line is 0 of 668 lectures · Last lecture: Wed 7 Jul 2027 — {"label":"0 / 3 today","frac":0,"plan":"0 of 669 lectures · Last lecture: Wed 7 Jul 2027"}
+  exit 1, expected failure seen (caught, as required)
+== plant paused-seal -> node tools/verify-design.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  T-090 1440px: on Thu 17 Dec (paused) Today reads "Paused · plan restarts Fri 18 Dec", with no bar, no seal button and no Calibration row; the plan line stays — {"heads":["Todaynothing scheduled","Needs you2"],"rows":["Calibration and setup","Calenda
+  FAIL  T-090 390px: on Thu 17 Dec (paused) Today reads "Paused · plan restarts Fri 18 Dec", with no bar, no seal button and no Calibration row; the plan line stays — {"heads":["Todaynothing scheduled","Needs you2"],"rows":["Calibration and setup","Calendar
+  exit 1, expected failure seen (caught, as required)
+== plant render-writes -> node tools/verify-design.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  switch (a): opening the app writes nothing (no save at boot, so no push is armed) — state writes 1, stored {"raw":true,"has":false,"mark":true}
+  FAIL  first paint (stored "forest" (removed), phone light): after app.js ran, data-theme="dark", meta #12141c, zero state writes at boot, still stored "forest" — data-theme dark, meta #12141c, state writes 1, stored "forest"
+  FAIL  first paint (stored "slate" (removed), phone light): after app.js ran, data-theme="dark", meta #12141c, zero state writes at boot, still stored "slate" — data-theme dark, meta #12141c, state writes 1, stored "slate"
+  FAIL  1440px dark, one quiz waiting: reading both pages wrote nothing, no page errors — writes 0 -> 1
+  FAIL  1440px dark, one catch-up quiz: reading both pages wrote nothing, no page errors — writes 0 -> 1
+  FAIL  1440px dark, one pset unlocked: reading both pages wrote nothing, no page errors — writes 0 -> 1
+  FAIL  1440px dark, one lab due (and a phase-2 lab's lecture cleared): reading both pages wrote nothing, no page errors — writes 0 -> 1
+  exit 1, expected failure seen (caught, as required)
+== plant fill-frozen -> node tools/verify-design.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  390px light: the body face is -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif, and Inter (self-hosted, platform/fonts) is loaded and renders — font-family -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-
+  FAIL  switch (c): Light picked from the menu after the switch survives a reload (light, stored "light" + marker) — data-theme dark, --bg rgb(0, 0, 0), meta #12141c, stored {"raw":true,"has":false,"mark":true}
+  FAIL  T-090 1440px light: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0,"now":"33","plan":"1 of 668 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 1440px light: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":0,"fill":"rgb(138, 95, 18)","gold":"rgb(138, 95, 18)","label":"3 / 3 today · Seal the day
+  FAIL  T-090 1440px dark: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0,"now":"33","plan":"1 of 668 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 1440px dark: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":0,"fill":"rgb(200, 155, 96)","gold":"rgb(200, 155, 96)","label":"3 / 3 today · Seal the da
+  FAIL  T-090 390px light: marking a lecture watched moves the fill to a third (pixels), "1 / 3 today", aria-valuenow 33, and the plan line counts it — {"label":"1 / 3 today","frac":0,"now":"33","plan":"1 of 668 lectures · Last lecture: Wed 7 Jul 2027"}
+  FAIL  T-090 390px light: all three cleared, the fill is full and --gold, the label "3 / 3 today · Seal the day", and the row is the seal button (>= 44px) — {"frac":0,"fill":"rgb(138, 95, 18)","gold":"rgb(138, 95, 18)","label":"3 / 3 today · Seal the day"
+  exit 1, expected failure seen (caught, as required)
+== plant count-left-label -> node tools/verify-flows.js
+  restored platform/js/app.js (cmp identical)
+  FAIL  (c) the dashboard shows a count for today, and its next lecture is open — no "N / M today" on the dashboard, next #/lesson/math120/1/0
+  FAIL  (c) the dashboard count does not move on "watched" alone — ? -> ?
+  FAIL  (c) the dashboard count goes up by one after the pass — ? -> ?
+  FAIL  (c) the dashboard shows a count for today, and its next lecture is open — no "N / M today" on the dashboard, next #/lesson/math120/1/0
+  FAIL  (c) the dashboard count does not move on "watched" alone — ? -> ?
+  FAIL  (c) the dashboard count goes up by one after the pass — ? -> ?
+6 of 525 flow check(s) FAILED
+  exit 1, expected failure seen (caught, as required)
+== plant dart-paused-schedules -> cd app && flutter test test/plan_v3_test.dart
+  restored app/lib/engine/engine.dart (cmp identical)
+00:00 +2 -1: T-090: 30 Nov-17 Dec is paused (nothing scheduled, not rest), the plan restarts Fri 18 Dec, nothing dropped, last lecture computed [E]
+00:00 +3 -1: Some tests failed.
+  exit 1, expected failure seen (caught, as required)
+sha256 after:
+  40330437c180d836d32c9541a990b9e4a0e9931e127e60cec761427944b42aaf  platform/js/app.js
+  5f0d3e02edc1cd39621c1caea50bf7da3b428785650ce9c04e0b9ecacf559c39  platform/css/style.css
+  9a927018523edca794b8665c7ce0314598845f65783f960b3781c1659e597115  app/lib/engine/engine.dart
+  f01b24303ee2cc186d0856a48de76f685ecceffeb8dcbfcc71cdecea10d7c0a6  tools/plan-dates.js
+0 plant(s) not caught
+plants exit=0
+CHAIN-DONE

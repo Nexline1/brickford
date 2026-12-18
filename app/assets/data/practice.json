@@ -421,6 +421,119 @@
    "out": "[-2, 10, 9]"
   }
  ],
+ "math110.1.3": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "Eliminate on $A=\\begin{pmatrix}1&1&2\\\\2&5&3\\\\-1&5&4\\end{pmatrix}$ without row exchanges and record each multiplier in $L$. The entry of $L$ in row 3, column 2 is:",
+   "num": 2,
+   "expl": "$\\ell_{21}=2$ and $\\ell_{31}=-1$ turn rows two and three into $(0,3,-1)$ and $(0,6,6)$. Then $\\ell_{32}=6/3=2$, which leaves $(0,0,8)$ as the last row of $U$. Each multiplier drops into $L$ exactly as it was used."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "For the same $A=\\begin{pmatrix}1&1&2\\\\2&5&3\\\\-1&5&4\\end{pmatrix}$, multiply the elimination matrices forwards, $E=E_{32}E_{31}E_{21}$, so that $EA=U$. The entry of $E$ in row 3, column 1 is:",
+   "num": 5,
+   "expl": "Row three of $U$ is row three of $A$, minus $-1$ of row one, minus 2 of the new row two, which is itself row two minus 2 of row one. Collect row one: $1+2\\cdot2=5$. $L$ holds $-1$ in that corner: the forward product mixes the multipliers, the reverse product does not."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Factor $A=\\begin{pmatrix}2&1&1\\\\4&3&3\\\\8&7&9\\end{pmatrix}=LU$, then solve $A\\vec{x}=(3,7,19)$ in two triangular sweeps: $L\\vec{c}=\\vec{b}$, then $U\\vec{x}=\\vec{c}$. Enter $x_2$.",
+   "result": "$L=\\begin{pmatrix}1&0&0\\\\2&1&0\\\\4&3&1\\end{pmatrix}$, $U=\\begin{pmatrix}2&1&1\\\\0&1&1\\\\0&0&2\\end{pmatrix}$, $\\vec{x}=(1,-1,2)$",
+   "num": -1,
+   "steps": [
+    "Multipliers $\\ell_{21}=2$ and $\\ell_{31}=4$ leave rows $(0,1,1)$ and $(0,3,5)$; then $\\ell_{32}=3$ leaves $(0,0,2)$. That is $U$, and the three multipliers are $L$.",
+    "Forward: $c_1=3$, $c_2=7-2\\cdot3=1$, $c_3=19-4\\cdot3-3\\cdot1=4$.",
+    "Back: $2x_3=4$ gives $x_3=2$; $x_2+x_3=1$ gives $x_2=-1$; $2x_1+x_2+x_3=3$ gives $x_1=1$.",
+    "Check: $A(1,-1,2)=(3,7,19)$. A new right-hand side costs only these two cheap sweeps; the factoring is done once."
+   ]
+  }
+ ],
+ "math110.1.4": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "How many $4\\times4$ permutation matrices are there?",
+   "num": 24,
+   "expl": "A permutation matrix is the identity with its rows reordered: 4 choices for the row that goes first, then 3, then 2, then 1. So $4!=24$, and each one's inverse is its transpose."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "$R=\\begin{pmatrix}2&1\\\\0&3\\\\1&-1\\end{pmatrix}$. The entry of $R^{T}R$ in row 1, column 2 is:",
+   "num": 1,
+   "expl": "It is column one of $R$ dotted with column two: $2\\cdot1+0\\cdot3+1\\cdot(-1)=1$. The row 2, column 1 entry is the same dot product the other way round, which is why $R^{T}R$ is symmetric."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Which of these are subspaces of $\\mathbb{R}^3$? (a) all $(x,y,z)$ with $x+2y-z=0$; (b) all $(x,y,z)$ with $x+2y-z=1$; (c) all $(x,y,z)$ with $x\\ge0$.",
+   "result": "Only (a).",
+   "steps": [
+    "(a) is a plane through the origin: the left side is linear, so if two vectors give 0, their sum and every multiple give 0 too.",
+    "(b) does not contain $\\vec{0}$, since $0\\ne1$, so it fails at once: a parallel plane that misses the origin.",
+    "(c) contains $\\vec{0}$ and is closed under addition, but $-1\\cdot(1,0,0)$ leaves it. The test is closure under scaling by EVERY real number."
+   ]
+  }
+ ],
+ "math110.1.5": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "$A=\\begin{pmatrix}1&1&1\\\\0&1&-1\\\\2&0&4\\\\1&3&-1\\end{pmatrix}$. The dimension of its column space is:",
+   "num": 2,
+   "expl": "Column three is twice column one minus column two, so it adds nothing; columns one and two are not multiples of each other. $C(A)$ is a plane inside $\\mathbb{R}^4$."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "For the same $A=\\begin{pmatrix}1&1&1\\\\0&1&-1\\\\2&0&4\\\\1&3&-1\\end{pmatrix}$, $A\\vec{x}=(5,2,6,9)$ is solvable. Take $x_3=0$. Then $x_1$ is:",
+   "num": 3,
+   "expl": "With $x_3=0$ you need $x_1(1,0,2,1)+x_2(1,1,0,3)=(5,2,6,9)$. The second component gives $x_2=2$, the first $x_1=3$, and the last two agree: $2\\cdot3=6$ and $3+3\\cdot2=9$. So $\\vec{b}$ is in $C(A)$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Find the null space of the same $A=\\begin{pmatrix}1&1&1\\\\0&1&-1\\\\2&0&4\\\\1&3&-1\\end{pmatrix}$. Give the solution with $x_1=4$ and enter its $x_3$.",
+   "result": "Every multiple of $(2,-1,-1)$; with $x_1=4$, $\\vec{x}=(4,-2,-2)$",
+   "num": -2,
+   "steps": [
+    "The column relation $c_3=2c_1-c_2$ says $2c_1-c_2-c_3=\\vec{0}$, so $(2,-1,-1)$ is in $N(A)$.",
+    "Two independent columns out of three leave one free variable, so $N(A)$ is a line in $\\mathbb{R}^3$: every multiple of $(2,-1,-1)$.",
+    "Scale by 2: $(4,-2,-2)$. Check it against row four: $4-6+2=0$."
+   ]
+  }
+ ],
+ "math110.1.6": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "$A=\\begin{pmatrix}1&2&0&1&3\\\\0&0&1&2&1\\\\1&2&1&3&4\\end{pmatrix}$. How many special solutions does $A\\vec{x}=\\vec{0}$ have?",
+   "num": 3,
+   "expl": "Row three is row one plus row two, so elimination leaves two pivots, in columns 1 and 3, and a zero row. Five columns, rank 2: $5-2=3$ free variables, one special solution each."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "$A=\\begin{pmatrix}1&3&0&2\\\\2&6&1&7\\\\3&9&1&9\\end{pmatrix}$. In the special solution with $x_2=0$ and $x_4=1$, $x_3$ is:",
+   "num": -3,
+   "expl": "Elimination gives $R=\\begin{pmatrix}1&3&0&2\\\\0&0&1&3\\\\0&0&0&0\\end{pmatrix}$: pivots in columns 1 and 3, free block $F=\\begin{pmatrix}3&2\\\\0&3\\end{pmatrix}$. The special solution for $x_4$ puts minus $F$'s second column in the pivot slots: $(-2,0,-3,1)$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Reduce $A=\\begin{pmatrix}2&4&2&6\\\\1&2&2&5\\\\1&2&0&1\\end{pmatrix}$ to $R$ and find its special solutions. Enter $x_1$ of the one with $x_4=1$.",
+   "result": "$R=\\begin{pmatrix}1&2&0&1\\\\0&0&1&2\\\\0&0&0&0\\end{pmatrix}$; special solutions $(-2,1,0,0)$ and $(-1,0,-2,1)$",
+   "num": -1,
+   "steps": [
+    "Halve row one: $(1,2,1,3)$. Subtract it from rows two and three: $(0,0,1,2)$ and $(0,0,-1,-2)$. Add row two to row three: a zero row, because row three was a combination of the others.",
+    "Eliminate upwards: row one minus row two is $(1,2,0,1)$. Pivots in columns 1 and 3; $x_2$ and $x_4$ are free, and $F=\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}$.",
+    "$x_2=1,x_4=0$ gives $(-2,1,0,0)$; $x_2=0,x_4=1$ gives $(-1,0,-2,1)$: minus $F$'s columns, with the identity in the free slots.",
+    "Check the second in the original rows: $-2-4+6=0$, $-1-4+5=0$, $-1+1=0$."
+   ]
+  }
+ ],
  "math110.1.7": [
   {
    "id": "p1",
@@ -950,6 +1063,93 @@
    "expl": "The local stretch factor is the derivative $3x^{2}$ at 2."
   }
  ],
+ "math120.1.2": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "Using $\\frac{d}{dx}\\sin x=\\cos x$, $\\frac{d}{dx}\\cos x=-\\sin x$ and the rules for sums and constant multiples, the slope of $y=3\\sin x-2\\cos x$ at $x=\\pi/3$, to three decimals, is:",
+   "num": 3.232,
+   "tol": 0.001,
+   "expl": "$y'=3\\cos x+2\\sin x$. At $\\pi/3$: $3\\cdot\\tfrac12+2\\cdot\\tfrac{\\sqrt3}{2}=1.5+\\sqrt3\\approx3.232$. Two specific formulas and two general rules are all it takes."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "$\\lim_{x\\to0}\\dfrac{\\sin5x}{\\sin2x}$ is:",
+   "num": 2.5,
+   "expl": "Divide top and bottom by $x$: $\\dfrac{5\\cdot\\frac{\\sin5x}{5x}}{2\\cdot\\frac{\\sin2x}{2x}}$. Each $\\frac{\\sin\\theta}{\\theta}$ tends to 1 (limit B, which needs radians), so the limit is $\\tfrac52$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Let $s(x)=\\sin(x^{\\circ})$, the sine of $x$ DEGREES. Find $s'(0)$ from the definition of the derivative, and say why it is not 1.",
+   "result": "$s'(0)=\\pi/180\\approx0.01745$",
+   "num": 0.01745,
+   "tol": 0.00001,
+   "steps": [
+    "$x$ degrees is $\\theta=\\pi x/180$ radians, so $s(x)=\\sin(\\pi x/180)$.",
+    "The difference quotient at 0 is $\\dfrac{\\sin(\\pi\\Delta x/180)}{\\Delta x}=\\dfrac{\\pi}{180}\\cdot\\dfrac{\\sin\\theta}{\\theta}$ with $\\theta=\\pi\\Delta x/180\\to0$.",
+    "Limit B sends the second factor to 1, so $s'(0)=\\pi/180\\approx0.01745$. Limit B compares an arc with a chord, and it gives 1 only when the angle IS the arc length: radians."
+   ]
+  }
+ ],
+ "math120.1.3": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "By the product rule, the derivative of $x^{2}\\sin x$ at $x=\\pi/2$, to three decimals, is:",
+   "num": 3.142,
+   "tol": 0.001,
+   "expl": "$(uv)'=u'v+uv'=2x\\sin x+x^{2}\\cos x$. At $\\pi/2$ the sine is 1 and the cosine 0, so the derivative is $2\\cdot\\tfrac{\\pi}{2}=\\pi$."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "By the quotient rule, the derivative of $\\dfrac{x+1}{x^{2}+1}$ at $x=1$ is:",
+   "num": -0.5,
+   "expl": "$\\dfrac{u'v-uv'}{v^{2}}=\\dfrac{1\\cdot(x^{2}+1)-(x+1)\\cdot2x}{(x^{2}+1)^{2}}$. At 1: $\\dfrac{2-4}{4}=-\\tfrac12$. Swap the numerator's order and you get $+\\tfrac12$, the wrong sign."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Find $\\dfrac{d}{dt}(1+t^{2})^{5}$ with the chain rule, then its value at $t=1$.",
+   "result": "$10t\\,(1+t^{2})^{4}$, which is 160 at $t=1$",
+   "num": 160,
+   "steps": [
+    "Name the inside $x=1+t^{2}$, so $y=x^{5}$.",
+    "$\\dfrac{dy}{dx}=5x^{4}$ and $\\dfrac{dx}{dt}=2t$. Multiply, then put the inside back: $5(1+t^{2})^{4}\\cdot2t$.",
+    "At $t=1$: $5\\cdot2^{4}\\cdot2=160$."
+   ]
+  }
+ ],
+ "math120.1.4": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "Differentiate $x^{2}+y^{2}=25$ implicitly. The slope of the circle at $(3,-4)$ is:",
+   "num": 0.75,
+   "expl": "$2x+2yy'=0$, so $y'=-x/y=-3/(-4)=\\tfrac34$. On the lower half $y$ is negative and the slope comes out positive, with no branch to choose."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "By implicit differentiation of $\\sin y=x$, the derivative of $\\arcsin x$ at $x=0.6$ is:",
+   "num": 1.25,
+   "expl": "$(\\cos y)\\,y'=1$, so $y'=1/\\cos y$. The right triangle with opposite side $0.6$ and hypotenuse 1 has adjacent side $0.8$, so $\\cos y=0.8$ and $y'=1.25$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "The curve $y^{3}+xy=3$ passes through $(2,1)$. Find $y'$ there by implicit differentiation.",
+   "result": "$y'=-\\dfrac{y}{3y^{2}+x}=-0.2$",
+   "num": -0.2,
+   "steps": [
+    "Differentiate both sides, with $y$ a function of $x$: $3y^{2}y'+(y+xy')=0$. The $xy$ term needs the product rule.",
+    "Collect $y'$: $y'(3y^{2}+x)=-y$, so $y'=-y/(3y^{2}+x)$.",
+    "At $(2,1)$: $-1/(3+2)=-0.2$. Solving the cubic for $y$ first would have meant differentiating a root formula; you never had to."
+   ]
+  }
+ ],
  "math120.1.5": [
   {
    "id": "p1",
@@ -1298,6 +1498,35 @@
     "$x$ is the LOWER limit. By the definition $\\int_{x}^{3}=-\\int_{3}^{x}$.",
     "FTC 2 on $\\int_{3}^{x}$ gives $\\sqrt{x^{2}+16}$; the minus stays.",
     "$H'(0)=-\\sqrt{16}=-4$."
+   ]
+  }
+ ],
+ "math130.0.5": [
+  {
+   "id": "p1",
+   "type": "numeric",
+   "q": "Monty Hall with four doors. You pick door 1. Monty, who knows where the car is, opens one of the other doors with a goat behind it (at random when he has a choice), then lets you switch to one of the two doors still closed, picked at random. The probability that switching wins is:",
+   "num": 0.375,
+   "expl": "Condition on what you wish you knew: whether your first pick was right. Right ($\\tfrac14$): switching loses. Wrong ($\\tfrac34$): the car is behind one of the two closed doors you can switch to, and you land on it with probability $\\tfrac12$. So $\\tfrac34\\cdot\\tfrac12=\\tfrac38$, against $\\tfrac14$ for staying."
+  },
+  {
+   "id": "p2",
+   "type": "numeric",
+   "q": "Three doors; you pick door 1. This Monty prefers door 2: when the car is behind door 1 he opens door 2 with probability $0.8$, and door 3 otherwise. Given that he opens door 2, the probability that switching to door 3 wins, to three decimals, is:",
+   "num": 0.556,
+   "tol": 0.001,
+   "expl": "Condition on what Monty did. Car behind 1 and he opens 2: $\\tfrac13\\cdot0.8$. Car behind 3, so he must open 2: $\\tfrac13\\cdot1$. Car behind 2: he cannot open it. So $P(\\text{car }3\\mid\\text{opens }2)=\\dfrac{1/3}{0.8/3+1/3}=\\dfrac{1}{1.8}\\approx0.556$. The unconditional chance that switching wins is still $\\tfrac23$."
+  },
+  {
+   "id": "p3",
+   "type": "worked",
+   "q": "Two clinics treat easy and hard cases. Clinic X cures 19 of 20 easy cases and 40 of 80 hard ones; clinic Y cures 72 of 80 easy cases and 9 of 20 hard ones. Which clinic is better within each kind of case, and which overall? By how many percentage points does the overall winner lead?",
+   "result": "X is better in both kinds (95% against 90%, 50% against 45%), yet Y wins overall, 81% to 59%: by 22 points",
+   "num": 22,
+   "steps": [
+    "Within each kind: easy, $\\tfrac{19}{20}=95\\%$ against $\\tfrac{72}{80}=90\\%$; hard, $\\tfrac{40}{80}=50\\%$ against $\\tfrac{9}{20}=45\\%$. X wins both.",
+    "Pool the counts: X cures $19+40=59$ of 100 and Y cures $72+9=81$ of 100. Y leads by 22 points.",
+    "The case mix is the confounder: 80% of X's cases are hard and 80% of Y's are easy. Pooling weights each clinic's rates by its own mix, and those weights differ, so the inequalities do not carry through."
    ]
   }
  ],

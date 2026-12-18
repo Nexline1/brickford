@@ -3,6 +3,18 @@
 window.DAR = window.DAR || {};
 DAR.PRACTICE = DAR.PRACTICE || {};
 Object.assign(DAR.PRACTICE, {
+  // T-091: the T-090 restart schedules this lecture on Sun 20 Dec.
+  "math130.0.5": [
+    { id: "p1", type: "numeric", q: "Monty Hall with four doors. You pick door 1. Monty, who knows where the car is, opens one of the other doors with a goat behind it (at random when he has a choice), then lets you switch to one of the two doors still closed, picked at random. The probability that switching wins is:", num: 0.375,
+      expl: "Condition on what you wish you knew: whether your first pick was right. Right ($\\tfrac14$): switching loses. Wrong ($\\tfrac34$): the car is behind one of the two closed doors you can switch to, and you land on it with probability $\\tfrac12$. So $\\tfrac34\\cdot\\tfrac12=\\tfrac38$, against $\\tfrac14$ for staying." },
+    { id: "p2", type: "numeric", q: "Three doors; you pick door 1. This Monty prefers door 2: when the car is behind door 1 he opens door 2 with probability $0.8$, and door 3 otherwise. Given that he opens door 2, the probability that switching to door 3 wins, to three decimals, is:", num: 0.556, tol: 0.001,
+      expl: "Condition on what Monty did. Car behind 1 and he opens 2: $\\tfrac13\\cdot0.8$. Car behind 3, so he must open 2: $\\tfrac13\\cdot1$. Car behind 2: he cannot open it. So $P(\\text{car }3\\mid\\text{opens }2)=\\dfrac{1/3}{0.8/3+1/3}=\\dfrac{1}{1.8}\\approx0.556$. The unconditional chance that switching wins is still $\\tfrac23$." },
+    { id: "p3", type: "worked", q: "Two clinics treat easy and hard cases. Clinic X cures 19 of 20 easy cases and 40 of 80 hard ones; clinic Y cures 72 of 80 easy cases and 9 of 20 hard ones. Which clinic is better within each kind of case, and which overall? By how many percentage points does the overall winner lead?",
+      result: "X is better in both kinds (95% against 90%, 50% against 45%), yet Y wins overall, 81% to 59%: by 22 points", num: 22,
+      steps: ["Within each kind: easy, $\\tfrac{19}{20}=95\\%$ against $\\tfrac{72}{80}=90\\%$; hard, $\\tfrac{40}{80}=50\\%$ against $\\tfrac{9}{20}=45\\%$. X wins both.",
+              "Pool the counts: X cures $19+40=59$ of 100 and Y cures $72+9=81$ of 100. Y leads by 22 points.",
+              "The case mix is the confounder: 80% of X's cases are hard and 80% of Y's are easy. Pooling weights each clinic's rates by its own mix, and those weights differ, so the inequalities do not carry through."] },
+  ],
   "math130.0.10": [
     { id: "p1", type: "numeric", q: "$X\\sim\\mathrm{Pois}(2)$. $P(X=0)$, to four decimals, is:", num: 0.1353, tol: 0.0001,
       expl: "$P(X=0)=e^{-\\lambda}\\lambda^{0}/0!=e^{-2}$." },

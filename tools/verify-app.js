@@ -117,8 +117,8 @@ const exporter = require("./export-data.js");
 const ROOT = path.resolve(__dirname, "..");
 const URL = "file://" + path.join(ROOT, "platform/index.html") + "#";
 const DART = process.env.DART || (fs.existsSync("/opt/flutter/bin/dart") ? "/opt/flutter/bin/dart" : "dart");
-const PLANTS = ["rest-dow", "stale-json", "rest-status", "merge-weeks", "merge-streak", "monk-times", "quiz-pass-mark", "quiz-gate", "pset-due", "ledger-hash", "seal-guard", "treasury-sum", "atlas-count", "recall-interval", "drill-pick", "elective-fits", "practice-week", "practice-rule", "practice-due", "gate-order", "workshop-count", "doc-kinds", "monk-start-overwrites", "monk-merge-later", "monk-payload-monk", "monk-day-unstarted", "publish-anchor", "plan-v2-budget", "plan-v2-backlog", "practice-payload-drop", "practice-merge-older", "checkpoints-payload-drop", "checkpoints-merge-older", "checkpoints-auto-ignores-state", "t074-push-drops-scheduledfor", "t074-merge-later", "t074-unmark-overwrites", "t079-owed-saturday-late", "t079-owed-optional", "t079-owed-due-replanned"];
-const LIGHT = ["merge-weeks", "merge-streak", "monk-times", "quiz-pass-mark", "quiz-gate", "pset-due", "ledger-hash", "seal-guard", "treasury-sum", "atlas-count", "recall-interval", "drill-pick", "elective-fits", "practice-week", "practice-rule", "practice-due", "gate-order", "workshop-count", "doc-kinds", "monk-start-overwrites", "monk-merge-later", "monk-payload-monk", "monk-day-unstarted", "practice-payload-drop", "practice-merge-older", "checkpoints-payload-drop", "checkpoints-merge-older", "checkpoints-auto-ignores-state", "t074-push-drops-scheduledfor", "t074-merge-later", "t074-unmark-overwrites", "t079-owed-saturday-late", "t079-owed-optional", "t079-owed-due-replanned"].includes(process.argv[process.argv.indexOf("--plant") + 1]) || !!process.env.VERIFY_ONLY;
+const PLANTS = ["rest-dow", "stale-json", "rest-status", "merge-weeks", "merge-streak", "monk-times", "quiz-pass-mark", "quiz-gate", "pset-due", "ledger-hash", "seal-guard", "treasury-sum", "atlas-count", "recall-interval", "drill-pick", "elective-fits", "practice-week", "practice-rule", "practice-due", "gate-order", "workshop-count", "doc-kinds", "monk-start-overwrites", "monk-merge-later", "monk-payload-monk", "monk-day-unstarted", "publish-anchor", "plan-v2-budget", "plan-v2-backlog", "practice-payload-drop", "practice-merge-older", "checkpoints-payload-drop", "checkpoints-merge-older", "checkpoints-auto-ignores-state", "t074-push-drops-scheduledfor", "t074-merge-later", "t074-unmark-overwrites", "t079-owed-saturday-late", "t079-owed-optional", "t079-owed-due-replanned", "t090-owed-paused"];
+const LIGHT = ["merge-weeks", "merge-streak", "monk-times", "quiz-pass-mark", "quiz-gate", "pset-due", "ledger-hash", "seal-guard", "treasury-sum", "atlas-count", "recall-interval", "drill-pick", "elective-fits", "practice-week", "practice-rule", "practice-due", "gate-order", "workshop-count", "doc-kinds", "monk-start-overwrites", "monk-merge-later", "monk-payload-monk", "monk-day-unstarted", "practice-payload-drop", "practice-merge-older", "checkpoints-payload-drop", "checkpoints-merge-older", "checkpoints-auto-ignores-state", "t074-push-drops-scheduledfor", "t074-merge-later", "t074-unmark-overwrites", "t079-owed-saturday-late", "t079-owed-optional", "t079-owed-due-replanned", "t090-owed-paused"].includes(process.argv[process.argv.indexOf("--plant") + 1]) || !!process.env.VERIFY_ONLY;
 const CAL_FROM = "2026-10-01", CAL_TO = "2026-12-31";
 const CAL_CLOCKS = ["2026-11-07", "2026-11-05"];        // a Saturday (rest) clock and a study-day clock
 
@@ -548,6 +548,10 @@ function t079Fixtures() {
     { name: "a stored scheduledFor after the plan's date, and one on a Saturday (not trusted)", clock: "2026-11-29",
       state: { studyDays: ["2026-11-27"], lessons: { "math110.1.10": { scheduledFor: "2026-12-31" }, "cs100.2.0": { scheduledFor: "2026-11-21" } } } },
     { name: "nothing started", clock: "2026-11-29", state: null },
+    // T-090: a date frozen in the paused window (30 Nov-17 Dec) is not trusted: Monty Hall frozen on 1 Dec is due on the
+    // restart's Sun 20 Dec, 0 days late that day.
+    { name: "T-090: a scheduledFor frozen in the paused window (1 Dec), the lecture now due Sun 20 Dec, the clock 20 Dec", clock: "2026-12-20",
+      state: { studyDays: ["2026-11-27"], lessons: { "math130.0.5": { scheduledFor: "2026-12-01" } } } },
   ];
 }
 async function runT079JS(browser, fx) {
@@ -1843,6 +1847,8 @@ function diff(a, b, at, out, label) {
     // due from the computed plan over a frozen scheduledFor.
     "t079-owed-saturday-late": ["lib/engine/engine.dart", "final late = now - studyIndex(due);", "final late = daysBetween(due, today);"],
     "t079-owed-optional": ["lib/engine/engine.dart", "if (truthy(it.l?['optional'])) continue;   // T-067 step 3: an optional lecture is never owed (app.js backlogCount)", ""],
+    // T-090: the Dart owedList trusts a date frozen in the paused window (30 Nov-17 Dec).
+    "t090-owed-paused": ["lib/engine/engine.dart", " && !v3Dropped(sf, it.track) && !isPaused(sf) ? sf : iso;", " && !v3Dropped(sf, it.track) ? sf : iso;"],
     "t079-owed-due-replanned": ["lib/engine/engine.dart", "final due = sf is String && sf.isNotEmpty && le(sf, iso) && studyIndex(sf) >= 0 ? sf : iso;", "final due = iso;"],
     "pset-due": ["lib/engine/problems.dart", "lessonCleared('${i['after']}') && !truthy(_m(S['psets'])[i['id']]);", "lessonCleared('${i['after']}');"],   // a ticked pset stays due
   };
@@ -2400,6 +2406,9 @@ function diff(a, b, at, out, label) {
           L(4, "math110.1.10")[1] === "2026-11-26" && L(4, "math110.1.10")[2] === 2 && L(5, "math110.1.10")[1] === "2026-11-27" && O[6].list.length === 0 &&
           O.every(o => o.backlog === o.list.filter(e => e[2] > 0).length),
         O.map(o => o.list.length + "/" + o.backlog).join(", "));
+      check("T-090: a scheduledFor frozen in the paused window is not trusted: math130.0.5 frozen on 1 Dec reads due 2026-12-20 and late 0 on 20 Dec (in both engines, by the parity above)",
+        L(7, "math130.0.5")[1] === "2026-12-20" && L(7, "math130.0.5")[2] === 0 && !O[7].list.some(e => e[1] >= "2026-11-30" && e[1] < "2026-12-18"),
+        JSON.stringify(L(7, "math130.0.5")));
     }
   } finally {
     await browser.close();

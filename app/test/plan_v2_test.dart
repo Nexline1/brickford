@@ -34,7 +34,8 @@ void main() {
     expect(keys(e, '2026-11-24', 'Theory'), isEmpty);
     expect(keys(e, '2026-11-27', 'Build'), ['cs100.2.0']);        // a Friday: the no-code talk
     // T-084: the second pass still opens with Micrograd, under Plan v3 on Fri 18 Dec 2026 (v2 had 5 Jan 2027).
-    expect(keys(e, '2026-12-18', 'Build'), ['ai200.3.0']);
+    // T-090: the restart re-packed v3 from 18 Dec, so it opens on Mon 4 Jan 2027 (the same lecture, the same line).
+    expect(keys(e, '2027-01-04', 'Build'), ['ai200.3.0']);
     // Optional lectures are never scheduled; the video-less 18.03 lecture 18 neither.
     final scheduled = <String>{};
     for (var d = e.studyIndex('2026-11-22'); d < e.planDays(); d++) {   // T-084: the plan's length from the gate sum

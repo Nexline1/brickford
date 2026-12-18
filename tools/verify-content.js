@@ -3362,6 +3362,54 @@ const expectedPractice = {
   "math130.0.10/p1": (function () { let s = 0, t = 1; for (let k = 0; k < 60; k++) { s += t; t *= 2 / (k + 1); } return 1 / s; })(),   // 1 / sum 2^k/k!
   "math130.0.10/p2": (function () { let pairs = 0; for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) pairs++; return 1 - Math.exp(-pairs / 365); })(),
   "math130.0.10/p3": (function () { let p = 0.996 ** 500, s = 0; for (let k = 0; k < 500; k++) { p *= (500 - k) / (k + 1) * (0.004 / 0.996); s += p; } return s; })(),   // sum of P(X=k), k >= 1
+  // T-091: the eight core maths lectures the T-090 restart puts on 20-25 Dec. Each by a different route than the item:
+  // LU multipliers as ratios of leading minors and the forward row of E as the row that kills A's first two columns
+  // (not elimination), Cramer by the permutation sum (not two triangular sweeps), permutation matrices counted by
+  // brute force over all 0/1 matrices (not 4!), the mirror entry of R^T R, a rank by elimination (not the column
+  // relation), a consistent b from the other two rows, null vectors by a cross product of rows (not -F), derivatives
+  // and limits numerically (no rules), an implicit curve by root-finding y(x) then differencing, and Monty Hall by
+  // enumerating every path (four doors) or by counting 900 equally weighted games (the lazy Monty), Simpson by the
+  // conditional law of total probability (rates times case-mix weights, not pooled counts).
+  "math110.1.3/p1": det2([[1, 1], [-1, 5]]) / det2([[1, 1], [2, 5]]),
+  "math110.1.3/p2": (function () { const A = [[1, 1, 2], [2, 5, 3], [-1, 5, 4]], ef = pSolve2([[A[0][0], A[1][0]], [A[0][1], A[1][1]]], [-A[2][0], -A[2][1]]);
+                      return ef[0]; })(),   // row 3 of E is the (e, f, 1) with (e, f, 1) A zero in columns 1 and 2
+  "math110.1.3/p3": (function () { const A = [[2, 1, 1], [4, 3, 3], [8, 7, 9]], b = [3, 7, 19]; return pDetPerm(A.map((r, i) => r.map((x, j) => (j === 1 ? b[i] : x)))) / pDetPerm(A); })(),
+  "math110.1.4/p1": (function () { let c = 0; for (let m = 0; m < 1 << 16; m++) { const bit = (r, k) => (m >> (4 * r + k)) & 1; let ok1 = true;
+                      for (let i = 0; i < 4; i++) { let rs = 0, cs = 0; for (let j = 0; j < 4; j++) { rs += bit(i, j); cs += bit(j, i); } if (rs !== 1 || cs !== 1) ok1 = false; }
+                      if (ok1) c++; } return c; })(),
+  "math110.1.4/p2": (function () { const R = [[2, 1], [0, 3], [1, -1]]; return matmul(pCols(R), R)[1][0]; })(),   // pCols(R) is R^T; the mirror entry
+  "math110.1.5/p1": rank([[1, 1, 1], [0, 1, -1], [2, 0, 4], [1, 3, -1]]),
+  "math110.1.5/p2": (function () { const A = [[1, 1, 1], [0, 1, -1], [2, 0, 4], [1, 3, -1]], b = [5, 2, 6, 9];
+                      const x = pSolve2([[A[2][0], A[2][1]], [A[3][0], A[3][1]]], [b[2], b[3]]);   // rows 3 and 4, x3 = 0
+                      return [0, 1].every(i => Math.abs(A[i][0] * x[0] + A[i][1] * x[1] - b[i]) < 1e-12) ? x[0] : NaN; })(),
+  "math110.1.5/p3": (function () { const A = [[1, 1, 1], [0, 1, -1], [2, 0, 4], [1, 3, -1]], n = pCross(A[0], A[1]), v = n.map(x => x * 4 / n[0]);
+                      return A.every(r => Math.abs(pDot(r, v)) < 1e-12) ? v[2] : NaN; })(),
+  "math110.1.6/p1": 5 - rank([[1, 2, 0, 1, 3], [0, 0, 1, 2, 1], [1, 2, 1, 3, 4]]),
+  "math110.1.6/p2": (function () { const A = [[1, 3, 0, 2], [2, 6, 1, 7], [3, 9, 1, 9]];   // x2 = 0, x4 = 1 in the ORIGINAL rows 1 and 2
+                      const s = pSolve2([[A[0][0], A[0][2]], [A[1][0], A[1][2]]], [-A[0][3], -A[1][3]]), x = [s[0], 0, s[1], 1];
+                      return Math.abs(pDot(A[2], x)) < 1e-12 ? s[1] : NaN; })(),
+  "math110.1.6/p3": (function () { const A = [[2, 4, 2, 6], [1, 2, 2, 5], [1, 2, 0, 1]];
+                      const s = pSolve2([[A[0][0], A[0][2]], [A[1][0], A[1][2]]], [-A[0][3], -A[1][3]]), x = [s[0], 0, s[1], 1];
+                      return Math.abs(pDot(A[2], x)) < 1e-12 ? s[0] : NaN; })(),
+  "math120.1.2/p1": pD(x => 3 * Math.sin(x) - 2 * Math.cos(x), Math.PI / 3),
+  "math120.1.2/p2": Math.sin(5e-6) / Math.sin(2e-6),
+  "math120.1.2/p3": pD(x => Math.sin(x * Math.PI / 180), 0),
+  "math120.1.3/p1": pD(x => x * x * Math.sin(x), Math.PI / 2),
+  "math120.1.3/p2": pD(x => (x + 1) / (x * x + 1), 1),
+  "math120.1.3/p3": pD(t => (1 + t * t) ** 5, 1),
+  "math120.1.4/p1": pD(x => -Math.sqrt(25 - x * x), 3),                        // the explicit lower branch
+  "math120.1.4/p2": pD(Math.asin, 0.6),
+  "math120.1.4/p3": pD(x => pRoot(y => y ** 3 + x * y - 3, 0, 2), 2),            // y(x) by bisection, then differenced
+  "math130.0.5/p1": (function () { let w = 0;   // car c, Monty opens goat door m != 1, you switch to s: every path, weighted
+                      for (let c = 1; c <= 4; c++) { const ms = [2, 3, 4].filter(d => d !== c);
+                        ms.forEach(m => { const ss = [2, 3, 4].filter(d => d !== m); ss.forEach(s => { if (s === c) w += 0.25 / ms.length / ss.length; }); }); }
+                      return w; })(),
+  "math130.0.5/p2": (function () { let opened2 = 0, won = 0;   // 900 equally weighted games, 300 per car door, played one by one
+                      for (let g = 0; g < 900; g++) { const car = 1 + Math.floor(g / 300), i = g % 300;
+                        const opens = car === 1 ? (i < 240 ? 2 : 3) : car === 2 ? 3 : 2;
+                        if (opens === 2) { opened2++; if (car === 3) won++; } }
+                      return won / opened2; })(),
+  "math130.0.5/p3": 100 * ((0.9 * 0.8 + 0.45 * 0.2) - (0.95 * 0.2 + 0.5 * 0.8)),   // P(cure | clinic) = sum of rate x P(kind | clinic)
   // T-070: CS50P lectures 3 to 5. Each `out` is derived here in JS, not by re-running the item's program
   // (which the gate also runs with python3): Python's int() rule restated as a regex, shuffle's return value as
   // the language defines it, argv as a list holding the program name, and the bug's fixed points by solving.
@@ -3485,6 +3533,11 @@ const coreMP = Object.keys(lessonByKey).filter(k => /^(math|phys)/.test(k) && !l
 const uncovered = coreMP.filter(k => !(PRACTICE[k] || []).length);
 ok(uncovered.length === pBase.uncovered, "T-067 practice ratchet: " + uncovered.length + " core maths/physics lectures have no items; the baseline in " +
   path.basename(P_BASE) + " says " + pBase.uncovered + (uncovered.length < pBase.uncovered ? " (lower the baseline to " + uncovered.length + ": it only goes down)" : uncovered.length > pBase.uncovered ? " (a lecture lost its items)" : ""));
+// T-091: the clock moved from 2026-12-06 to 2026-12-18, the T-090 restart day. T-090 paused 30 Nov-17 Dec
+// (scheduledFor returns [] there), so a 6 Dec window became vacuous: it held one maths lecture, 20 Dec's.
+// From 18 Dec the 14-day window holds 17 core maths lectures (20 Dec-1 Jan), every one of which must have
+// items. That is not a loosening: the window asserts more lectures than it did before, and the >= 10 floor
+// below still fails a vacuous window.
 const P_CLOCK = pBase.clock;
 const pWindow = [];
 if (APP_T) for (let d = P_CLOCK; d <= addDaysP(P_CLOCK, 14); d = addDaysP(d, 1))

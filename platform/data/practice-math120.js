@@ -79,6 +79,41 @@ Object.assign(DAR.PRACTICE, {
       expl: "The local stretch factor is the derivative $3x^{2}$ at 2." },
   ],
 
+  // ---- Unit II, T-091: the T-090 restart schedules these three 22 to 25 Dec (3 each) ----
+  "math120.1.2": [
+    { id: "p1", type: "numeric", q: "Using $\\frac{d}{dx}\\sin x=\\cos x$, $\\frac{d}{dx}\\cos x=-\\sin x$ and the rules for sums and constant multiples, the slope of $y=3\\sin x-2\\cos x$ at $x=\\pi/3$, to three decimals, is:", num: 3.232, tol: 0.001,
+      expl: "$y'=3\\cos x+2\\sin x$. At $\\pi/3$: $3\\cdot\\tfrac12+2\\cdot\\tfrac{\\sqrt3}{2}=1.5+\\sqrt3\\approx3.232$. Two specific formulas and two general rules are all it takes." },
+    { id: "p2", type: "numeric", q: "$\\lim_{x\\to0}\\dfrac{\\sin5x}{\\sin2x}$ is:", num: 2.5,
+      expl: "Divide top and bottom by $x$: $\\dfrac{5\\cdot\\frac{\\sin5x}{5x}}{2\\cdot\\frac{\\sin2x}{2x}}$. Each $\\frac{\\sin\\theta}{\\theta}$ tends to 1 (limit B, which needs radians), so the limit is $\\tfrac52$." },
+    { id: "p3", type: "worked", q: "Let $s(x)=\\sin(x^{\\circ})$, the sine of $x$ DEGREES. Find $s'(0)$ from the definition of the derivative, and say why it is not 1.",
+      result: "$s'(0)=\\pi/180\\approx0.01745$", num: 0.01745, tol: 0.00001,
+      steps: ["$x$ degrees is $\\theta=\\pi x/180$ radians, so $s(x)=\\sin(\\pi x/180)$.",
+              "The difference quotient at 0 is $\\dfrac{\\sin(\\pi\\Delta x/180)}{\\Delta x}=\\dfrac{\\pi}{180}\\cdot\\dfrac{\\sin\\theta}{\\theta}$ with $\\theta=\\pi\\Delta x/180\\to0$.",
+              "Limit B sends the second factor to 1, so $s'(0)=\\pi/180\\approx0.01745$. Limit B compares an arc with a chord, and it gives 1 only when the angle IS the arc length: radians."] },
+  ],
+  "math120.1.3": [
+    { id: "p1", type: "numeric", q: "By the product rule, the derivative of $x^{2}\\sin x$ at $x=\\pi/2$, to three decimals, is:", num: 3.142, tol: 0.001,
+      expl: "$(uv)'=u'v+uv'=2x\\sin x+x^{2}\\cos x$. At $\\pi/2$ the sine is 1 and the cosine 0, so the derivative is $2\\cdot\\tfrac{\\pi}{2}=\\pi$." },
+    { id: "p2", type: "numeric", q: "By the quotient rule, the derivative of $\\dfrac{x+1}{x^{2}+1}$ at $x=1$ is:", num: -0.5,
+      expl: "$\\dfrac{u'v-uv'}{v^{2}}=\\dfrac{1\\cdot(x^{2}+1)-(x+1)\\cdot2x}{(x^{2}+1)^{2}}$. At 1: $\\dfrac{2-4}{4}=-\\tfrac12$. Swap the numerator's order and you get $+\\tfrac12$, the wrong sign." },
+    { id: "p3", type: "worked", q: "Find $\\dfrac{d}{dt}(1+t^{2})^{5}$ with the chain rule, then its value at $t=1$.",
+      result: "$10t\\,(1+t^{2})^{4}$, which is 160 at $t=1$", num: 160,
+      steps: ["Name the inside $x=1+t^{2}$, so $y=x^{5}$.",
+              "$\\dfrac{dy}{dx}=5x^{4}$ and $\\dfrac{dx}{dt}=2t$. Multiply, then put the inside back: $5(1+t^{2})^{4}\\cdot2t$.",
+              "At $t=1$: $5\\cdot2^{4}\\cdot2=160$."] },
+  ],
+  "math120.1.4": [
+    { id: "p1", type: "numeric", q: "Differentiate $x^{2}+y^{2}=25$ implicitly. The slope of the circle at $(3,-4)$ is:", num: 0.75,
+      expl: "$2x+2yy'=0$, so $y'=-x/y=-3/(-4)=\\tfrac34$. On the lower half $y$ is negative and the slope comes out positive, with no branch to choose." },
+    { id: "p2", type: "numeric", q: "By implicit differentiation of $\\sin y=x$, the derivative of $\\arcsin x$ at $x=0.6$ is:", num: 1.25,
+      expl: "$(\\cos y)\\,y'=1$, so $y'=1/\\cos y$. The right triangle with opposite side $0.6$ and hypotenuse 1 has adjacent side $0.8$, so $\\cos y=0.8$ and $y'=1.25$." },
+    { id: "p3", type: "worked", q: "The curve $y^{3}+xy=3$ passes through $(2,1)$. Find $y'$ there by implicit differentiation.",
+      result: "$y'=-\\dfrac{y}{3y^{2}+x}=-0.2$", num: -0.2,
+      steps: ["Differentiate both sides, with $y$ a function of $x$: $3y^{2}y'+(y+xy')=0$. The $xy$ term needs the product rule.",
+              "Collect $y'$: $y'(3y^{2}+x)=-y$, so $y'=-y/(3y^{2}+x)$.",
+              "At $(2,1)$: $-1/(3+2)=-0.2$. Solving the cubic for $y$ first would have meant differentiating a root formula; you never had to."] },
+  ],
+
   // ---- Unit II, T-084: Plan v3 re-schedules this lecture on 6 Dec (it was v1's 18 Nov, before practice) ----
   "math120.1.5": [
     { id: "p1", type: "numeric", q: "$M(3)$ is the slope of $y=3^{x}$ where it crosses the $y$-axis, so that $\\frac{d}{dx}3^{x}=M(3)\\,3^{x}$. To three decimals, $M(3)$ is:", num: 1.099, tol: 0.001,

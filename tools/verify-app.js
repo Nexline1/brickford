@@ -548,9 +548,9 @@ function t079Fixtures() {
     { name: "a stored scheduledFor after the plan's date, and one on a Saturday (not trusted)", clock: "2026-11-29",
       state: { studyDays: ["2026-11-27"], lessons: { "math110.1.10": { scheduledFor: "2026-12-31" }, "cs100.2.0": { scheduledFor: "2026-11-21" } } } },
     { name: "nothing started", clock: "2026-11-29", state: null },
-    // T-090: a date frozen in the paused window (30 Nov-17 Dec) is not trusted: Monty Hall frozen on 1 Dec is due on the
-    // restart's Sun 20 Dec, 0 days late that day.
-    { name: "T-090: a scheduledFor frozen in the paused window (1 Dec), the lecture now due Sun 20 Dec, the clock 20 Dec", clock: "2026-12-20",
+    // T-090 (T-093: to 2 Jan): a date frozen in the paused window is not trusted: Monty Hall frozen on 1 Dec is due on the
+    // restart's Sun 3 Jan, 0 days late that day.
+    { name: "T-090: a scheduledFor frozen in the paused window (1 Dec), the lecture now due Sun 3 Jan, the clock 3 Jan", clock: "2027-01-03",
       state: { studyDays: ["2026-11-27"], lessons: { "math130.0.5": { scheduledFor: "2026-12-01" } } } },
   ];
 }
@@ -2406,8 +2406,8 @@ function diff(a, b, at, out, label) {
           L(4, "math110.1.10")[1] === "2026-11-26" && L(4, "math110.1.10")[2] === 2 && L(5, "math110.1.10")[1] === "2026-11-27" && O[6].list.length === 0 &&
           O.every(o => o.backlog === o.list.filter(e => e[2] > 0).length),
         O.map(o => o.list.length + "/" + o.backlog).join(", "));
-      check("T-090: a scheduledFor frozen in the paused window is not trusted: math130.0.5 frozen on 1 Dec reads due 2026-12-20 and late 0 on 20 Dec (in both engines, by the parity above)",
-        L(7, "math130.0.5")[1] === "2026-12-20" && L(7, "math130.0.5")[2] === 0 && !O[7].list.some(e => e[1] >= "2026-11-30" && e[1] < "2026-12-18"),
+      check("T-090: a scheduledFor frozen in the paused window is not trusted: math130.0.5 frozen on 1 Dec reads due 2027-01-03 and late 0 on 3 Jan (in both engines, by the parity above)",
+        L(7, "math130.0.5")[1] === "2027-01-03" && L(7, "math130.0.5")[2] === 0 && !O[7].list.some(e => e[1] >= "2026-11-30" && e[1] < "2027-01-03"),
         JSON.stringify(L(7, "math130.0.5")));
     }
   } finally {

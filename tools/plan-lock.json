@@ -1,0 +1,21 @@
+{
+ "_note": "Locked by the owner, 1 Jan 2027. Resets are blocked: see CLAUDE.md and tools/plan-lock.js.",
+ "plan": {
+  "START_DATE": "2026-10-16",
+  "REST_DOW": 6,
+  "PLAN_V2_FROM": "2026-11-22",
+  "V3_MATH_FROM": "2026-11-05",
+  "PLAN_V3_FROM": "2026-11-30",
+  "V3_START": "2027-01-03",
+  "CARRIED": "2027-01-02 cs100.0.5",
+  "GATE_MONTHS": "2/4/5/4/9",
+  "PLAN_DAYS": 730,
+  "FINAL_DAY": "2029-02-13",
+  "LAST_LECTURE": "2027-07-21",
+  "LECTURES": 668,
+  "DAYS_SHA256": "8f120b3f7bd356747468676e4005992c00eeb70653fbb84e29383225adad2b9b"
+ },
+ "history": [
+  "1 Jan 2027, T-093: the lock is created with the tenth and last restart (Sun 3 Jan 2027)."
+ ]
+}

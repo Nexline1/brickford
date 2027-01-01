@@ -3538,6 +3538,7 @@ ok(uncovered.length === pBase.uncovered, "T-067 practice ratchet: " + uncovered.
 // From 18 Dec the 14-day window holds 17 core maths lectures (20 Dec-1 Jan), every one of which must have
 // items. That is not a loosening: the window asserts more lectures than it did before, and the >= 10 floor
 // below still fails a vacuous window.
+// T-093: to 2027-01-03, the same way: the restart moved to Sun 3 Jan and everything before it is paused.
 const P_CLOCK = pBase.clock;
 const pWindow = [];
 if (APP_T) for (let d = P_CLOCK; d <= addDaysP(P_CLOCK, 14); d = addDaysP(d, 1))

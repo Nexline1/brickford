@@ -1501,6 +1501,9 @@ async function scenario(browser, now, state, tz) {
     const doneAt = {}, firstAt = {};
     app.days.forEach(r => r.items.forEach(i => { if (i.track !== "Build" || /^ai200\.(0\.\d+|1\.[0-4])$/.test(i.key)) doneAt[i.key] = [-1, 0]; }));
     ["ai200.0.0", "ai200.0.1", "ai200.0.2", "ai200.0.3", "ai200.1.0", "ai200.1.1", "ai200.1.2", "ai200.1.3", "ai200.1.4"].forEach(k => { doneAt[k] = [-1, 0]; });
+    // T-093: cs100.0.5 was watched on 8 Dec and is not packed again, so it is met on the last day before the restart
+    // (Fri 1 Jan), not before: a lecture needing it that landed earlier would still fail. Only part 1/2 is on a v2 day.
+    doneAt["cs100.0.5"] = [app.dates.indexOf("2027-01-01"), 0];
     const order = { Theory: [], Build: [] };
     app.v2.forEach(r => r.items.filter(i => i.track !== "Publish").forEach((i, pos) => {
       if (!(i.spanN > 1) || i.dayN === 1) { firstAt[i.key] = [r.d, pos]; order[i.track].push(i.key); }
@@ -1653,9 +1656,12 @@ async function scenario(browser, now, state, tz) {
   // same lectures in the same order; the packing starts at Fri 18 Dec (V3_START) and 30 Nov-17 Dec is paused.
   // The v3 loops below run from V3_START; the lines' own checks still build from V3_DAY. Plants:
   // loop/specs/T-090-restart-dec18/plants.sh.
+  // T-093 (owner, 1 Jan 2027, reset ten and the last): the restart moved from Fri 18 Dec to Sun 3 Jan, so every
+  // day literal below moved with it. cs100.0.5 (Unit Tests, really watched on 8 Dec) is not packed again: the
+  // calendar shows it on Sat 2 Jan (CARRIED), and nothing else reads that. Plants: loop/specs/T-093-restart-jan3/plants.sh.
   {
     const FLOOR = 150, CAP = 180, CEIL = 240, V3_DAY = "2026-11-30", MATH_FROM = "2026-11-05", FIRST_MATH = "math130.0.5";
-    const V3_START = "2026-12-18", FIRST_MATH_DAY = "2026-12-20";
+    const V3_START = "2027-01-03", FIRST_MATH_DAY = "2027-01-03", CARRIED_KEY = "cs100.0.5", CARRIED_DAY = "2027-01-02";
     const PD = require("./plan-dates.js");
     const { ctx, page, errors } = await scenario(browser, "2026-11-29", null);
     const P = await page.evaluate(() => {
@@ -1685,12 +1691,13 @@ async function scenario(browser, now, state, tz) {
     let firstMathAt = -1;
     for (let d = startIdx; d <= lastDay && firstMathAt < 0; d++) if (real(d).some(i => i.track === "Theory")) firstMathAt = d;
     const first30 = firstMathAt < 0 ? [] : real(firstMathAt).filter(i => i.track === "Theory").map(i => i.key);
-    check("T-084 / T-090: Plan v3's lines start Mon " + V3_DAY + ", its packing Fri " + V3_START + ", and its first maths (" + FIRST_MATH_DAY + ") opens with " + FIRST_MATH + " (Monty Hall, Simpson's Paradox)",
+    check("T-084 / T-090: Plan v3's lines start Mon " + V3_DAY + ", its packing Sun " + V3_START + ", and its first maths (" + FIRST_MATH_DAY + ") opens with " + FIRST_MATH + " (Monty Hall, Simpson's Paradox)",
       P.v3Idx === v3Idx && P.mathIdx === mathIdx && P.startIdx === startIdx && P.hookStart === startIdx && P.dates[firstMathAt] === FIRST_MATH_DAY && first30[0] === FIRST_MATH,
       "v3 at study index " + P.v3Idx + " (" + P.dates[P.v3Idx] + "), packed from " + P.hookStart + " (" + P.dates[P.hookStart] + "), first maths " + P.dates[firstMathAt] + ": " + first30.join(", "));
-    // T-090: the restart day, as the owner was told at the stop (Fri, so no Storytelling: the day packs AI / Build).
-    check("T-090: Fri " + V3_START + " carries cs100.0.5, cs100.0.6, cs100.2.1 (Unit Tests, File I/O, Transformers)",
-      real(startIdx).map(i => i.key).join(" ") === "cs100.0.5 cs100.0.6 cs100.2.1", real(startIdx).map(i => i.key).join(" ") || "nothing");
+    // T-093: the first two days, as the owner was told at the stop.
+    check("T-093: Sun " + V3_START + " carries math130.0.5, cs100.0.6, spch100.4.5 (Monty Hall, File I/O, Rookie to natural) and Mon 4 Jan math110.1.3, math120.1.2, cs100.2.1, spch100.4.6",
+      real(startIdx).map(i => i.key).join(" ") === "math130.0.5 cs100.0.6 spch100.4.5" && real(startIdx + 1).map(i => i.key).join(" ") === "math110.1.3 math120.1.2 cs100.2.1 spch100.4.6",
+      real(startIdx).map(i => i.key).join(" ") + " | " + real(startIdx + 1).map(i => i.key).join(" "));
     // T-090: the paused window. Every day PLAN_V3_FROM..V3_START schedules nothing (not even Frontier), and is
     // not a rest day unless it is a Saturday (the clock is 29 Nov, so each reads upcoming).
     {
@@ -1700,8 +1707,8 @@ async function scenario(browser, now, state, tz) {
         if (P.now[i].length) bad.push(P.dates[i] + " schedules " + P.now[i].map(x => x.key).join(" "));
         if (P.pausedStatus[P.dates[i]] === "rest") bad.push(P.dates[i] + " reads rest");
       }
-      check("T-090: every study day " + V3_DAY + " .. 17 Dec schedules nothing (no lecture, no Frontier item) and none reads rest",
-        bad.length === 0 && startIdx - v3Idx === 16 && Object.keys(P.pausedStatus).length === 16,
+      check("T-090: every study day " + V3_DAY + " .. 1 Jan schedules nothing (no lecture, no Frontier item) and none reads rest",
+        bad.length === 0 && startIdx - v3Idx === 29 && Object.keys(P.pausedStatus).length === 29,
         bad.length ? bad.slice(0, 4).join("; ") : (startIdx - v3Idx) + " paused study days, statuses " + [...new Set(Object.values(P.pausedStatus))].join("/"));
     }
     // (2) the floor and the cap, every v3 study day to the last lecture
@@ -1741,6 +1748,9 @@ async function scenario(browser, now, state, tz) {
       while (rest.length) { let i = rest.findIndex(k => needOf(k).every(n => !inL.has(n) || done.has(n))); if (i < 0) i = 0; const k = rest.splice(i, 1)[0]; done.add(k); out.push(k); }
       want[t] = out;
     });
+    // T-093: the one lecture the restart does not pack again, written here and not read from app.js.
+    const wantAll = want.Build.length;
+    want.Build = want.Build.filter(k => k !== CARRIED_KEY);
     const got = { Theory: [], Build: [], Publish: [] }, parts = {}, firstAt = {}, lastAt = {};
     for (let d = startIdx; d <= lastDay; d++) real(d).forEach((i, pos) => {
       if (!got[i.track]) return;
@@ -1749,8 +1759,8 @@ async function scenario(browser, now, state, tz) {
       if (!(i.spanN > 1) || i.dayN === i.spanN) lastAt[i.key] = [d, pos, i.track];
     });
     const seqBad = Object.keys(want).filter(t => JSON.stringify(want[t]) !== JSON.stringify(got[t]));
-    check("T-084 / T-090: each line's v3 sequence (packed from " + V3_START + ") is its v2 order from the 30 Nov start (maths from " + FIRST_MATH + "), sorted only so no lecture precedes an in-line need: nothing dropped, nothing added",
-      seqBad.length === 0 && want.Theory[0] === FIRST_MATH && want.Theory.length > 200 && want.Build.length > 100 && want.Publish.length > 50,
+    check("T-084 / T-090: each line's v3 sequence (packed from " + V3_START + ") is its v2 order from the 30 Nov start (maths from " + FIRST_MATH + "), sorted only so no lecture precedes an in-line need: nothing dropped but " + CARRIED_KEY + " (already watched, shown on " + CARRIED_DAY + "), nothing added",
+      seqBad.length === 0 && wantAll === want.Build.length + 1 && want.Theory.length === 297 && want.Build.length === 150 && want.Publish.length === 140 && want.Theory[0] === FIRST_MATH && want.Theory.length > 200 && want.Build.length > 100 && want.Publish.length > 50,
       seqBad.length ? seqBad.map(t => { const i = want[t].findIndex((k, j) => k !== got[t][j]); return t + " differs at " + i + ": want " + want[t][i] + ", got " + got[t][i]; }).join("; ")
         : "maths " + got.Theory.length + " from " + got.Theory[0] + ", AI / Build " + got.Build.length + " from " + got.Build[0] + ", Storytelling " + got.Publish.length + " from " + got.Publish[0]);
     const dup = Object.keys(parts).filter(k => { const ps = parts[k]; if (ps.length === 1) return !!(ps[0][2] > 1) && ps[0][2] !== 1; const n = ps[0][2]; return !(n === ps.length && ps.every((p, j) => p[1] === j + 1 && p[2] === n && (!j || p[0] > ps[j - 1][0]))); });
@@ -1782,7 +1792,7 @@ async function scenario(browser, now, state, tz) {
         (function () { let n = 0; for (let d = mathIdx; d < v3Idx; d++) n += P.v1[d].filter(i => i.track === "Theory" && !i.pseudo).length; return n; })() + " maths items v1 / v2 had there (v2's own counted on its days by the v2 simulation)");
     // (5) the app equals plan-dates.js's v3 simulation, day by day
     const v3sim = PD.simulateV3({ days: P.v1.slice(0, 1094).map((xs, d) => ({ d, iso: P.dates[d], items: xs.filter(i => !i.pseudo).map(i => ({ key: i.key, track: i.track })) })),
-      dates: P.dates, cutIdx: P.cutIdx, v3Idx: P.v3Idx, mathIdx: P.mathIdx, startIdx }, sim, P.V3);
+      dates: P.dates, cutIdx: P.cutIdx, v3Idx: P.v3Idx, mathIdx: P.mathIdx, startIdx, carried: { key: CARRIED_KEY } }, sim, P.V3);
     const simBad = [];
     const simLast = v3sim.schedule[v3sim.schedule.length - 1].d;
     for (let d = v3Idx; d <= Math.max(simLast, lastDay); d++) {   // from the cutover: the paused days must be empty in both
@@ -1819,25 +1829,25 @@ async function scenario(browser, now, state, tz) {
     }
     // (7) owed in v3: a maths date frozen on 5-29 Nov (as the owner's device has them, T-074) is not trusted,
     // so Monty Hall is due on its v3 day; nothing owed is maths due 5-29 Nov; a Saturday owes nothing new.
-    // T-090: v3 is packed from 18 Dec, so Monty Hall is due Sun 20 Dec and LU (math110.1.3) Mon 21 Dec; the
-    // scenario days moved from 1 / 4-6 Dec (now paused) to Tue 22 Dec and Fri 25 - Sun 27 Dec.
+    // T-093: v3 is packed from Sun 3 Jan, so Monty Hall is due that day and LU (math110.1.3) Mon 4 Jan; the
+    // scenario days keep their shape: a Tuesday two study days on, then the week's Fri - Sun (8 - 10 Jan).
     {
       const MH_DAY = FIRST_MATH_DAY, LU_DAY = P.dates[(function () { for (let d = startIdx; d <= lastDay; d++) if (real(d).some(i => i.key === "math110.1.3")) return d; return -1; })()];
       const lessons = { "math130.0.5": { scheduledFor: MATH_FROM }, "math110.1.3": { scheduledFor: "2026-11-06" } };
       const at = {};
-      for (const day of ["2026-12-22", "2026-12-25", "2026-12-26", "2026-12-27"]) {
+      for (const day of ["2027-01-05", "2027-01-08", "2027-01-09", "2027-01-10"]) {
         const sc = await scenario(browser, day, { studyDays: [START], lessons });
-        at[day] = await sc.page.evaluate(() => { const T = window.__brickfordTest; return { owed: T.owedList(), n: T.backlogCount(), sat: T.dayStatus("2026-12-26"), satSched: T.scheduledFor("2026-12-26").length }; });
+        at[day] = await sc.page.evaluate(() => { const T = window.__brickfordTest; return { owed: T.owedList(), n: T.backlogCount(), sat: T.dayStatus("2027-01-09"), satSched: T.scheduledFor("2027-01-09").length }; });
         at[day].errors = sc.errors;
         await sc.ctx.close();
       }
-      const tue = at["2026-12-22"], mh = tue.owed.find(e => e.k === FIRST_MATH), lu = tue.owed.find(e => e.k === "math110.1.3");
+      const tue = at["2027-01-05"], mh = tue.owed.find(e => e.k === FIRST_MATH), lu = tue.owed.find(e => e.k === "math110.1.3");
       const mathWin = [].concat(...Object.values(at).map(a => a.owed.filter(e => /^(math|phys)/.test(e.k) && e.due >= MATH_FROM && e.due < V3_START)));
-      check("T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 22 Dec, " + FIRST_MATH + " is due " + MH_DAY + " and 2 days late, LU due " + LU_DAY + ", and nothing owed is maths due 5 Nov-17 Dec",
-        mh && mh.due === MH_DAY && mh.late === 2 && lu && lu.due === LU_DAY && LU_DAY === "2026-12-21" && mathWin.length === 0,
+      check("T-084: a maths date frozen on 5-29 Nov is not trusted: on Tue 5 Jan, " + FIRST_MATH + " is due " + MH_DAY + " and 2 days late, LU due " + LU_DAY + ", and nothing owed is maths due 5 Nov-1 Jan",
+        mh && mh.due === MH_DAY && mh.late === 2 && lu && lu.due === LU_DAY && LU_DAY === "2027-01-04" && mathWin.length === 0,
         (mh ? FIRST_MATH + " due " + mh.due + " late " + mh.late : FIRST_MATH + " not owed") + "; " + (lu ? "math110.1.3 due " + lu.due : "math110.1.3 not owed") + "; maths owed 5-29 Nov: " + (mathWin.map(e => e.k + "@" + e.due).join(" ") || "none"));
-      const fri = at["2026-12-25"], sat = at["2026-12-26"], sun = at["2026-12-27"];
-      const satKeys = sat.owed.map(e => e.k).join(" "), sunOld = sun.owed.filter(e => e.due < "2026-12-27").map(e => e.k).join(" ");
+      const fri = at["2027-01-08"], sat = at["2027-01-09"], sun = at["2027-01-10"];
+      const satKeys = sat.owed.map(e => e.k).join(" "), sunOld = sun.owed.filter(e => e.due < "2027-01-10").map(e => e.k).join(" ");
       check("T-084: in v3 a Saturday schedules nothing, reads rest, and owes nothing new (its list is Friday's, all late; Sunday's adds only Sunday's own)",
         sat.satSched === 0 && sun.sat === "rest" && satKeys === sunOld && sat.n === sat.owed.length && sun.n === sat.n &&
           fri.owed.filter(e => e.late > 0).length === fri.n && sat.owed.length === fri.owed.length,
@@ -1845,13 +1855,14 @@ async function scenario(browser, now, state, tz) {
       check("no page errors (plan v3 owed)", Object.values(at).every(a => a.errors.length === 0), [].concat(...Object.values(at).map(a => a.errors)).join(" | "));
     }
     // (8) T-090: the paused window owes nothing, and a date frozen inside it (T-074: the owner's device froze
-    // 30 Nov-17 Dec's lectures before the restart) is not trusted. Fixture: Monty Hall frozen on 1 Dec, which
-    // the restart puts on Sun 20 Dec, and LU frozen on 4 Dec; a lecture of 27 Nov (v2, before the window) is
-    // still owed from its own day. Clocks: Thu 10 Dec (paused), Thu 17 Dec (the last paused day), Sun 20 Dec.
+    // its lectures before the restart) is not trusted. Fixture: Monty Hall frozen on 1 Dec, LU on 4 Dec, and
+    // (T-093, the days T-090 had packed) math120.1.2 on 22 Dec; the restart puts them on 3 and 4 Jan. A lecture of
+    // 27 Nov (v2, before the window) is still owed from its own day. Clocks: Thu 10 Dec (paused), Fri 1 Jan (the
+    // last paused day), Sun 3 Jan (the restart) and Mon 4 Jan.
     {
-      const lessons = { "math130.0.5": { scheduledFor: "2026-12-01" }, "math110.1.3": { scheduledFor: "2026-12-04" }, "cs100.2.0": { scheduledFor: "2026-11-27" } };
+      const lessons = { "math130.0.5": { scheduledFor: "2026-12-01" }, "math110.1.3": { scheduledFor: "2026-12-04" }, "math120.1.2": { scheduledFor: "2026-12-22" }, "cs100.2.0": { scheduledFor: "2026-11-27" } };
       const at = {};
-      for (const day of ["2026-12-10", "2026-12-17", "2026-12-20"]) {
+      for (const day of ["2026-12-10", "2027-01-01", "2027-01-03", "2027-01-04"]) {
         const sc = await scenario(browser, day, { studyDays: [START], lessons });
         at[day] = await sc.page.evaluate(() => { const T = window.__brickfordTest, t = new Date().toISOString().slice(0, 10);
           return { owed: T.owedList(), n: T.backlogCount(), today: T.scheduledFor(t).length, status: T.dayStatus(t), paused: T.isPaused(t),
@@ -1860,15 +1871,45 @@ async function scenario(browser, now, state, tz) {
         await sc.ctx.close();
       }
       const inWin = [].concat(...Object.values(at).map(a => a.owed.filter(e => e.due >= V3_DAY && e.due < V3_START).map(e => e.k + "@" + e.due)));
-      const d10 = at["2026-12-10"], d17 = at["2026-12-17"], d20 = at["2026-12-20"];
+      const d10 = at["2026-12-10"], d17 = at["2027-01-01"], d20 = at["2027-01-03"], d4 = at["2027-01-04"];
+      const dv = d4.owed.find(e => e.k === "math120.1.2");
       const mh = d20.owed.find(e => e.k === FIRST_MATH), old = d10.owed.find(e => e.k === "cs100.2.0");
       check("T-090: on a paused day nothing is scheduled, today reads \"today\" (not rest) and a past paused day reads by its activity (missed), and nothing owed is due in the window",
         d10.today === 0 && d10.status === "today" && d10.paused && d17.today === 0 && d17.paused && d10.past === "missed" && d10.pastSched === 0 &&
           inWin.length === 0 && !d10.owed.some(e => e.k === FIRST_MATH || e.k === "math110.1.3") && !!old && old.due === "2026-11-27",
         "10 Dec: " + d10.today + " scheduled, " + d10.status + ", 1 Dec " + d10.past + "; owed in window: " + (inWin.join(" ") || "none") + "; cs100.2.0 " + (old ? "due " + old.due : "not owed"));
-      check("T-090: a lecture frozen on 1 Dec (paused) that the restart puts on Sun 20 Dec is due 20 Dec and 0 days late on 20 Dec",
-        !!mh && mh.due === FIRST_MATH_DAY && mh.late === 0 && !d20.owed.some(e => e.k === "math110.1.3"),
-        mh ? FIRST_MATH + " due " + mh.due + " late " + mh.late : FIRST_MATH + " not owed on 20 Dec");
+      check("T-090 / T-093: a lecture frozen on 1 Dec or 22 Dec (paused) is due on its restarted day and 0 days late on it (Monty Hall Sun 3 Jan, Derivatives Mon 4 Jan)",
+        !!mh && mh.due === FIRST_MATH_DAY && mh.late === 0 && !d20.owed.some(e => e.k === "math110.1.3") && !!dv && dv.due === "2027-01-04" && dv.late === 0,
+        (mh ? FIRST_MATH + " due " + mh.due + " late " + mh.late : FIRST_MATH + " not owed on 3 Jan") + "; " + (dv ? "math120.1.2 due " + dv.due + " late " + dv.late : "math120.1.2 not owed on 4 Jan"));
+      // (9) T-093: the carried lecture. Watched, it shows on Sat 2 Jan and nowhere else; that Saturday stays a rest
+      // day that schedules, owes and counts nothing; not watched, it shows nothing. It is packed on no v3 day, its v2
+      // day (29 Nov) is unchanged, and the plan's total is still 668.
+      {
+        const W = { "cs100.0.5": { done: true, doneAt: "2026-12-08", notes: "", checks: [] } }, res = {};
+        for (const [name, ls] of [["watched", W], ["not", {}]]) for (const day of ["2027-01-01", CARRIED_DAY, V3_START]) {
+          const sc = await scenario(browser, day, { studyDays: ["2026-11-27"], lessons: ls });
+          res[name + day] = await sc.page.evaluate(([c, s]) => { const T = window.__brickfordTest, t = new Date().toISOString().slice(0, 10);
+            return { on: T.carriedOn(c), other: [T.carriedOn("2027-01-01"), T.carriedOn(s), T.carriedOn("2026-12-26")].filter(Boolean).length, sched: T.scheduledFor(c).length, status: T.dayStatus(c), streak: T.streak(),
+              owedIt: T.owedList().some(e => e.k === "cs100.0.5" && e.due >= "2026-11-30"), today: T.scheduledFor(t).length, of: T.planProgress().of,
+              v2: T.scheduledFor("2026-11-29").some(i => i.cid + "." + i.ui + "." + i.li === "cs100.0.5") }; }, [CARRIED_DAY, V3_START]);
+          res[name + day].errors = sc.errors; await sc.ctx.close();
+        }
+        const all = Object.values(res), w = Object.keys(res).filter(k => /^w/.test(k)).map(k => res[k]), nt = Object.keys(res).filter(k => /^n/.test(k)).map(k => res[k]);
+        check("T-093: " + CARRIED_KEY + " shows on Sat " + CARRIED_DAY + " when it is watched and not otherwise, and on no other day (clocks 1, 2 and 3 Jan)",
+          w.every(r => r.on === CARRIED_KEY && r.other === 0) && nt.every(r => r.on === null && r.other === 0), JSON.stringify(all.map(r => [r.on, r.other])));
+        check("T-093: that Saturday is still a rest day: nothing scheduled, status rest, no streak, not owed again; 1 and 2 Jan schedule nothing and 3 Jan three lectures; the plan still counts 668",
+          all.every(r => r.sched === 0 && r.status === "rest" && r.streak === 0 && !r.owedIt && r.of === 668 && r.v2) && ["watched", "not"].every(n => res[n + "2027-01-01"].today === 0 && res[n + CARRIED_DAY].today === 0 && res[n + V3_START].today === 3) &&
+            !Object.keys(parts).includes(CARRIED_KEY), JSON.stringify(all.map(r => [r.sched, r.status, r.streak, r.owedIt, r.today, r.of, r.v2])));
+        check("no page errors (T-093 carried)", all.every(r => r.errors.length === 0), [].concat(...all.map(r => r.errors)).join(" | "));
+      }
+      // (10) T-093: the lock. The owner blocked every further reset; the plan may not differ from tools/plan-lock.json.
+      {
+        const LOCK = require("./plan-lock.js");
+        const sc = await scenario(browser, LOCK.CLOCK, null), d = LOCK.diff(LOCK.seal(await sc.page.evaluate(LOCK.facts)));
+        await sc.ctx.close();
+        check("T-093: the plan is as locked (tools/plan-lock.json): the start, the cutovers, the restart, the gates, the final day and every day's lectures. Resets are blocked: CLAUDE.md",
+          d.length === 0, d.join("; "));
+      }
       check("no page errors (T-090 paused)", Object.values(at).every(a => a.errors.length === 0), [].concat(...Object.values(at).map(a => a.errors)).join(" | "));
     }
   }

@@ -91,7 +91,7 @@ class _ProofScreenState extends State<ProofScreen> {
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(14.w),
-              decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+              decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
               child: SelectableText(head, key: const ValueKey('proof-head'), style: body(12.5, color: Tokens.ink, weight: FontWeight.w600).copyWith(fontFamily: 'monospace', letterSpacing: 0.2)),
             ),
             SizedBox(height: 10.h),

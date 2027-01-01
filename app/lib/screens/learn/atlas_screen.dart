@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../engine/learn.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
@@ -94,7 +95,7 @@ class _Route extends StatelessWidget {
     return Container(
       key: const ValueKey('atlas-route'),
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-      decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+      decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
       child: Column(children: rows),
     );
   }
@@ -128,7 +129,7 @@ class _NodeRow extends StatelessWidget {
                 n.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: body(14.5, color: lit ? Colors.white : Tokens.onMidnight2, weight: n.cur ? FontWeight.w800 : FontWeight.w600),
+                style: body(14.5, color: lit ? Tokens.onMidnight : Tokens.onMidnight2, weight: n.cur ? FontWeight.w800 : FontWeight.w600),
               ),
             ),
             Text(n.when, style: body(12.5, color: Tokens.onMidnight2, weight: FontWeight.w600)),
@@ -150,13 +151,13 @@ class _PinRow extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-        decoration: BoxDecoration(color: Tokens.navyFillOnDark, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: Tokens.navyFillOnDark, borderRadius: BorderRadius.circular(Tokens.radius)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.place_outlined, size: 15, color: Colors.white),
+            const Icon(Icons.place_outlined, size: 15, color: Tokens.onMidnight),
             SizedBox(width: 6.w),
-            Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(12.5, color: Colors.white, weight: FontWeight.w700))),
+            Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: body(12.5, color: Tokens.onMidnight, weight: FontWeight.w700))),
           ],
         ),
       ),
@@ -176,9 +177,8 @@ class _NextGateCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 4.h),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tokens.cardRadius),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Tokens.accentWash]),
-        border: Border.all(color: Tokens.hairline),
+        color: Tokens.fieldFill,
+        border: Border.all(color: Tokens.ruleGold),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +187,8 @@ class _NextGateCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'GATE ${g.k} / ${g.of}',
+                  romanize('GATE ${g.k} OF ${g.of}'),
+                  semanticsLabel: 'Gate ${g.k} of ${g.of}',
                   style: body(11.5, color: Tokens.goldInk, weight: FontWeight.w800).copyWith(letterSpacing: 0.8),
                 ),
               ),
@@ -206,7 +207,7 @@ class _NextGateCard extends StatelessWidget {
               for (final r in g.reqs)
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Tokens.hairline)),
+                  decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius), border: Border.all(color: Tokens.hairline)),
                   child: Text(r, style: body(12, color: Tokens.ink2, weight: FontWeight.w600)),
                 ),
             ],

@@ -52,7 +52,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
       final yes = await showDialog<bool>(
         context: context,
         builder: (_) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: Tokens.fieldFill,
           title: Text('Add a third client?', style: body(17, weight: FontWeight.w700)),
           content: Text('The cap is 2 clients. The cap protects the Deep Track. Add anyway?', style: body(14, color: Tokens.ink2, height: 1.4)),
           actions: [
@@ -113,9 +113,8 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
       key: ValueKey('niche-card-${n['id']}'),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tokens.cardRadius),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Tokens.accentWash]),
-        border: Border.all(color: Tokens.hairline),
+        color: Tokens.fieldFill,
+        border: Border.all(color: Tokens.ruleGold),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,7 +165,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
           for (var i = 0; i < entries.length; i++)
             ItemBlock(
               key: ValueKey('entry-$i'),
-              leading: const LeadTile(icon: Icons.south_west, color: Colors.white, fg: Tokens.done),
+              leading: const LeadTile(icon: Icons.south_west, fg: Tokens.done),
               title: entries[i].amount,
               subtitle: entries[i].note.isEmpty ? null : entries[i].note,
               meta: entries[i].date,
@@ -209,7 +208,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
             nicheCard(locked, recommended: false),
             SizedBox(height: 10.h),
             for (var i = 0; i < firstMoves.length; i++)
-              ItemBlock(key: ValueKey('move-$i'), leading: LeadTile(text: '${i + 1}', color: Colors.white), title: firstMoves[i]),
+              ItemBlock(key: ValueKey('move-$i'), leading: LeadTile(text: '${i + 1}'), title: firstMoves[i]),
           ] else if (pick != null) ...[
             nicheCard(pick, recommended: true),
             SizedBox(height: 10.h),
@@ -217,7 +216,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
               if (n != pick)
                 ItemBlock(
                   key: ValueKey('niche-${n['id']}'),
-                  leading: const LeadTile(icon: Icons.lock_open_rounded, color: Colors.white),
+                  leading: const LeadTile(icon: Icons.lock_open_rounded),
                   title: '${n['name']}',
                   subtitle: '${n['pricing']}',
                   onTap: () => m.lockNiche('${n['id']}'),

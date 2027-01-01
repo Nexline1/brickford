@@ -41,7 +41,7 @@ class RecordScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Tokens.fieldFill,
         title: Text('Reset the streak to zero?', style: body(17, weight: FontWeight.w700)),
         content: Text(
           'The counter starts again from today. Every sealed day stays in the record: the heatmap, the day count and the chain are untouched.',
@@ -103,7 +103,7 @@ class RecordScreen extends StatelessWidget {
             e.sealedToday
                 ? const ItemBlock(
                     key: ValueKey('record-sealed'),
-                    leading: LeadTile(icon: Icons.check, color: Tokens.done, fg: Colors.white),
+                    leading: LeadTile(icon: Icons.check, color: Tokens.done, fg: Tokens.onAccent),
                     title: 'Sealed',
                   )
                 : PillButton(key: const ValueKey('record-seal'), id: 'record-seal', label: 'Seal today', icon: Icons.task_alt, onPressed: () => m.sealDay()),
@@ -111,7 +111,7 @@ class RecordScreen extends StatelessWidget {
           Container(
             key: const ValueKey('record-heat'),
             padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: HeatmapGrid(e, onTap: (iso) => showDaySheet(context, iso)),
           ),
           const SheetLabel(Icons.link, 'Seals'),
@@ -199,7 +199,7 @@ class _Seal extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
       decoration: BoxDecoration(
         color: gold ? Tokens.gold : Tokens.fieldFill,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Tokens.radius),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -245,7 +245,7 @@ class HeatmapGrid extends StatelessWidget {
                       final color = lvl == -1
                           ? Colors.transparent
                           : lvl == -2
-                          ? Colors.white
+                          ? Tokens.sheet
                           : Color.lerp(Tokens.track, Tokens.accent, levels[lvl])!;
                       return Semantics(
                         identifier: lvl >= 0 ? 'heat-$iso-$lvl' : null,
@@ -257,7 +257,7 @@ class HeatmapGrid extends StatelessWidget {
                             height: cell,
                             decoration: BoxDecoration(
                               color: color,
-                              borderRadius: BorderRadius.circular(2.5),
+                              borderRadius: BorderRadius.circular(Tokens.radius),
                               border: iso == today ? Border.all(color: Tokens.ink, width: 1.2) : null,
                             ),
                           ),

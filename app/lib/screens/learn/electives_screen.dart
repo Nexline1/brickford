@@ -8,13 +8,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../engine/learn.dart';
 import '../../state/app_model.dart';
 import '../../state/open_url.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
 import '../../widgets/pill_button.dart';
 import '../../widgets/sheet_scaffold.dart';
 
-String phaseText(Object? phase) => phase is num ? 'Phase ${phase.toInt()}' : 'Any';
+String phaseText(Object? phase) => phase is num ? romanize('Phase ${phase.toInt()}') : 'Any';
 
 class ElectivesScreen extends StatelessWidget {
   const ElectivesScreen({super.key});
@@ -62,9 +63,9 @@ class _Row extends StatelessWidget {
     final id = '${x['id']}';
     final st = m.engine.electiveStatus(id);
     final (IconData icon, Color bg, Color fg, String label) = switch (st) {
-      'done' => (Icons.check_rounded, Tokens.done, Colors.white, 'done'),
-      'planned' => (Icons.event_available_outlined, Tokens.accent, Colors.white, 'planned'),
-      _ => (Icons.add_rounded, Colors.white, Tokens.ink2, 'not planned'),
+      'done' => (Icons.check_rounded, Tokens.done, Tokens.onAccent, 'done'),
+      'planned' => (Icons.event_available_outlined, Tokens.accent, Tokens.onAccent, 'planned'),
+      _ => (Icons.add_rounded, Tokens.fieldFill, Tokens.ink2, 'not planned'),
     };
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
@@ -93,7 +94,7 @@ class _Row extends StatelessWidget {
                       child: Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: st == null ? Border.all(color: Tokens.hairline) : null),
+                        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tokens.radius), border: st == null ? Border.all(color: Tokens.hairline) : null),
                         child: Icon(icon, size: 22, color: fg),
                       ),
                     ),

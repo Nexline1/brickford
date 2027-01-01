@@ -57,8 +57,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               return ItemBlock(
                 key: ValueKey('revision-$n'),
                 id: 'revision-$n',
-                leading: LeadTile(text: 'W$n', color: Colors.white),
+                leading: LeadTile(text: '$n'),
                 title: 'Week $n',
+                numerals: true,
                 subtitle: shortRange(rw.from, rw.to),
                 meta: '${e.revisionLectures(n)} lectures',
                 onTap: () => openUrl(revisionUrl(n)),

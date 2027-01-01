@@ -36,7 +36,7 @@ class MethodScreen extends StatelessWidget {
           SheetLabel(Icons.show_chart_rounded, 'Why watching fades'),
           Container(
             padding: EdgeInsets.fromLTRB(12.w, 14.h, 12.w, 10.h),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: Column(
               children: [
                 LayoutBuilder(
@@ -71,7 +71,7 @@ class MethodScreen extends StatelessWidget {
           SheetLabel(Icons.replay_rounded, 'Then it comes back'),
           Container(
             padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 12.w),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: Column(
               children: [
                 Row(
@@ -97,7 +97,7 @@ class MethodScreen extends StatelessWidget {
           SheetLabel(Icons.compare_arrows_rounded, 'Two different numbers'),
           Container(
             padding: EdgeInsets.all(14.w),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -130,7 +130,7 @@ class _Bar extends StatelessWidget {
       ),
       SizedBox(height: 4.h),
       ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Tokens.radius),
         child: LinearProgressIndicator(value: value, minHeight: 6, backgroundColor: Tokens.track, valueColor: AlwaysStoppedAnimation(color)),
       ),
     ],

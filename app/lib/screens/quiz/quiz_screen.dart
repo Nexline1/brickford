@@ -250,7 +250,7 @@ class _QuizScreenState extends State<QuizScreen> {
           Container(
             margin: EdgeInsets.only(bottom: 10.h),
             padding: EdgeInsets.all(14.w),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:app/main.dart';
 import 'package:app/state/app_model.dart';
+import 'package:app/theme/theme.dart';
 import 'package:app/theme/tokens.dart';
 import 'package:app/widgets/crest.dart';
 import 'package:app/widgets/pill_button.dart';
@@ -39,32 +40,63 @@ Future<void> pumpHome(WidgetTester tester) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('the palette: midnight, white, crest gold, navy; text pairs clear 4.5:1, glyphs 3:1', () {
-    expect(Tokens.midnight, const Color(0xFF12141C));
-    expect(Tokens.sheet, Colors.white);
+  // T-092 (owner, 1 Jan 2027): the Old University palette replaces T-064's (midnight #12141C, a white sheet, navy
+  // #1E4F8F). Every pair is measured on the surface it is really drawn on: paper, leaf or chosen fill; the leather.
+  test('the palette: navy leather, cream paper, gold; text pairs clear 4.5:1, glyphs and rules 3:1', () {
+    expect(Tokens.midnight, const Color(0xFF0D1C36));
+    expect(Tokens.sheet, const Color(0xFFF3EAD6));
+    expect(Tokens.fieldFill, const Color(0xFFFBF5E6));
     expect(Tokens.gold, const Color(0xFFC89B60));
-    expect(Tokens.accent, const Color(0xFF1E4F8F));
+    expect(Tokens.accent, const Color(0xFF17345F));
     expect(Tokens.primary, Tokens.accent);
-    // Text.
-    expect(contrast(Colors.white, Tokens.primary), greaterThanOrEqualTo(4.5)); // the filled pill's label
-    expect(contrast(Tokens.accent, Colors.white), greaterThanOrEqualTo(4.5)); // navy text on the sheet
-    expect(contrast(Tokens.accent, Tokens.accentWash), greaterThanOrEqualTo(4.5)); // the selected tab
-    expect(contrast(Tokens.gold, Tokens.midnight), greaterThanOrEqualTo(4.5)); // gold on the canvas
-    expect(contrast(Tokens.goldHi, Tokens.midnight), greaterThanOrEqualTo(4.5));
-    expect(contrast(Tokens.navyOnDark, Tokens.midnight), greaterThanOrEqualTo(4.5));
-    expect(contrast(Colors.white, Tokens.navyFillOnDark), greaterThanOrEqualTo(4.5));
-    expect(contrast(Colors.white, Tokens.badge), greaterThanOrEqualTo(4.5));
-    expect(contrast(Tokens.gold, Tokens.badge), greaterThanOrEqualTo(4.5));
-    expect(contrast(Tokens.goldInk, Colors.white), greaterThanOrEqualTo(4.5));
-    expect(contrast(Tokens.espresso, Tokens.gold), greaterThanOrEqualTo(4.5));
-    expect(contrast(Colors.white, Tokens.done), greaterThanOrEqualTo(4.5)); // the Watched pill
-    expect(contrast(Tokens.ink2, Colors.white), greaterThanOrEqualTo(4.5));
-    expect(contrast(Tokens.onMidnight2, Tokens.midnight), greaterThanOrEqualTo(4.5));
-    // Glyphs (non-text, 3:1).
-    for (final c in [Tokens.done, Tokens.missed, Tokens.ringOpen, Tokens.half, Tokens.goldInk]) {
-      expect(contrast(c, Colors.white), greaterThanOrEqualTo(3), reason: '$c on white');
+    for (final paper in [Tokens.sheet, Tokens.fieldFill, Tokens.accentWash]) {
+      for (final ink in [Tokens.ink, Tokens.ink2, Tokens.quiet, Tokens.accent, Tokens.goldInk, Tokens.done, Tokens.missed, Tokens.half]) {
+        expect(contrast(ink, paper), greaterThanOrEqualTo(4.5), reason: '$ink on $paper');
+      }
     }
-    expect(contrast(Tokens.doneOnDark, Tokens.card), greaterThanOrEqualTo(3));
+    for (final cover in [Tokens.midnight, Tokens.badge, Tokens.card]) {
+      for (final ink in [Tokens.onMidnight, Tokens.onMidnight2, Tokens.gold, Tokens.goldHi, Tokens.navyOnDark, Tokens.doneOnDark]) {
+        expect(contrast(ink, cover), greaterThanOrEqualTo(4.5), reason: '$ink on $cover');
+      }
+    }
+    for (final fill in [Tokens.primary, Tokens.done, Tokens.missed, Tokens.navyFillOnDark]) {
+      expect(contrast(Tokens.onAccent, fill), greaterThanOrEqualTo(4.5), reason: 'a label on $fill');
+    }
+    expect(contrast(Tokens.espresso, Tokens.gold), greaterThanOrEqualTo(4.5));
+    for (final paper in [Tokens.sheet, Tokens.fieldFill]) {
+      expect(contrast(Tokens.ringOpen, paper), greaterThanOrEqualTo(3), reason: 'an open ring on $paper');
+      expect(contrast(Tokens.ruleGold, paper), greaterThanOrEqualTo(3), reason: 'a gold rule on $paper');
+    }
+  });
+
+  // T-092: google_fonts matches a bundled file by family and exact weight and fetching is off, so a weight with no
+  // file falls back silently. Every weight body(), display() and caps() can be asked for must come to a bundled file,
+  // and the families before them are gone from the app.
+  test('every type weight the app can ask for is bundled; no Inter or Playfair is left', () {
+    final name = {FontWeight.w400: 'Regular', FontWeight.w600: 'SemiBold', FontWeight.w700: 'Bold'};
+    final spec = File('pubspec.yaml').readAsStringSync();
+    for (final w in FontWeight.values) {
+      for (final f in ['assets/fonts/ebgaramond/EBGaramond-${name[garamondWeight(w)]}.ttf', 'assets/fonts/cinzel/Cinzel-${name[cinzelWeight(w)]}.ttf']) {
+        expect(File(f).existsSync(), isTrue, reason: '$w -> $f');
+        expect(spec, contains('    - ${f.substring(0, f.lastIndexOf('/') + 1)}\n'));
+      }
+    }
+    final old = RegExp(r'GoogleFonts\.(inter|playfair)|PlayfairDisplay-|Inter-(Regular|SemiBold|Bold)');
+    for (final f in [File('pubspec.yaml'), File('web/index.html'), ...Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))]) {
+      expect(old.hasMatch(f.readAsStringSync()), isFalse, reason: f.path);
+    }
+  });
+
+  // T-092: square corners. The only round things are the calendar's marks, the record button, and dots that are data.
+  test('no corner is rounder than 2px and nothing is a pill, a gradient or a shadow', () {
+    final bad = RegExp(r'StadiumBorder|CircleBorder|(Linear|Radial)Gradient\(|BoxShadow\(|circular\((?!Tokens\.(radius|cardRadius|sheetRadius)|sheetRadius|rec )');
+    expect([Tokens.radius, Tokens.cardRadius, Tokens.sheetRadius], [2.0, 2.0, 0.0]);
+    final hits = <String>[
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+        for (final (i, line) in f.readAsLinesSync().indexed)
+          if (!line.trimLeft().startsWith('//') && bad.hasMatch(line)) '${f.path}:${i + 1} ${line.trim()}',
+    ];
+    expect(hits, isEmpty);
   });
 
   test('no stage-1 green is left in lib/ (the old accent, its wash, the orb gradient)', () {
@@ -99,7 +131,7 @@ void main() {
     expect(find.text('BRICKFORD'), findsWidgets);
     final pill = tester.widget<ElevatedButton>(find.descendant(of: find.byType(PillButton).first, matching: find.byType(ElevatedButton)));
     expect(pill.style!.backgroundColor!.resolve({}), Tokens.accent);
-    expect(pill.style!.foregroundColor!.resolve({}), Colors.white);
+    expect(pill.style!.foregroundColor!.resolve({}), Tokens.onAccent);
   });
 
   test('the crest asset is in the bundle and is the size Crest.pixels says (T-087)', () {
@@ -141,7 +173,11 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('#boot .crest-img { display: block; width: 180px; height: auto; }'));
-    expect(html, contains('#boot .est { margin: calc(18px - 0.268px) 0 -0.268px;'));
+    // T-092: a gold rule between them, and Cinzel 11 in the place of Inter 11.22.
+    expect(html, contains('#boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 0.9px); background: #C89B60; }'));
+    expect(html, contains('#boot .est { margin: 0 0 -0.9px; font: 600 11px/15px "Brickford Cinzel"'));
+    expect(html, contains('background: #0D1C36'));
+    expect(html, isNot(contains('gradient(')));
     expect(html, contains('<img class="crest-img" src="assets/assets/brand/crest.webp" width="1110" height="992"'));
     for (final size in const [Size(375, 812), Size(390, 844), Size(430, 932), Size(1280, 800)]) {
       tester.view.physicalSize = size * 2;
@@ -153,65 +189,24 @@ void main() {
       expect(crest.width, closeTo(180, 1e-9), reason: '$size');
       expect(crest.height, closeTo(180 * 992 / 1110, 1e-9), reason: '$size');
       final sub = tester.getRect(find.text('SELF-BUILT UNIVERSITY'));
-      expect(sub.top - crest.bottom, closeTo(18, 1e-9), reason: '$size');
+      expect(sub.top - crest.bottom, closeTo(14 + 1 + 12, 1e-9), reason: '$size');
       final est = tester.widget<Text>(find.text('SELF-BUILT UNIVERSITY')).style!;
-      expect(est.fontFamily, contains('Inter'));
+      expect(est.fontFamily, contains('Cinzel'));
       expect(est.fontWeight, FontWeight.w600);
-      expect(est.fontSize, closeTo(11.22, 1e-9), reason: '$size');
-      expect(est.letterSpacing, closeTo(11.22 * 0.2, 1e-9));
+      expect(est.fontSize, closeTo(11, 1e-9), reason: '$size');
+      expect(est.letterSpacing, closeTo(11 * 0.16, 1e-9));
       expect(est.height, 1.2);
       expect(est.leadingDistribution, TextLeadingDistribution.even);
       expect(tester.renderObject<RenderParagraph>(find.text('SELF-BUILT UNIVERSITY')).textScaler, TextScaler.noScaling, reason: 'at $size');
     }
   });
 
-  // T-086 (owner, 2 Dec 2026): the start screen wears the website's glow — a navy wash from midnight at
-  // the top, a warm gold glow rising from the bottom-left — and the HTML boot (web/index.html #boot) paints
-  // the identical field, so the cross-fade between the two stages shows no jump. The radius is in px
-  // (Flutter's RadialGradient radius is a fraction of the shortest side, so it is divided by it here),
-  // every fade ends in the colour's own alpha 0 (never transparent black), and the stops are identical.
-  test('the glow primitives are the website\'s (platform/css/style.css)', () {
-    expect(Tokens.glowNavy, const Color(0xFF041C3D));
-    expect(Tokens.glowGold, const Color(0xFF372605));
-    final css = File('../platform/css/style.css').readAsStringSync();
-    expect(css, contains('--glow-navy: #041c3d;'));
-    expect(css, contains('--glow-gold: #372605;'));
-    // The boot failure screen's text stays readable on the brightest point of the field (>= 7:1).
-    expect(contrast(const Color(0xFFE6E8EF), Tokens.glowGold), greaterThanOrEqualTo(7));
-    expect(contrast(Colors.white, Tokens.glowGold), greaterThanOrEqualTo(7));
-  });
-
-  testWidgets('the splash: the navy-to-gold field, px for px the HTML boot\'s (T-086)', (tester) async {
-    addTearDown(tester.view.reset);
-    final html = File('web/index.html').readAsStringSync();
-    expect(html, contains('linear-gradient(180deg, #12141C 0px, #041C3D ${glowWashPx.toStringAsFixed(0)}px, rgba(4, 28, 61, 0) ${(glowWashEnd * 100).toStringAsFixed(0)}%)'));
-    expect(html, contains('radial-gradient(circle ${glowRadiusPx.toStringAsFixed(0)}px at 0% 100%, #372605 0%, rgba(55, 38, 5, 0) 100%)'));
-    for (final size in const [Size(375, 812), Size(390, 844), Size(1280, 800)]) {
-      tester.view.physicalSize = size * 2;
-      tester.view.devicePixelRatio = 2;
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(const SplashApp());
-      await tester.pumpAndSettle();
-      final grads = tester.widgetList<DecoratedBox>(find.descendant(of: find.byType(BootGlow), matching: find.byType(DecoratedBox)))
-          .map((d) => (d.decoration as BoxDecoration).gradient).toList();
-      final radial = grads.whereType<RadialGradient>().single, linear = grads.whereType<LinearGradient>().single;
-      expect(tester.getSize(find.byType(BootGlow)), size, reason: 'the field fills the window ($size)');
-      expect(radial.center, Alignment.bottomLeft);
-      expect(radial.radius * size.shortestSide, closeTo(glowRadiusPx, 1e-9), reason: '$size');
-      expect(radial.colors, [Tokens.glowGold, Tokens.glowGold.withAlpha(0)]);
-      expect(radial.stops, [0.0, 1.0]);
-      expect(linear.begin, Alignment.topCenter);
-      expect(linear.end, Alignment.bottomCenter);
-      expect(linear.colors, [Tokens.midnight, Tokens.glowNavy, Tokens.glowNavy.withAlpha(0)]);
-      expect(linear.stops![0], 0.0);
-      expect(linear.stops![1] * size.height, closeTo(glowWashPx, 1e-9), reason: '$size');
-      expect(linear.stops![2], glowWashEnd);
-      // CSS paints its first background-image on top: the wash over the glow.
-      final washBox = find.byWidgetPredicate((w) => w is DecoratedBox && (w.decoration as BoxDecoration).gradient is LinearGradient);
-      final glowBox = find.byWidgetPredicate((w) => w is DecoratedBox && (w.decoration as BoxDecoration).gradient is RadialGradient);
-      expect(find.descendant(of: glowBox, matching: washBox), findsOneWidget, reason: 'the wash is painted over the glow');
-      expect(tester.widget<Scaffold>(find.byKey(const ValueKey('splash'))).backgroundColor, Tokens.midnight);
-    }
+  // T-092: the glow of T-086 is gone by the owner's choice (1 Jan 2027); both stages are the flat leather.
+  testWidgets('the splash is the plain leather, edge to edge', (tester) async {
+    await tester.pumpWidget(const SplashApp());
+    await tester.pumpAndSettle();
+    expect(tester.widget<Scaffold>(find.byKey(const ValueKey('splash'))).backgroundColor, Tokens.midnight);
+    expect(find.byWidgetPredicate((w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null), findsNothing);
   });
 
   testWidgets('BootApp: the splash until the app is ready, then one 250 ms cross-fade (T-072)', (tester) async {

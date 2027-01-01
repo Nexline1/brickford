@@ -125,7 +125,7 @@ class _DocScreenState extends State<DocScreen> {
         return Container(
           margin: EdgeInsets.only(bottom: 6.h),
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-          decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [for (final c in b.cells) Expanded(child: Padding(padding: EdgeInsets.only(right: 6.w), child: text(c, body(12.5, height: 1.4))))],

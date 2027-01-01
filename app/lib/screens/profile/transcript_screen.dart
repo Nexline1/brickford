@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../engine/learn.dart' show capFirst;
 import '../../engine/pages.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
@@ -41,7 +42,7 @@ class TranscriptScreen extends StatelessWidget {
           if (nx != null)
             _GateCard(gate: nx, onPass: () => _gateSheet(context, nx, true))
           else
-            const ItemBlock(key: ValueKey('transcript-clear'), leading: LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white), title: 'All gates passed'),
+            const ItemBlock(key: ValueKey('transcript-clear'), leading: LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent), title: 'All gates passed'),
           SizedBox(height: 14.h),
           Row(
             children: [
@@ -56,8 +57,9 @@ class TranscriptScreen extends StatelessWidget {
             ItemBlock(
               key: ValueKey('gate-${g.n}'),
               id: 'gate-${g.n}',
-              leading: g.doneDate != null ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white) : LeadTile(text: '${g.n}'),
-              title: 'Gate ${g.n} — ${g.label}',
+              leading: g.doneDate != null ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent) : LeadTile(text: '${g.n}'),
+              title: 'Gate ${g.n} — {${g.label}}',
+              numerals: true,
               subtitle: g.req,
               subtitleLines: 3,
               meta: g.doneDate ?? (g.left >= 0 ? '${g.left}d' : '${-g.left}d over'),
@@ -94,13 +96,13 @@ class _GateCard extends StatelessWidget {
     return Container(
       key: const ValueKey('transcript-next'),
       padding: EdgeInsets.all(18.w),
-      decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+      decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text('Gate ${gate.n} — ${gate.label}', style: body(16, color: Colors.white, weight: FontWeight.w800))),
+              Expanded(child: romanText('Gate ${gate.n} — {${gate.label}}', style: body(16, color: Tokens.onMidnight, weight: FontWeight.w800))),
               Text('${gate.left < 0 ? 0 : gate.left}d', style: body(15, color: over ? Tokens.gold : Tokens.goldHi, weight: FontWeight.w800)),
             ],
           ),

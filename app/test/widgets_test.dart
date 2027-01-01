@@ -12,6 +12,7 @@ import 'package:app/state/app_model.dart';
 import 'package:app/widgets/brickford_field.dart';
 import 'package:app/widgets/pill_button.dart';
 import 'package:app/widgets/sheet_scaffold.dart';
+import 'package:app/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -37,19 +38,20 @@ Future<void> pumpApp(WidgetTester tester, AppModel m) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('the canvas is deep midnight #12141C and the sheet is the blueprint sheet', (tester) async {
+  testWidgets('the canvas is the leather and the sheet is a square paper leaf under it (T-092)', (tester) async {
     await pumpApp(tester, await model('2026-11-04'));
     final canvas = tester.widget<ColoredBox>(find.byKey(SheetScaffold.canvasKey).first);
-    expect(canvas.color, const Color(0xFF12141C));
+    expect(canvas.color, const Color(0xFF0D1C36));
 
     final sheet = tester.widget<Container>(find.byKey(SheetScaffold.sheetKey).first);
     final deco = sheet.decoration! as BoxDecoration;
-    expect(deco.color, Colors.white);
-    expect(deco.borderRadius, const BorderRadius.only(topLeft: Radius.circular(36.0), topRight: Radius.circular(36.0)));
+    expect(deco.color, const Color(0xFFF3EAD6));
+    expect(deco.borderRadius, BorderRadius.zero);
+    expect(sheet.foregroundDecoration, isNotNull, reason: 'the double gold rule');
     final r = deco.borderRadius! as BorderRadius;
     expect(r.bottomLeft, Radius.zero);
     expect(r.bottomRight, Radius.zero);
-    expect(deco.boxShadow, const [BoxShadow(color: Colors.black12, blurRadius: 12.0, offset: Offset(0, -4))]);
+    expect(deco.boxShadow, isEmpty);
 
     // The sheet starts at 240 of the 812 design height, over a 280-high branding layer.
     final top = tester.getTopLeft(find.byKey(SheetScaffold.sheetKey).first).dy;
@@ -61,7 +63,7 @@ void main() {
     expect(scroll.physics, isA<BouncingScrollPhysics>());
   });
 
-  testWidgets('fields: #F3F4F6 fill, radius 16, BorderSide.none in every state, black45 prefix icon, explicit padding', (tester) async {
+  testWidgets('fields: a leaf with a hairline edge, navy while focused, corners of 2, a quiet prefix icon, explicit padding (T-092)', (tester) async {
     final m = await model('2026-11-04');
     await pumpApp(tester, m);
     // The field lives in the round search button's sheet.
@@ -70,19 +72,19 @@ void main() {
     final field = tester.widget<TextField>(find.descendant(of: find.byType(BrickfordField), matching: find.byType(TextField)));
     final d = field.decoration!;
     expect(d.filled, isTrue);
-    expect(d.fillColor, const Color(0xFFF3F4F6));
+    expect(d.fillColor, Tokens.fieldFill);
     expect(d.contentPadding, isNotNull);
     for (final b in [d.border, d.enabledBorder, d.focusedBorder, d.disabledBorder]) {
       expect(b, isA<OutlineInputBorder>());
       final o = b! as OutlineInputBorder;
-      expect(o.borderSide, BorderSide.none);
-      expect(o.borderRadius, BorderRadius.circular(16.0));
+      expect(o.borderSide, b == d.focusedBorder ? const BorderSide(color: Tokens.accent, width: 1.5) : const BorderSide(color: Tokens.hairline));
+      expect(o.borderRadius, BorderRadius.circular(2.0));
     }
     final icon = d.prefixIcon! as Icon;
-    expect(icon.color, Colors.black45);
+    expect(icon.color, Tokens.quiet);
   });
 
-  testWidgets('pills: radius 16, elevation 0 when idle, hovered, focused, pressed and disabled', (tester) async {
+  testWidgets('buttons: corners of 2 (T-092), elevation 0 when idle, hovered, focused, pressed and disabled', (tester) async {
     await pumpApp(tester, await model('2026-11-04'));
     final pills = find.byType(PillButton);
     expect(pills, findsWidgets);
@@ -98,24 +100,23 @@ void main() {
       expect(style.elevation!.resolve(states), 0, reason: 'elevation in $states');
     }
     final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
-    expect(shape.borderRadius, BorderRadius.circular(16.0));
+    expect(shape.borderRadius, BorderRadius.circular(2.0));
   });
 
-  testWidgets('the floating bar has exactly 4 tabs, Home Learn Build Profile, and switches', (tester) async {
+  testWidgets('the docked bar has the 4 tabs, Home Learn Build Profile, then Search, and switches (T-092)', (tester) async {
     await pumpApp(tester, await model('2026-11-04'));
     final bar = find.byKey(const ValueKey('brickford-tabs'));
     expect(bar, findsOneWidget);
     final tabs = find.descendant(of: bar, matching: find.byType(BarTab));
-    expect(tabs, findsNWidgets(4));
-    expect([for (final t in tester.widgetList<BarTab>(tabs)) t.label], ['Home', 'Learn', 'Build', 'Profile']);
+    expect(tabs, findsNWidgets(5));
+    expect([for (final t in tester.widgetList<BarTab>(tabs)) t.label], ['Home', 'Learn', 'Build', 'Profile', 'Search']);
+    expect(tester.getBottomLeft(bar).dy, tester.view.physicalSize.height / tester.view.devicePixelRatio, reason: 'docked, not floating');
     expect(tester.widget<BarTab>(tabs.first).selected, isTrue);
     // Every tab is a full fingertip: at least 44 x 44.
     for (final e in tabs.evaluate()) {
       final size = (e.renderObject! as RenderBox).size;
       expect(size.width >= 44 && size.height >= 44, isTrue, reason: 'tab is $size');
     }
-    // The search button is separate from the bar, and round.
-    expect(find.descendant(of: bar, matching: find.byKey(const ValueKey('brickford-search'))), findsNothing);
     await tester.tap(find.byKey(const ValueKey('tab-Profile')));
     await tester.pumpAndSettle();
     expect(tester.widget<BarTab>(find.byKey(const ValueKey('tab-Profile'))).selected, isTrue);
@@ -175,14 +176,15 @@ void main() {
 
   testWidgets('Home on the real plan: 4 Nov 2026 is plan day 17 and Monk day 4 of 21; four tabs', (tester) async {
     await pumpApp(tester, await model('2026-11-04', monkStart: '2026-11-01'));
-    expect(tester.widget<Text>(find.byKey(const ValueKey('home-day'))).data, '17');
-    expect(find.text('Day 4 / 21'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('home-day'))).data, 'Day XVII of DCCXXX');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('home-day'))).semanticsLabel, 'Day 17 of 730'); // T-092: drawn in Roman, spoken plain
+    expect(find.text('Day IV of XXI'), findsOneWidget);
     for (final t in ['Home', 'Learn', 'Build', 'Profile']) {
       expect(find.text(t), findsOneWidget);
     }
     // Saturday 7 Nov is a rest day: still the day just worked, nothing scheduled.
     await pumpApp(tester, await model('2026-11-07', monkStart: '2026-11-01'));
-    expect(tester.widget<Text>(find.byKey(const ValueKey('home-day'))).data, '19');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('home-day'))).data, 'Day XIX of DCCXXX');
     expect(find.byIcon(Icons.bedtime_outlined), findsWidgets);
   });
 

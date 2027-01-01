@@ -92,13 +92,12 @@ class _HomeScreenState extends State<HomeScreen> {
         SizedBox(height: 8.h),
         Row(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                // T-092: the day in Roman, spoken as plain numbers.
-                romanText('Day $dayN of $total', key: const ValueKey('home-day'), style: caps(14, color: Tokens.onMidnight2, spacing: 0.07)),
-              ],
+            // T-092: the day in Roman, spoken as plain numbers. The longest (CCCLXXXVIII) shrinks to fit a narrow phone.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: romanText('Day $dayN of $total', key: const ValueKey('home-day'), style: caps(14, color: Tokens.onMidnight2, spacing: 0.07)),
+              ),
             ),
             SizedBox(width: 12.w),
             FrostButton(
@@ -161,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
               key: const ValueKey('home-monk'),
               id: 'home-monk',
               icon: Icons.self_improvement,
-              label: romanize('Day $monk of ${Engine.MONK.days}'),
+              label: 'Day $monk of ${Engine.MONK.days}',
               onTap: () => openMonk(context),
             )
           : null,
@@ -306,10 +305,10 @@ class _HomeScreenState extends State<HomeScreen> {
 /// nothing to dismiss: it goes when the work is done. Building it writes nothing.
 List<Widget> owedBanner(List<OwedEntry> list, {required bool open, required VoidCallback onMore, required void Function(String cid, int ui, int li) onOpen}) {
   if (list.isEmpty) return const [];
-  Widget row(OwedEntry o) => ItemBlock(
+  Widget row(OwedEntry o, int i) => ItemBlock(
     key: ValueKey('home-owed-${o.k}'),
     id: 'home-owed-${o.k}',
-    leading: const LeadTile(icon: Icons.history),
+    leading: LeadTile(text: '$i'),
     title: o.title,
     meta: o.label,
     onTap: () => onOpen(o.it.cid!, o.it.ui!, o.it.li!),
@@ -317,7 +316,7 @@ List<Widget> owedBanner(List<OwedEntry> list, {required bool open, required Void
   final more = list.length - 5;
   return [
     SheetLabel(Icons.history, 'Not watched yet · ${list.length}', key: const ValueKey('home-owed')),
-    for (final o in list.take(5)) row(o),
+    for (final (i, o) in list.take(5).indexed) row(o, i + 1),
     if (more > 0) ...[
       ItemBlock(
         key: const ValueKey('home-owed-more'),
@@ -326,7 +325,7 @@ List<Widget> owedBanner(List<OwedEntry> list, {required bool open, required Void
         title: open ? 'Show fewer' : '+$more more',
         onTap: onMore,
       ),
-      if (open) for (final o in list.skip(5)) row(o),
+      if (open) for (final (i, o) in list.skip(5).indexed) row(o, i + 6),
     ],
     SizedBox(height: 8.h),
   ];
@@ -404,6 +403,7 @@ class _DayProgress extends StatelessWidget {
     final row = Row(
       children: [
         Expanded(
+          flex: 3,
           child: TweenAnimationBuilder<double>(
             key: const ValueKey('home-day-bar'),
             tween: Tween(begin: 0, end: frac),
@@ -424,7 +424,7 @@ class _DayProgress extends StatelessWidget {
           ),
         ),
         SizedBox(width: 12.w),
-        romanText(label, key: const ValueKey('home-day-count'), style: body(13, color: full ? Tokens.ink : Tokens.ink2, weight: full ? FontWeight.w600 : FontWeight.w400)),
+        Flexible(flex: 2, child: romanText(label, key: const ValueKey('home-day-count'), style: body(13, color: full ? Tokens.ink : Tokens.ink2, weight: full ? FontWeight.w600 : FontWeight.w400))),
       ],
     );
     return Column(

@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../engine/engine.dart';
 import '../../engine/problems.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brickford_field.dart';
@@ -87,7 +88,7 @@ Future<void> showLabSheet(BuildContext context, Map<String, dynamic> lab) => _sh
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _title('${lab['title']}', 'Phase ${lab['phase']}  ·  ~${lab['hours']} h'),
+      _title('${lab['title']}', romanize('Phase ${lab['phase']}  ·  {~${lab['hours']} h}')),
       _line(Icons.rule_rounded, '${lab['req']}'),
       SizedBox(height: 6.h),
       PillButton(
@@ -150,7 +151,7 @@ Future<void> showProblemsSheet(BuildContext context, String category, List<Strin
       for (final p in names)
         InkWell(
           key: ValueKey('prob-$category|$p'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Tokens.radius),
           onTap: () => m.tickProblem('$category|$p', !truthy(solved['$category|$p'])),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),

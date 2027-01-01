@@ -105,7 +105,7 @@ class CourseScreen extends StatelessWidget {
                   key: ValueKey('unit-$cid-$ui'),
                   id: 'unit-$cid-$ui',
                   leading: u.total > 0 && u.cleared == u.total
-                      ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white)
+                      ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent)
                       : LeadTile(text: '${ui + 1}'),
                   title: '${units[ui]['name']}',
                   meta: '${u.cleared}/${u.total}',

@@ -511,7 +511,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('chip-monk')));
     await tester.pumpAndSettle();
-    expect(find.text('Day 4 of 21'), findsOneWidget);
+    expect(find.text('Day IV of XXI'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     expect(gh.stray, isEmpty);
   });
@@ -616,7 +616,7 @@ void main() {
     expect(await done, isTrue);
     await tester.pumpAndSettle();
     expect(m.monkFrom, '2026-11-03');
-    expect(find.text('Day 3 of 21'), findsOneWidget);
+    expect(find.text('Day III of XXI'), findsOneWidget);
     expect(find.byKey(const ValueKey('monk-start')), findsNothing);
     // It was persisted by the pull's own (quiet) save, and the pull did not arm a push.
     expect(jsonDecode(m.prefs.getString(AppModel.storageKey)!)['monkStart'], '2026-11-03');

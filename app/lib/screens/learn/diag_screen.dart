@@ -124,7 +124,7 @@ class _DiagScreenState extends State<DiagScreen> {
           SizedBox(height: 8.h),
           Container(
             padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+            decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
             child: Column(
               children: [
                 Text(_clock, key: const ValueKey('diag-clock'), style: display(40)),

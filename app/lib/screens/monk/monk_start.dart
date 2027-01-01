@@ -105,7 +105,7 @@ class _EmptyMap extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: Tokens.fieldFill,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(Tokens.radius),
                             ),
                           ),
                         ),

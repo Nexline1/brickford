@@ -80,7 +80,7 @@ class _PracticeItemState extends State<PracticeItem> {
   Widget _pill(String label, IconData icon, Color c, String key) => Container(
     key: ValueKey(key),
     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: c, width: 1.5)),
+    decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius), border: Border.all(color: c, width: 1.5)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -172,7 +172,7 @@ class _PracticeItemState extends State<PracticeItem> {
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(12.w),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
               child: Text('${it['code']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: Tokens.ink, height: 1.4)),
             ),
           ],
@@ -182,7 +182,7 @@ class _PracticeItemState extends State<PracticeItem> {
         children.add(Container(
           width: double.infinity,
           padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
           child: Text(answer, key: ValueKey('pr-ans-$id'), style: body(14, height: 1.45)),
         ));
         if (type == 'worked') {
@@ -210,7 +210,7 @@ class _PracticeItemState extends State<PracticeItem> {
               for (var j = 0; j < points.length; j++)
                 InkWell(
                   key: ValueKey('pr-tick-$j-$id'),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(Tokens.radius),
                   onTap: () => m.practiceTick(k, id, j, !(j < ticks.length && ticks[j] == true)),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
@@ -302,7 +302,7 @@ class _PracticeItemState extends State<PracticeItem> {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 14.h),
-      decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+      decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }

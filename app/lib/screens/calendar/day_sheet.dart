@@ -15,6 +15,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../engine/dates.dart';
 import '../../engine/engine.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
@@ -131,15 +132,15 @@ class DaySheet extends StatelessWidget {
                   Row(
                     children: [
                       if (rest) ...[const DayGlyph(DayMark.rest, size: 16), SizedBox(width: 6.w)],
-                      Text(
+                      romanText(
                         rest ? 'Week $week' : 'Day $day · Week $week',
                         key: const ValueKey('day-sub'),
                         style: body(13.5, color: Tokens.ink2, weight: FontWeight.w600),
                       ),
                       if (real.isNotEmpty) ...[
                         SizedBox(width: 10.w),
-                        Text(
-                          '$doneN/${real.length}',
+                        romanText(
+                          '$doneN of ${real.length}',
                           style: body(13.5, color: Tokens.ink, weight: FontWeight.w800),
                         ),
                       ],
@@ -160,6 +161,7 @@ class DaySheet extends StatelessWidget {
             key: const ValueKey('day-gate'),
             leading: const LeadTile(icon: Icons.diamond_outlined, color: Tokens.gold, fg: Tokens.espresso),
             title: 'Gate ${gate.n}',
+            numerals: true,
             subtitle: gate.label,
           ),
         ...rows,

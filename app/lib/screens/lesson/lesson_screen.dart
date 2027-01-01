@@ -266,7 +266,7 @@ class _LessonScreenState extends State<LessonScreen> {
             child: Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(Tokens.radius),
                   child: SizedBox(
                     width: 72,
                     height: 48,
@@ -384,7 +384,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           'BRICKFORD',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: display(17, color: Tokens.onMidnight).copyWith(letterSpacing: 17 * 0.14),
+                          style: caps(15, color: Tokens.onMidnight, spacing: 0.16),
                         ),
                       ),
                     ],
@@ -441,7 +441,7 @@ class _LessonScreenState extends State<LessonScreen> {
           SizedBox(height: 8.h),
           Text(
             l['t']?.toString() ?? '',
-            style: display(24, color: Tokens.ink, weight: FontWeight.w700),
+            style: body(24, weight: FontWeight.w600, height: 1.12), // T-092: a lecture's title is read, not carved
           ),
           SizedBox(height: 18.h),
           Semantics(

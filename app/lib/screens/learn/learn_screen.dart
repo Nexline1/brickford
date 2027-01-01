@@ -88,7 +88,7 @@ class _LearnScreenState extends State<LearnScreen> {
                             constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
                             padding: EdgeInsets.symmetric(horizontal: 5.w),
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: Tokens.gold, borderRadius: BorderRadius.circular(10)),
+                            decoration: BoxDecoration(color: Tokens.gold, borderRadius: BorderRadius.circular(Tokens.radius)),
                             child: Text(badge > 99 ? '99+' : '$badge', style: body(11, color: Tokens.midnight, weight: FontWeight.w800)),
                           ),
                         ),
@@ -171,8 +171,8 @@ class _LearnScreenState extends State<LearnScreen> {
       id: 'due-${catchUp ? 'catchup' : 'quiz'}-${q.k}',
       leading: LeadTile(
         icon: catchUp ? Icons.history_rounded : Icons.quiz_outlined,
-        color: catchUp ? Colors.white : Tokens.accent,
-        fg: catchUp ? Tokens.ink : Colors.white,
+        color: catchUp ? Colors.transparent : Tokens.accent,
+        fg: catchUp ? Tokens.ink : Tokens.onAccent,
       ),
       subtitle: q.code,
       title: q.title,
@@ -190,7 +190,7 @@ class _LearnScreenState extends State<LearnScreen> {
       for (final i in P.psets)
         ItemBlock(
           id: 'due-pset-${i['id']}',
-          leading: const LeadTile(icon: Icons.edit_note_rounded, color: Tokens.accent, fg: Colors.white),
+          leading: const LeadTile(icon: Icons.edit_note_rounded, color: Tokens.accent, fg: Tokens.onAccent),
           subtitle: '${i['course']}',
           title: '${i['label']}',
           onTap: () => showPsetSheet(context, i),
@@ -198,8 +198,9 @@ class _LearnScreenState extends State<LearnScreen> {
       for (final l in P.labs)
         ItemBlock(
           id: 'due-lab-${l['id']}',
-          leading: const LeadTile(icon: Icons.build_outlined, color: Tokens.accent, fg: Colors.white),
-          subtitle: 'Phase ${l['phase']}  ·  ~${l['hours']} h',
+          leading: const LeadTile(icon: Icons.build_outlined, color: Tokens.accent, fg: Tokens.onAccent),
+          subtitle: 'Phase ${l['phase']}  ·  {~${l['hours']} h}',
+          numerals: true,
           title: '${l['title']}',
           onTap: () => showLabSheet(context, l),
         ),
@@ -260,8 +261,8 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   Widget _examTile(ExamItem x) => switch (x.verdict) {
-    'pass' || 'logged' => const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white),
-    'gap' => const LeadTile(icon: Icons.priority_high_rounded, color: Tokens.missed, fg: Colors.white),
+    'pass' || 'logged' => const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent),
+    'gap' => const LeadTile(icon: Icons.priority_high_rounded, color: Tokens.missed, fg: Tokens.onAccent),
     _ => LeadTile(icon: x.kind == 'diag' ? Icons.timer_outlined : Icons.quiz_outlined),
   };
 
@@ -297,7 +298,7 @@ class _LearnScreenState extends State<LearnScreen> {
         ItemBlock(
           id: 'all-pset-${i['id']}',
           leading: truthy(psets[i['id']])
-              ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white)
+              ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent)
               : const LeadTile(icon: Icons.assignment_outlined),
           subtitle: '${i['course']}',
           title: '${i['label']}',
@@ -307,9 +308,10 @@ class _LearnScreenState extends State<LearnScreen> {
         ItemBlock(
           id: 'all-lab-${l['id']}',
           leading: truthy((labs[l['id']] is Map ? labs[l['id']] as Map : const {})['done'])
-              ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white)
+              ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent)
               : const LeadTile(icon: Icons.build_outlined),
-          subtitle: 'Phase ${l['phase']}  ·  ~${l['hours']} h',
+          subtitle: 'Phase ${l['phase']}  ·  {~${l['hours']} h}',
+          numerals: true,
           title: '${l['title']}',
           onTap: () => showLabSheet(context, l),
         ),
@@ -331,7 +333,7 @@ class _ExamHero extends StatelessWidget {
     return Container(
       key: const ValueKey('exam-hero'),
       padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+      decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -351,13 +353,13 @@ class _ExamHero extends StatelessWidget {
                   children: [
                     Icon(Icons.flag_outlined, size: 16, color: urgent ? Tokens.goldHi : Tokens.onMidnight2),
                     SizedBox(width: 4.w),
-                    Text('${x.due! < 0 ? 0 : x.due}', style: body(14, color: Colors.white, weight: FontWeight.w800)),
+                    Text('${x.due! < 0 ? 0 : x.due}', style: body(14, color: Tokens.onMidnight, weight: FontWeight.w800)),
                   ],
                 ),
             ],
           ),
           SizedBox(height: 6.h),
-          Text(x.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: body(16.5, color: Colors.white, weight: FontWeight.w700, height: 1.3)),
+          Text(x.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: body(16.5, color: Tokens.onMidnight, weight: FontWeight.w700, height: 1.3)),
           SizedBox(height: 10.h),
           Wrap(
             spacing: 16.w,
@@ -374,11 +376,11 @@ class _ExamHero extends StatelessWidget {
           if (x.of > 0) ...[
             SizedBox(height: 12.h),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(Tokens.radius),
               child: LinearProgressIndicator(
                 value: (x.watched / x.of).clamp(0, 1).toDouble(),
                 minHeight: 6,
-                backgroundColor: Colors.white24,
+                backgroundColor: const Color(0xFF3A4864),
                 valueColor: const AlwaysStoppedAnimation(Tokens.navyOnDark),
               ),
             ),

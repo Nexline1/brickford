@@ -74,7 +74,7 @@ void main() {
     await open(tester, m);
     await tester.tap(key('chip-week'));
     await tester.pumpAndSettle();
-    expect(find.text('Week 3'), findsOneWidget);
+    expect(find.text('Week III'), findsOneWidget);
     expect(find.text('Ready to seal'), findsOneWidget);
     await tester.enterText(key('week-shipped'), 'a repo');
     await tester.tap(key('posts-plus'));

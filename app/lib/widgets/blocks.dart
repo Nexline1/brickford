@@ -148,7 +148,7 @@ class LeadTile extends StatelessWidget {
 }
 
 class ItemBlock extends StatelessWidget {
-  const ItemBlock({super.key, this.leading, required this.title, this.subtitle, this.meta, this.onTap, this.below, this.id, this.subtitleLines = 1});
+  const ItemBlock({super.key, this.leading, required this.title, this.subtitle, this.meta, this.onTap, this.below, this.id, this.subtitleLines = 1, this.numerals = false});
 
   final Widget? leading;
   final String title;
@@ -156,6 +156,9 @@ class ItemBlock extends StatelessWidget {
   final String? meta;
   final VoidCallback? onTap;
   final Widget? below;
+
+  /// Draws the title's and subtitle's numbers in Roman (spoken plain); a part in {braces} stays plain.
+  final bool numerals;
 
   /// How many lines the subtitle may take (a reading page lets a sentence run; a list row keeps one).
   final int subtitleLines;
@@ -188,7 +191,8 @@ class ItemBlock extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          title,
+                          numerals ? romanize(title) : title,
+                          semanticsLabel: numerals ? unbrace(title) : null,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: body(15, weight: FontWeight.w600, height: 1.22),
@@ -196,7 +200,8 @@ class ItemBlock extends StatelessWidget {
                         if (subtitle != null) ...[
                           SizedBox(height: 2.h),
                           Text(
-                            subtitle!,
+                            numerals ? romanize(subtitle!) : subtitle!,
+                            semanticsLabel: numerals ? unbrace(subtitle!) : null,
                             maxLines: subtitleLines,
                             overflow: TextOverflow.ellipsis,
                             style: body(12, color: Tokens.ink2, weight: FontWeight.w500),
@@ -208,10 +213,13 @@ class ItemBlock extends StatelessWidget {
                   ),
                   if (meta != null) ...[
                     SizedBox(width: 8.w),
-                    Text(
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 110.w),
+                      child: Text(
                       meta!,
-                      style: body(12.5, color: Tokens.ink2, weight: FontWeight.w700),
-                    ),
+                      textAlign: TextAlign.right,
+                      style: body(12.5, color: Tokens.ink2, weight: FontWeight.w600),
+                    )),
                   ],
                   if (onTap != null) ...[SizedBox(width: 8.w), const Icon(Icons.chevron_right, size: 18, color: Tokens.quiet)],
                 ],
@@ -357,7 +365,7 @@ class RhythmBadge extends StatelessWidget {
           Icon(icon, size: 17, color: Tokens.gold),
           SizedBox(width: 6.w),
           Text(
-            label,
+            romanize(label), // spoken plain: the badge's own label
             style: caps(11.5, color: Tokens.onMidnight, spacing: 0.04),
           ),
         ],

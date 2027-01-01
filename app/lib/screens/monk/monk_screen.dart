@@ -18,6 +18,7 @@ import '../../engine/dates.dart';
 import '../../engine/engine.dart';
 import '../../engine/monk.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
@@ -69,7 +70,7 @@ class ScoreRing extends StatelessWidget {
             '$pct%',
             style: body(
               size * 0.26,
-              color: Colors.white,
+              color: Tokens.onMidnight,
               weight: FontWeight.w800,
             ),
           ),
@@ -183,7 +184,7 @@ class _MonkScreenState extends State<MonkScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(head, key: const ValueKey('monk-head'), style: display(26)),
+              romanText(n != null ? head : '{$head}', key: const ValueKey('monk-head'), style: display(26)),
               SizedBox(height: 4.h),
               Text(
                 '${mkNice(iso)}${week.isEmpty ? '' : ' · $week'}',
@@ -360,13 +361,8 @@ class _MonkScreenState extends State<MonkScreen> {
         key: const ValueKey('monk-focus'),
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Tokens.cardRadius),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.white, Tokens.accentWash],
-          ),
-          border: Border.all(color: Tokens.hairline),
+          color: Tokens.fieldFill,
+          border: Border.all(color: Tokens.ruleGold),
         ),
         child: f == null
             ? Text(
@@ -647,7 +643,7 @@ class _PriorityCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12.w, 14.h, 12.w, 14.h),
       decoration: BoxDecoration(
         color: Tokens.card,
-        borderRadius: BorderRadius.circular(Tokens.cardRadius),
+        borderRadius: BorderRadius.circular(Tokens.radius),
       ),
       child: Column(
         children: [
@@ -827,7 +823,7 @@ class _Badge extends StatelessWidget {
       label: '$label $status${done ? ', done' : ''}',
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(Tokens.radius),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -842,7 +838,7 @@ class _Badge extends StatelessWidget {
                   color: done ? Tokens.gold : Tokens.badge,
                   border: Border.all(
                     color: open
-                        ? Colors.white
+                        ? Tokens.onMidnight
                         : Tokens.gold.withValues(alpha: done ? 1 : 0.55),
                     width: open ? 2 : 1.2,
                   ),
@@ -857,7 +853,7 @@ class _Badge extends StatelessWidget {
               Text(
                 label,
                 maxLines: 1,
-                style: body(11.5, color: Colors.white, weight: FontWeight.w700),
+                style: body(11.5, color: Tokens.onMidnight, weight: FontWeight.w700),
               ),
               Text(
                 status,
@@ -891,7 +887,7 @@ class _Toggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Tokens.espresso : Colors.white;
+    final fg = on ? Tokens.espresso : Tokens.onMidnight;
     return Semantics(
       identifier: key is ValueKey ? (key as ValueKey).value as String : null,
       button: true,
@@ -901,12 +897,12 @@ class _Toggle extends StatelessWidget {
       child: Material(
         color: on ? Tokens.gold : Tokens.badge,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(Tokens.radius),
           side: BorderSide(color: Tokens.gold.withValues(alpha: on ? 1 : 0.55)),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(Tokens.radius),
           ),
           onTap: onTap,
           child: Container(
@@ -977,7 +973,7 @@ class _Stepper extends StatelessWidget {
           textAlign: TextAlign.center,
           style: body(
             18,
-            color: good ? Tokens.goldHi : Colors.white,
+            color: good ? Tokens.goldHi : Tokens.onMidnight,
             weight: FontWeight.w800,
           ),
         ),
@@ -1011,14 +1007,14 @@ class _Round extends StatelessWidget {
     child: Tooltip(
     message: tooltip,
     child: Material(
-      color: dark ? Tokens.badge : Colors.white,
-      shape: CircleBorder(
+      color: dark ? Tokens.badge : Tokens.fieldFill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Tokens.radius),
         side: BorderSide(
           color: dark ? Tokens.gold.withValues(alpha: 0.55) : Tokens.hairline,
         ),
       ),
       child: InkWell(
-        customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
           width: 44,
@@ -1251,9 +1247,9 @@ class _MapCell extends StatelessWidget {
 
   static const _ramp = [
     Tokens.fieldFill,
-    Color(0xFFC9D8EC),
-    Color(0xFF8FB0DD),
-    Color(0xFF3F72B4),
+    Color(0xFFE3D3AE),
+    Color(0xFFCDB078),
+    Color(0xFF6E5A3A),
     Tokens.accent,
   ];
 
@@ -1270,8 +1266,8 @@ class _MapCell extends StatelessWidget {
               : pct > 0
               ? 1
               : 0);
-    final fill = lv < 0 ? Colors.white : _ramp[lv];
-    final fg = lv >= 3 ? Colors.white : Tokens.ink;
+    final fill = lv < 0 ? Tokens.fieldFill : _ramp[lv];
+    final fg = lv >= 3 ? Tokens.onAccent : Tokens.ink;
     return Semantics(
       label: '${mkNice(iso)}${pct >= 0 ? ', $pct%' : ''}',
       excludeSemantics: true,
@@ -1283,7 +1279,7 @@ class _MapCell extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: fill,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(Tokens.radius),
               border: Border.all(
                 color: today
                     ? Tokens.ink

@@ -68,7 +68,7 @@ class _RecallCard extends StatelessWidget {
       key: ValueKey('recall-card-${it.k}'),
       margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.fromLTRB(14.w, 10.h, 6.w, 12.h),
-      decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+      decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,7 +90,7 @@ class _RecallCard extends StatelessWidget {
                 excludeSemantics: true,
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
-                  decoration: BoxDecoration(color: it.crimson ? const Color(0xFFFBE6E7) : Colors.white, borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: it.crimson ? const Color(0xFFF0D9C6) : Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -133,11 +133,11 @@ class _RecallCard extends StatelessWidget {
             padding: EdgeInsets.only(right: 8.w),
             child: Row(
               children: [
-                _Grade(it.k, 'forgot', Icons.close_rounded, 'Forgot', Colors.white, Tokens.missed, m),
+                _Grade(it.k, 'forgot', Icons.close_rounded, 'Forgot', Tokens.fieldFill, Tokens.missed, m),
                 SizedBox(width: 8.w),
-                _Grade(it.k, 'shaky', Icons.remove_rounded, 'Shaky', Colors.white, Tokens.half, m),
+                _Grade(it.k, 'shaky', Icons.remove_rounded, 'Shaky', Tokens.fieldFill, Tokens.half, m),
                 SizedBox(width: 8.w),
-                _Grade(it.k, 'solid', Icons.check_rounded, 'Solid', Tokens.accent, Colors.white, m),
+                _Grade(it.k, 'solid', Icons.check_rounded, 'Solid', Tokens.accent, Tokens.onAccent, m),
               ],
             ),
           ),
@@ -165,9 +165,9 @@ class _Grade extends StatelessWidget {
         child: Material(
           key: ValueKey('recall-$grade-$k'),
           color: bg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(Tokens.radius),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(Tokens.radius),
             onTap: () => m.recall(k, grade),
             child: SizedBox(
               height: 52,
@@ -175,7 +175,7 @@ class _Grade extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icon, size: 22, color: fg),
-                  Text(label, style: body(11, color: bg == Colors.white ? Tokens.ink2 : Colors.white, weight: FontWeight.w700)),
+                  Text(label, style: body(11, color: bg == Tokens.fieldFill ? Tokens.ink2 : Tokens.onMidnight, weight: FontWeight.w700)),
                 ],
               ),
             ),

@@ -56,13 +56,13 @@ class GuideScreen extends StatelessWidget {
         children: [
           Container(
             padding: EdgeInsets.all(18.w),
-            decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+            decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text('The daily loop', style: body(16, color: Colors.white, weight: FontWeight.w800))),
+                    Expanded(child: Text('The daily loop', style: body(16, color: Tokens.onMidnight, weight: FontWeight.w800))),
                     Text('4–5h', style: body(15, color: Tokens.goldHi, weight: FontWeight.w800)),
                   ],
                 ),
@@ -132,7 +132,7 @@ class GuideScreen extends StatelessWidget {
           SizedBox(height: 6.h),
           Container(
             padding: EdgeInsets.all(14.w),
-            decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+            decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

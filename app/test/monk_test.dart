@@ -66,7 +66,7 @@ void main() {
     });
     await show(tester, m);
     await openFromHome(tester);
-    expect(find.text('Day 5 of 21'), findsOneWidget);
+    expect(find.text('Day V of XXI'), findsOneWidget);
     expect(ring(tester), '60'); // prayers, no sin, Brickford: 3 of 5
     for (final k in ['prayers', 'nosin', 'bfh']) {
       expect(checkIn(k), findsOneWidget, reason: '$k is done');
@@ -246,7 +246,7 @@ void main() {
     // Home: the one Start button, no "Day N / 21", and 44 x 44 or more.
     expect(find.byKey(const ValueKey('home-monk-start')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-monk')), findsNothing);
-    expect(find.textContaining(' / 21'), findsNothing);
+    expect(find.textContaining('of XXI'), findsNothing);
     final hb = tester.getSize(find.byKey(const ValueKey('home-monk-start')));
     expect(hb.height >= 44 && hb.width >= 44, isTrue, reason: '$hb');
     // The Monk screen: 21 empty days and one Start button, nothing else.
@@ -260,7 +260,7 @@ void main() {
     for (final k in ['monk-head', 'monk-ring', 'monk-card', 'monk-now', 'monk-focus', 'monk-plan-save', 'monk-loop-new']) {
       expect(find.byKey(ValueKey(k)), findsNothing, reason: k);
     }
-    expect(find.textContaining('of 21'), findsNothing);
+    expect(find.textContaining('of XXI'), findsNothing);
     expect(find.textContaining('Starts '), findsNothing);
     // Looking at it wrote nothing, and started nothing.
     expect(m.engine.S.containsKey('monkStart'), isFalse);
@@ -372,14 +372,14 @@ void main() {
     expect(m.monkFrom, '2026-11-06');
     expect(find.byKey(hold), findsNothing);
     expect(find.byType(MonkStartScreen), findsNothing);
-    expect(find.text('Day 1 of 21'), findsOneWidget);
+    expect(find.text('Day I of XXI'), findsOneWidget);
     expect(find.byKey(const ValueKey('monk-ring')), findsOneWidget);
     expect(find.byKey(const ValueKey('monk-start')), findsNothing);
     // Back on Home the badge is the day, not Start.
     Navigator.of(tester.element(find.byType(MonkScreen))).pop();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('home-monk-start')), findsNothing);
-    expect(find.text('Day 1 / 21'), findsOneWidget);
+    expect(find.text('Day I of XXI'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -407,7 +407,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(m.monkFrom, '2026-11-06');
     expect(find.byKey(hold), findsNothing);
-    expect(find.text('Day 1 / 21'), findsOneWidget);
+    expect(find.text('Day I of XXI'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-monk-start')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -415,7 +415,7 @@ void main() {
   testWidgets('started on day 21 it still shows Day 21; the day after, Home shows nothing and the Monk screen reads 21 days done', (tester) async {
     final m = await model(date: '2026-11-21');
     await show(tester, m);
-    expect(find.text('Day 21 / 21'), findsOneWidget);
+    expect(find.text('Day XXI of XXI'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     final m2 = await model(date: '2026-11-22');
     await show(tester, m2);

@@ -32,7 +32,7 @@ class _WorkshopScreenState extends State<WorkshopScreen> {
     Widget labRow(Map<String, dynamic> l) => ItemBlock(
       key: ValueKey('workshop-lab-${l['id']}'),
       id: 'workshop-lab-${l['id']}',
-      leading: labDone(l) ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white) : const LeadTile(icon: Icons.build_outlined),
+      leading: labDone(l) ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent) : const LeadTile(icon: Icons.build_outlined),
       title: '${l['title']}',
       subtitle: firstClause('${l['req']}'),
       subtitleLines: 2,
@@ -75,7 +75,7 @@ class _WorkshopScreenState extends State<WorkshopScreen> {
               ItemBlock(
                 key: ValueKey('workshop-pset-${i['id']}'),
                 id: 'workshop-pset-${i['id']}',
-                leading: truthy(psets[i['id']]) ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Colors.white) : const LeadTile(icon: Icons.assignment_outlined),
+                leading: truthy(psets[i['id']]) ? const LeadTile(icon: Icons.check_rounded, color: Tokens.done, fg: Tokens.onAccent) : const LeadTile(icon: Icons.assignment_outlined),
                 title: '${i['label']}',
                 onTap: () => showPsetSheet(context, {...i, 'course': _course(m, g), 'url': g.url}),
               ),

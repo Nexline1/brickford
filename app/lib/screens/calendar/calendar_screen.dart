@@ -233,7 +233,7 @@ class DayCell extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(Tokens.radius),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
@@ -246,13 +246,13 @@ class DayCell extends StatelessWidget {
                   width: 24,
                   height: 20,
                   alignment: Alignment.center,
-                  decoration: today ? BoxDecoration(color: Tokens.accent, borderRadius: BorderRadius.circular(10)) : null,
+                  decoration: today ? BoxDecoration(color: Tokens.accent, borderRadius: BorderRadius.circular(Tokens.radius)) : null,
                   child: Text(
                     '$n',
                     maxLines: 1,
                     style: body(
                       12.5,
-                      color: today ? Colors.white : (faded ? Tokens.quiet : Tokens.ink),
+                      color: today ? Tokens.onMidnight : (faded ? Tokens.quiet : Tokens.ink),
                       weight: today ? FontWeight.w800 : FontWeight.w600,
                     ),
                   ),
@@ -308,10 +308,9 @@ class _FrostPill extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? Colors.white : Colors.white.withValues(alpha: 0.16),
-        shape: StadiumBorder(side: BorderSide(color: selected ? Colors.white : Colors.white24)),
+        color: selected ? Tokens.sheet : Tokens.badge,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tokens.radius), side: const BorderSide(color: Tokens.coverRule)),
         child: InkWell(
-          customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Container(
             height: 44,
@@ -319,7 +318,7 @@ class _FrostPill extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
-              style: body(13.5, color: selected ? Tokens.ink : Colors.white, weight: FontWeight.w700),
+              style: body(13.5, color: selected ? Tokens.ink : Tokens.onMidnight, weight: FontWeight.w700),
             ),
           ),
         ),
@@ -344,10 +343,11 @@ class SealTile extends StatelessWidget {
       child: ItemBlock(
         leading: LeadTile(
           icon: Icons.verified_outlined,
-          color: sealed ? Tokens.gold : Colors.white,
+          color: sealed ? Tokens.gold : Colors.transparent,
           fg: sealed ? Tokens.espresso : Tokens.goldInk,
         ),
         title: 'Week $week',
+        numerals: true,
         subtitle: range,
         meta: shortDay(sunday),
         onTap: onTap,

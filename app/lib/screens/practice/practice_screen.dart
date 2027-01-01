@@ -332,7 +332,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final v = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Tokens.fieldFill,
         title: Text('Title', style: body(17, weight: FontWeight.w700)),
         content: BrickfordField(id: 'field-clip-title', icon: Icons.edit_outlined, controller: ctl, autofocus: true, onSubmitted: (s) => Navigator.pop(context, s)),
         actions: [
@@ -356,7 +356,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: Tokens.fieldFill,
         title: Text('Delete “${c.title}”?', style: body(17, weight: FontWeight.w700)),
         content: Text('It is kept only on this device, so it cannot be brought back. The rep stays logged.', style: body(14, color: Tokens.ink2, height: 1.4)),
         actions: [
@@ -425,10 +425,10 @@ class _RecorderCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 16.h),
-      decoration: BoxDecoration(color: Tokens.card, borderRadius: BorderRadius.circular(Tokens.cardRadius)),
+      decoration: BoxDecoration(color: Tokens.card, border: Border.all(color: Tokens.coverRule)),
       child: Column(
         children: [
-          Text(prompt, textAlign: TextAlign.center, style: body(16, color: Colors.white, weight: FontWeight.w800)),
+          Text(prompt, textAlign: TextAlign.center, style: body(16, color: Tokens.onMidnight, weight: FontWeight.w800)),
           SizedBox(height: 4.h),
           Text(hint, textAlign: TextAlign.center, style: body(13, color: Tokens.onMidnight2)),
           SizedBox(height: 14.h),
@@ -463,7 +463,7 @@ class _RecorderCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8.h),
-          Text(time, key: const ValueKey('practice-time'), style: body(15, color: Colors.white, weight: FontWeight.w700).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(time, key: const ValueKey('practice-time'), style: body(15, color: Tokens.onMidnight, weight: FontWeight.w700).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
         ],
       ),
     );
@@ -494,7 +494,7 @@ class _ClipRow extends StatelessWidget {
               Expanded(
                 child: InkWell(
                   onTap: onRename,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(Tokens.radius),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
                     child: Column(

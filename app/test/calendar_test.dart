@@ -151,7 +151,7 @@ void main() {
     expect(find.byType(DaySheet), findsOneWidget);
     expect(find.text('TUESDAY'), findsOneWidget);
     expect(find.text('27 October'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('day-sub'))).data, 'Day 10 · Week 2');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('day-sub'))).data, 'Day X · Week II');
     expect(m.engine.studyIndex('2026-10-27') + 1, 10);
 
     final rows = m.engine.scheduledFor('2026-10-27');
@@ -181,7 +181,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('cal-2026-11-07')));
     await tester.pumpAndSettle();
     expect(find.text('SATURDAY'), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('day-sub'))).data, 'Week 4');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('day-sub'))).data, 'Week IV');
     expect(tester.widget<DayGlyph>(find.byKey(const ValueKey('day-mark'))).mark, DayMark.rest);
     expect(
       find.descendant(

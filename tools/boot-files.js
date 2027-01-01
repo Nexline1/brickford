@@ -23,8 +23,9 @@ const BOOT_FILES = [
   "flutter_bootstrap.js", "main.dart.js", "canvaskit/canvaskit.js", "canvaskit/canvaskit.wasm",
   "assets/AssetManifest.bin.json", "assets/FontManifest.json", "assets/fonts/MaterialIcons-Regular.otf",
   ...DATA,
-  ...["Regular", "Medium", "SemiBold", "Bold", "ExtraBold"].map(w => "assets/assets/fonts/inter/Inter-" + w + ".ttf"),
-  "assets/assets/fonts/playfair/PlayfairDisplay-Bold.ttf",
+  // T-092: EB Garamond and Cinzel, in the weights the app asks for (theme.dart).
+  ...["Regular", "SemiBold", "Bold"].map(w => "assets/assets/fonts/ebgaramond/EBGaramond-" + w + ".ttf"),
+  ...["SemiBold", "Bold"].map(w => "assets/assets/fonts/cinzel/Cinzel-" + w + ".ttf"),
   // T-087: the crest, which the boot screen shows and the splash decodes before its first frame.
   "assets/assets/brand/crest.webp",
 ];

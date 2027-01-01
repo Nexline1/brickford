@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../engine/record.dart';
 import '../../state/app_model.dart';
+import '../../engine/roman.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/blocks.dart';
@@ -54,7 +55,7 @@ class _WeekScreenState extends State<WeekScreen> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Week ${v.w}', key: const ValueKey('week-title'), style: display(34)),
+        romanText('Week ${v.w}', key: const ValueKey('week-title'), style: display(34)),
         SizedBox(height: 8.h),
         Row(
           children: [
@@ -140,7 +141,7 @@ class _WeekScreenState extends State<WeekScreen> {
             ),
           for (final x in v.past)
             ItemBlock(
-              leading: LeadTile(text: x.title.replaceFirst('Week ', 'W'), color: Colors.white),
+              leading: LeadTile(text: x.title.replaceFirst('Week ', '')),
               title: x.shipped.isEmpty ? 'Nothing shipped' : x.shipped,
               subtitle: x.metrics,
               meta: x.date,

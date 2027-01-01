@@ -33,6 +33,7 @@
 // answers (a 404 for a token with no access AND for a file not written yet) and
 // asserts the app tells the two apart, never touches the public repo, restores
 // a new device from the file, and merges before it writes.
+const { plainText } = require("./plain-text.js");   // T-092: numbers drawn in Roman are read plain
 const path = require("path");
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
 const { acrossReload } = require("./lib-reload");
@@ -105,7 +106,7 @@ async function session(browser, { putOk }) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = plainText(await chromium.launch());
 
   console.log("A failing token — the state the bug needed:");
   const bad = await session(browser, { putOk: false });
@@ -317,7 +318,7 @@ async function session(browser, { putOk }) {
     await reload(page, { waitUntil: "load" });
     await page.waitForTimeout(400);
     const dt = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    check(dt === "dark", "after a reload the device is still navy (data-theme " + dt + ")");
+    check(dt === "light", "after a reload the device still has no pick of its own and opens on paper (T-092; data-theme " + dt + ")");
     await ctx.close();
   });
   await acrossReload({ label: "a pull, a save, a reload: a picked Light kept", check, fail: why => check(false, why) }, async (check, reload) => {
@@ -369,7 +370,7 @@ async function session(browser, { putOk }) {
   // 2026), so the rep is owed and logged whatever day this runs.
   console.log("A recording stays on the device — the push carries the rep, never the audio:");
   {
-    const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+    const mic = plainText(await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] }));
     const ctx = await mic.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", timezoneId: "UTC" });
     await ctx.clock.setFixedTime(new Date("2026-10-20T12:00:00Z"));
     await ctx.addInitScript(() => localStorage.setItem("brickford_gh_token", "ghp_stub_token_for_the_harness"));
@@ -445,7 +446,7 @@ async function session(browser, { putOk }) {
                     { text: " She said it back better than I had.", timestamp: [3.1, 5.6] }];
     const TEXT = CHUNKS.map(c => c.text).join("");
     const STUB = "export async function pipeline() { return async function () { return " + JSON.stringify({ text: TEXT, chunks: CHUNKS }) + "; }; }";
-    const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--allow-file-access-from-files"] });
+    const mic = plainText(await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--allow-file-access-from-files"] }));
     const ctx = await mic.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", timezoneId: "UTC" });
     await ctx.clock.setFixedTime(new Date("2026-10-20T12:00:00Z"));
     await ctx.addInitScript(() => localStorage.setItem("brickford_gh_token", "ghp_stub_token_for_the_harness"));
@@ -513,7 +514,7 @@ async function session(browser, { putOk }) {
   // recording, still holding the focus — and the recording then finishes.
   console.log("A background repaint leaves a playing recording and a recording in progress alone:");
   {
-    const mic = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+    const mic = plainText(await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] }));
     const busyCtx = async init => {
       const ctx = await mic.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", timezoneId: "UTC" });
       await ctx.clock.setFixedTime(new Date("2026-10-20T12:00:00Z"));
@@ -1032,9 +1033,9 @@ async function session(browser, { putOk }) {
     try {
       await page.goto(URL + "/monk", { waitUntil: "load" });
       if (half === "pull") {
-        await page.waitForFunction(() => { const h = document.querySelector("#view .mk-head .one-kind"); return !!h && /^Day \d+ of 21$/.test(h.textContent.trim()); }, null, { timeout: 8000 });
+        await page.waitForFunction(() => { const h = document.querySelector("#view .mk-head .one-kind"); return !!h && /^Day \d+ of 21$/.test(__plain(h).trim()); }, null, { timeout: 8000 });
         const st = await page.evaluate(() => JSON.parse(localStorage.getItem("darhikmah_v1") || "{}"));
-        const head = await page.evaluate(() => document.querySelector("#view .mk-head .one-kind").textContent.trim());
+        const head = await page.evaluate(() => __plain(document.querySelector("#view .mk-head .one-kind")).trim());
         c54("(s1) a pull of a remote with a start gives this device that start (" + REMOTE_START + "), stored, and the page repaints to Day 4 of 21",
           st.monkStart === REMOTE_START && head === "Day 4 of 21", JSON.stringify({ stored: st.monkStart, head }));
       } else {
@@ -1186,8 +1187,8 @@ async function session(browser, { putOk }) {
         t53(tiles["day streak"] === "2" && tiles["longest streak"] === "4" && tiles["lectures proven"] === "1",
           "(d) the Record page shows them: streak 2 since the reset, longest 4, 1 proven (" + JSON.stringify(tiles) + ")");
         await d.page.evaluate(() => { location.hash = "#/monk"; });
-        await d.page.waitForFunction(() => { const h = document.querySelector("#view .mk-head .one-kind"); return !!h && /^Day \d+ of 21$/.test(h.textContent.trim()); }, null, { timeout: 8000 });
-        const head = await d.page.evaluate(() => document.querySelector("#view .mk-head .one-kind").textContent.trim());
+        await d.page.waitForFunction(() => { const h = document.querySelector("#view .mk-head .one-kind"); return !!h && /^Day \d+ of 21$/.test(__plain(h).trim()); }, null, { timeout: 8000 });
+        const head = await d.page.evaluate(() => __plain(document.querySelector("#view .mk-head .one-kind")).trim());
         t53(head === "Day 4 of 21", "(d) and Monk Mode counts from the pulled start: " + head);
       });
     }

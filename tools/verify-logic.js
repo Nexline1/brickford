@@ -16,6 +16,7 @@
 // Saturday is `getUTCDay() === 6`, not whatever REST_DOW says — so a planted
 // REST_DOW or an off-by-one in dateForStudy cannot agree with itself.
 "use strict";
+const { plainText } = require("./plain-text.js");   // T-092: numbers drawn in Roman are read plain
 const path = require("path");
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
 const URL = "file://" + path.join(path.resolve(__dirname, ".."), "platform/index.html") + "#";
@@ -81,7 +82,7 @@ async function scenario(browser, now, state, tz) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = plainText(await chromium.launch());
   const days = range("2025-12-31", WALK_TO);
   const planDays = days.filter(d => d >= START);
   const saturdays = planDays.filter(isSat);
@@ -873,7 +874,7 @@ async function scenario(browser, now, state, tz) {
         sealN ? seal.length === 1 && seal[0][1] === "30 min · " + label(sealN) : seal.length === 0, JSON.stringify(seal));
       await s.page.evaluate(() => { const c = document.querySelector("#view > *"); if (c) c.setAttribute("data-logic-stale", "1"); location.hash = "#/review"; });
       await s.page.waitForFunction(() => !document.querySelector("#view [data-logic-stale]") && document.querySelector("#view .wk-state"), null, { timeout: 8000 });
-      const wk = await s.page.evaluate(() => ({ h1: document.querySelector("#view h1").textContent, state: document.querySelector("#view .wk-state").textContent }));
+      const wk = await s.page.evaluate(() => ({ h1: __plain(document.querySelector("#view h1")), state: document.querySelector("#view .wk-state").textContent }));
       check("T-056 r2: " + d + " the Week page is \"Week " + weekN + "\" and reads \"" + state + "\"", wk.h1 === "Week " + weekN && wk.state === state, JSON.stringify(wk));
       if (d === "2026-11-01") {
         await s.page.fill("#rvShipped", "a repo");
@@ -928,7 +929,7 @@ async function scenario(browser, now, state, tz) {
           const T = window.__brickfordTest, pull = () => T.mergeState({ v: 1, device: "other", state: { weeks: JSON.parse(JSON.stringify(remote)) }, ledgers: {} }).changed;
           const first = pull(), second = pull();
           T.render();
-          const cards = [...document.querySelectorAll("#view .wk-weeks > details .wk-h")].map(h => h.textContent.replace(/\u00a0/g, " "));
+          const cards = [...document.querySelectorAll("#view .wk-weeks > details .wk-h")].map(h => __plain(h).replace(/\u00a0/g, " "));
           return { first, second, cards };
         }, [OLD, NEW]);
         const old1 = r.cards.filter(c => c === "Week 111 Oct").length, new1 = r.cards.filter(c => c === "Week 125 Oct").length;
@@ -953,7 +954,7 @@ async function scenario(browser, now, state, tz) {
       return counts; }, OWNER);
     await l.page.waitForSelector("#view .lb-rev a", { timeout: 8000 });
     const tiles = await l.page.evaluate(() => [...document.querySelectorAll("#view .lb-rev a")].map(a =>
-      [a.getAttribute("href"), a.querySelector(".pb-t").textContent, a.querySelector(".pb-d").textContent]));
+      [a.getAttribute("href"), __plain(a.querySelector(".pb-t")), a.querySelector(".pb-d").textContent]));
     const wantT = OWNER.map((_, i) => ["../revision/week-0" + (i + 1) + ".pdf", "Week " + (i + 1), label(i + 1).replace(/^Week \d+ · /, "") + " · " + lib[i] + " lectures"]);
     check("T-056 r2: the Library's six Sunday revision tiles are the revision weeks, each its range and its lecture count (" + lib.join(", ") + ")",
       JSON.stringify(tiles) === JSON.stringify(wantT) && lib.every(n => n > 0), JSON.stringify(tiles));
@@ -976,7 +977,7 @@ async function scenario(browser, now, state, tz) {
         href: a ? a.getAttribute("href") : null, blank: a ? a.target === "_blank" : null,
         // T-080 PR 2: Monk Mode is a row in the dashboard's one "Needs you" strip, so its title and day
         // are the row's own text, not a section header above it.
-        head: a ? a.querySelector(".g-main").textContent : null,
+        head: a ? __plain(a.querySelector(".g-main")) : null,
         h: a ? Math.round(a.getBoundingClientRect().height) : null };
     });
     const day = await probe.page.evaluate(d => window.__brickfordTest.monkDay(d), now);
@@ -1225,14 +1226,14 @@ async function scenario(browser, now, state, tz) {
     await probe.page.evaluate(() => { location.hash = "#/monk"; });
     await probe.page.waitForSelector("#view .mk-start", { state: "attached" });
     const m = await probe.page.evaluate(() => ({ btn: [...document.querySelectorAll("#view [data-monk-start]")].map(b => b.textContent.trim()),
-      text: document.querySelector("#view").textContent, extra: document.querySelectorAll("#view .mk-head, #view #mkPri, #view #mkMap, #view [data-mk-pray], #view [data-mk-save]").length }));
+      text: __plain(document.querySelector("#view")), extra: document.querySelectorAll("#view .mk-head, #view #mkPri, #view #mkMap, #view [data-mk-pray], #view [data-mk-save]").length }));
     check("T-065 not started: the Monk page is one Start Monk Mode button, with no day number, no score and no plan",
       m.btn.length === 1 && m.btn[0] === "Start Monk Mode" && !/Day \d+ of \d+|Starts \d|days done/.test(m.text) && m.extra === 0, JSON.stringify({ btn: m.btn, extra: m.extra }));
     await probe.page.evaluate(() => { location.hash = "#/"; });
     await probe.page.waitForSelector("#view .dash-title", { state: "attached" });
     const d = await probe.page.evaluate(() => { const b = [...document.querySelectorAll("#view [data-monk-start]")];
       return { btn: b.map(x => [x.tagName, x.textContent.replace(/◐/, "").trim(), Math.round(x.getBoundingClientRect().height)]), link: !!document.querySelector("#view a.monk-row"),
-        text: document.querySelector("#view").textContent };
+        text: __plain(document.querySelector("#view")) };
     });
     check("T-065 not started: the dashboard's Monk row is one 44px Start Monk Mode button, no day number",
       d.btn.length === 1 && d.btn[0][0] === "BUTTON" && d.btn[0][1] === "Start Monk Mode" && d.btn[0][2] >= 44 && !d.link && !/Day \d+ of 21/.test(d.text), JSON.stringify(d.btn));

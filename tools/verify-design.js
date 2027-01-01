@@ -348,6 +348,7 @@
 //
 //   node tools/verify-design.js
 "use strict";
+const { plainText } = require("./plain-text.js");   // T-092: numbers drawn in Roman are read plain
 const fs = require("fs"), path = require("path");
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
 const { acrossReload } = require("./lib-reload");
@@ -366,8 +367,8 @@ const ROUTES = ["/", "/course/math110", "/lesson/math110/0/13", "/calendar", "/w
 // nothing.
 const TITLE_ROUTES = new Set(["/course/math110", "/lesson/math110/0/13"]);
 const WIDTHS = [
-  { w: 390, h: 844, mobile: true, large: 34 },
-  { w: 1280, h: 800, mobile: false, large: 34 },   // T-051-1: 34px at every width (was 40 on desktop)
+  { w: 390, h: 844, mobile: true, large: 30 },
+  { w: 1280, h: 800, mobile: false, large: 30 },   // T-051-1: 34px at every width (was 40 on desktop)
 ];
 const THEMES = ["light", "dark"];
 // T-006: the nav bar is measured where the spec names it.
@@ -447,48 +448,50 @@ const PRESS_ROUTES = ["/", "/course/math110"];
 // Unchanged: --ink, --accent/--panel-accent #78aef0 (6.05:1 on #2c2c2e), --gold,
 // --crest, --panel-ink, every --fac/--good/--bad/--urgent (lowest --bad 4.94:1 on
 // #2c2c2e).
+// T-092 (owner, 1 Jan 2027, the Old University look): every value again, from the crest. Paper in light, the library in
+// dark; loop/design/brief.md §0 and the plan's measured table.
 const BRIEF = {
-  light: { "--bg": "#f2f1ee", "--bg-2": "#f2f1ee", "--surface": "#ffffff", "--surface-2": "#f2f1ee", "--surface-float": "#ffffff",
-           "--line": "#dcdad5", "--line-strong": "#b4b1aa",
-           "--ink": "#12141c", "--ink-2": "#55596a", "--ink-3": "#55596a", "--accent": "#1e4f8f",
-           "--accent-fill": "#1e4f8f", "--accent-soft": "#e6edf6", "--gold": "#8a5f12", "--accent-2": "#2a68c0",
-           "--good": "#1f7a35", "--bad": "#d70015", "--urgent": "#c93400",
-           "--btn-bg": "#1e4f8f", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
-           "--fac-math": "#4947c3", "--fac-ai": "#a22a00", "--fac-sys": "#09616b", "--fac-phys": "#a90010", "--fac-res": "#793c97", "--fac-speech": "#aa0c38",
-           "--panel": "#ffffff", "--panel-ink": "#12141c", "--panel-accent": "#1e4f8f",
-           // T-051-1 r1: the crest, pinned to what it painted before T-051.
-           "--crest": "#d3a874" },
-  dark:  { "--bg": "#000000", "--bg-2": "#000000", "--surface": "#1c1c1e", "--surface-2": "#2c2c2e", "--surface-float": "#2c2c2e",
-           "--line": "#38383a", "--line-strong": "#48484a",
-           "--ink": "#f5f5f7", "--ink-2": "#98989d", "--ink-3": "#98989d", "--accent": "#78aef0",
-           "--accent-fill": "#3566a8", "--accent-soft": "#29303b", "--gold": "#c89b60", "--accent-2": "#64a8ff",
-           "--good": "#30d158", "--bad": "#ff6961", "--urgent": "#ff9f0a",
-           "--btn-bg": "#3566a8", "--btn-ink": "#ffffff", "--accent-fill-ink": "#ffffff",
-           "--fac-math": "#9b99ff", "--fac-ai": "#ff9f0a", "--fac-sys": "#40c8e0", "--fac-phys": "#ff766e", "--fac-res": "#da8fff", "--fac-speech": "#ff7691",
-           "--panel": "#12141c", "--panel-ink": "#f5f5f7", "--panel-accent": "#78aef0",
+  light: { "--bg": "#f3ead6", "--bg-2": "#ebdfc4", "--surface": "#fbf5e6", "--surface-2": "#ebdfc4", "--surface-float": "#fbf5e6",
+           "--line": "#cdbe9c", "--line-strong": "#a87b2d",
+           "--ink": "#14213a", "--ink-2": "#5b4f3b", "--ink-3": "#5b4f3b", "--accent": "#17345f",
+           "--accent-fill": "#17345f", "--accent-soft": "#ebdfc4", "--gold": "#74500f", "--accent-2": "#2a4f86",
+           "--good": "#2b6338", "--bad": "#8f2a22", "--urgent": "#8a4208",
+           "--btn-bg": "#17345f", "--btn-ink": "#fbf5e6", "--accent-fill-ink": "#fbf5e6",
+           "--fac-math": "#3f3d9e", "--fac-ai": "#85300c", "--fac-sys": "#0c555e", "--fac-phys": "#8c1420", "--fac-res": "#67347f", "--fac-speech": "#8e1638",
+           "--panel": "#0d1c36", "--panel-ink": "#fbf5e6", "--panel-accent": "#dfb46b",
+           "--crest": "#dfb46b" },
+  dark:  { "--bg": "#0a1324", "--bg-2": "#131f36", "--surface": "#131f36", "--surface-2": "#1d2b47", "--surface-float": "#1d2b47",
+           "--line": "#33425f", "--line-strong": "#c89b60",
+           "--ink": "#f3ead6", "--ink-2": "#b9ae97", "--ink-3": "#b9ae97", "--accent": "#dfb46b",
+           "--accent-fill": "#dfb46b", "--accent-soft": "#1d2b47", "--gold": "#c89b60", "--accent-2": "#c89b60",
+           "--good": "#7fc08b", "--bad": "#f0897c", "--urgent": "#eaa256",
+           "--btn-bg": "#dfb46b", "--btn-ink": "#0a1324", "--accent-fill-ink": "#0a1324",
+           "--fac-math": "#a9a8f5", "--fac-ai": "#eaa25a", "--fac-sys": "#6fc3d2", "--fac-phys": "#f28b82", "--fac-res": "#cf9be6", "--fac-speech": "#f08aa2",
+           "--panel": "#071020", "--panel-ink": "#f3ead6", "--panel-accent": "#dfb46b",
            "--crest": "#dfb46b" },
 };
 // Each theme's --panel: the sidebar's fill (T-025) and what the Home Screen
 // status bar is painted from (meta theme-color).
 const PANEL = { light: BRIEF.light["--panel"], dark: BRIEF.dark["--panel"] };
 // --r-card is T-024's: cards and grouped sections.
-const RADII = { "--r-sm": "8px", "--r-md": "12px", "--r-lg": "16px", "--r-xl": "22px", "--r-card": "20px" };
+// T-092: square. Controls 2px, cards and lists 0 (it was 8/12/16/22 and 20).
+const RADII = { "--r-sm": "2px", "--r-md": "2px", "--r-lg": "2px", "--r-xl": "2px", "--r-card": "0px" };
+const SQUARE = c => parseFloat(c) <= 2;
 // T-024's four glow routes; since T-025 they are where "no decoration" is
 // measured.
 const GLOW_ROUTES = ["/", "/course/math110", "/calendar", "/record"];
 // T-086: the two glow primitives in dark (style.css), as computed style spells
 // them, and a test for "this background-image is the glow": both colours in it.
-const GLOW = { navy: "#041c3d", gold: "#372605" };   // gold, not crimson: owner, 2 Dec
-const hasGlow = img => typeof img === "string" && img.includes(rgb(GLOW.navy)) && img.includes(rgb(GLOW.gold));
+// T-092: the glow is gone in both themes, so nothing may paint an image there.
 // The primary action's pair: in light a white label on the fill; in dark
 // (T-025) the restored light-grey fill with its dark label. T-051-1: in both,
 // white on the filled tint, as iOS draws a filled button.
 // T-080: the filled tint is the app's navy, Tokens.primary, in both themes
 // (was #0071e3, 4.70:1).
+// T-092: navy under cream on paper; gold foil under navy in the library.
 const PRIMARY = {
-  light: { bg: "#1e4f8f", ink: "#ffffff", what: "a white label on the navy fill (#1e4f8f, Tokens.primary, 8.17:1)" },
-  // T-085: dark's navy is lifted to #3566a8 so the button also clears 3:1 against the black page.
-  dark:  { bg: "#3566a8", ink: "#ffffff", what: "a white label on the navy fill (#3566a8, Tokens.primary's hue at OKLCH L 0.51, 5.81:1)" },
+  light: { bg: "#17345f", ink: "#fbf5e6", what: "a cream label on the navy fill (#17345f, 11.4:1)" },
+  dark:  { bg: "#dfb46b", ink: "#0a1324", what: "a navy label on the gold foil (#dfb46b, 9.6:1)" },
 };
 const hexBytes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).concat(255);
 // T-051-1 (the owner's iPhone, 2026-10-29: row titles on five lines, section
@@ -499,7 +502,7 @@ const TYPE_ROUTES = ["/", "/lesson/math110/0/13", "/lesson/math110/0/0", "/works
   "/exams", "/record", "/practice", "/review", "/calendar", "/treasury", "/library", "/drill", "/transcript", "/sync", "/monk",
   "/guide", "/concept/la-eigen", "/quiz/linear-algebra", "/method", "/recall", "/electives"];
 // The face, as the stack names it (spec, re-plan step 1).
-const FONT_STACK = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
+const FONT_STACK = '"EB Garamond", Georgia, "Times New Roman", serif';   // T-092 (was the system face, with Inter)
 
 let checks = 0, fails = 0;
 function check(name, ok, detail) {
@@ -669,7 +672,7 @@ function probe(names) {
   const kinds = btns.map((b, i) => {
     const s = getComputedStyle(b);
     const r = b.getBoundingClientRect();
-    return { name: z.name(b), text: b.textContent.trim().replace(/\s+/g, " ").slice(0, 24),
+    return { name: z.name(b), text: __plain(b).trim().replace(/\s+/g, " ").slice(0, 24),
              filled: !b.matches(".ghost, .danger, .bare"), lg: b.matches(".lg"), disabled: b.matches(":disabled"),
              corners: corners[i], bg: z.bytes(s.backgroundColor), color: z.bytes(s.color),
              // T-051-1 r1: what the painted capsule needs — the box and its edges.
@@ -680,7 +683,7 @@ function probe(names) {
   const cards = [...document.querySelectorAll(".card:not(.one)")].filter(n => n.checkVisibility())
     .map(n => ({ name: z.name(n), corners: four(getComputedStyle(n)) }));
   const pills = [...document.querySelectorAll(".pill:not(.wrapping)")].filter(n => n.checkVisibility())
-    .map(n => ({ name: z.name(n), text: n.textContent.trim().slice(0, 20), corners: four(getComputedStyle(n)) }));
+    .map(n => ({ name: z.name(n), text: __plain(n).trim().slice(0, 20), corners: four(getComputedStyle(n)) }));
   const ts = getComputedStyle(document.querySelector("#toast"));
   const fillTok = { bg: z.tok("--btn-bg"), ink: z.tok("--accent-fill-ink") };
   const toast = { bg: z.bytes(ts.backgroundColor), color: z.bytes(ts.color) };
@@ -715,7 +718,7 @@ function probe(names) {
   return {
     theme: document.documentElement.dataset.theme,
     tokens, radii, rounded, caslon: [...new Set(caslon)],
-    h1: h ? { text: h1.textContent.trim().slice(0, 40), size: parseFloat(h.fontSize), weight: h.fontWeight, ls: parseFloat(h.letterSpacing) } : null,
+    h1: h ? { text: __plain(h1).trim().slice(0, 40), size: parseFloat(h.fontSize), weight: h.fontWeight, ls: parseFloat(h.letterSpacing) } : null,
     btns: btns.length, corners, deep, kinds, cards, pills, fillTok, toast,
     body: { size: b.fontSize, family: b.fontFamily },
     meta: (document.querySelector('meta[name="theme-color"]') || {}).content || "",
@@ -932,11 +935,11 @@ function barState() {
     h: bar.getBoundingClientRect().height, rule: parseFloat(cs.borderBottomWidth) || 0,
     edge: { op: after.opacity, w: parseFloat(after.borderBottomWidth) || 0, col: z.bytes(after.borderBottomColor),
             line: z.tok("--line"), strong: z.tok("--line-strong") },
-    title: { op: ts.opacity, size: ts.fontSize, weight: ts.fontWeight, text: title.textContent.trim() },
-    chip: { text: chip.textContent.trim(), bg: z.bytes(chs.backgroundColor), surface: z.tok("--surface"),
+    title: { op: ts.opacity, size: ts.fontSize, weight: ts.fontWeight, text: __plain(title).trim() },
+    chip: { text: __plain(chip).trim(), bg: z.bytes(chs.backgroundColor), surface: z.tok("--surface"),
             fvn: chs.fontVariantNumeric, family: chs.fontFamily, radius: parseFloat(chs.borderTopLeftRadius), right: cr.right, h: cr.height },
     menu: { w: menu.width, h: menu.height, left: menu.left, color: z.bytes(getComputedStyle(menuEl).color), accent: z.tok("--accent") },
-    h1: h1 ? { text: [...h1.childNodes].filter(n => n !== fm).map(n => n.textContent).join("").trim(),
+    h1: h1 ? { text: [...h1.childNodes].filter(n => n !== fm).map(n => __plain(n)).join("").trim(),
                size: hs.fontSize, weight: hs.fontWeight, tt: hs.textTransform, meta: fm ? getComputedStyle(fm).display : null,
                // T-083 #10: Today's h1 is its next lecture's title, and names the page for the bar in data-tb-title.
                tb: h1.dataset.tbTitle || null } : null,
@@ -974,7 +977,7 @@ function tabState() {
       // composite both translucent layers onto what is behind the bar.
       const under = act ? z.over(z.bytes(bs.backgroundColor), z.backdrop(bar)) : null;
       const lab = act ? z.bytes(getComputedStyle(act).color) : null;
-      return e ? { bf: bs.backdropFilter, bg: z.bytes(bs.backgroundColor), op: bs.opacity, c: b.left + b.width / 2,
+      return e ? { shadow: bs.boxShadow, bf: bs.backdropFilter, bg: z.bytes(bs.backgroundColor), op: bs.opacity, c: b.left + b.width / 2,
                    labelRatio: under ? z.ratio(z.over(lab, under), under) : 0,
                    actC: ab ? ab.left + ab.width / 2 : null, behind: !!ab && b.top >= ab.top - 6 && b.bottom <= ab.bottom + 6 } : null;
     })(),
@@ -982,11 +985,11 @@ function tabState() {
       const e = bar.querySelector(".tab-badge");
       if (!e || !e.checkVisibility()) return null;
       const bs = getComputedStyle(e), bg = z.bytes(bs.backgroundColor), fg = z.bytes(bs.color);
-      return { text: e.textContent.trim(), bg, ratio: z.ratio(z.over(fg, bg), bg), inReview: !!e.closest("a[data-route='/review']") };   // T-083 #7: Week is a tab again, and the badge rides on it (T-080 PR 2 had it on More, which held Week)
+      return { text: __plain(e).trim(), bg, ratio: z.ratio(z.over(fg, bg), bg), inReview: !!e.closest("a[data-route='/review']") };   // T-083 #7: Week is a tab again, and the badge rides on it (T-080 PR 2 had it on More, which held Week)
     })(),
     tabs: [...bar.querySelectorAll("a")].map(a => {
       const t = getComputedStyle(a), g = a.querySelector(".glyph").getBoundingClientRect();
-      return { name: a.textContent.trim(), active: a.classList.contains("active"), tt: t.textTransform, size: t.fontSize,
+      return { name: __plain(a).trim(), active: a.classList.contains("active"), tt: t.textTransform, size: t.fontSize,
                weight: t.fontWeight, ls: t.letterSpacing, color: z.bytes(t.color), gw: g.width, gh: g.height, h: a.getBoundingClientRect().height,
                w: a.getBoundingClientRect().width };
     }),
@@ -1010,10 +1013,10 @@ function sideState() {
   const L = p => 0.2126 * lin(p[0]) + 0.7152 * lin(p[1]) + 0.0722 * lin(p[2]);
   const bg = z.bytes(cs.backgroundColor), page = z.tok("--bg");
   return {
-    bf: cs.backdropFilter, bg, surface: z.tok("--surface"), panel: z.tok("--panel"), img: cs.backgroundImage,
+    shadow: cs.boxShadow, bf: cs.backdropFilter, bg, surface: z.tok("--surface"), panel: z.tok("--panel"), img: cs.backgroundImage,
     page, lSide: L(bg), lPage: L(page),
     rightW: parseFloat(cs.borderRightWidth) || 0, rightCol: z.bytes(cs.borderRightColor), line: z.tok("--line"), strong: z.tok("--line-strong"),
-    act: act ? { text: act.textContent.trim(), bg: z.bytes(as.backgroundColor), color: z.bytes(as.color), radius: as.borderTopLeftRadius } : null,
+    act: act ? { text: __plain(act).trim(), bg: z.bytes(as.backgroundColor), color: z.bytes(as.color), radius: as.borderTopLeftRadius } : null,
     soft: sideTok("--accent-soft"), accent: sideTok("--accent"), gold: sideTok("--gold"), crest: sideTok("--crest"),
   };
 }
@@ -1070,9 +1073,9 @@ function listState() {
   lists.forEach((g, gi) => {
     const s = getComputedStyle(g), bg = z.bytes(s.backgroundColor);
     cnt("glist");
-    if (!(bg[3] === 255 && z.same(bg, T.surface))) note("fill", "list " + gi + " is " + z.hex(bg));
+    if (bg[3] !== 0) note("fill", "list " + gi + " is " + z.hex(bg));
     const radii = [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius];
-    if (radii.some(r => r !== "20px") || s.overflowX !== "hidden" || s.overflowY !== "hidden")
+    if (radii.some(r => parseFloat(r) !== 0) || s.overflowX !== "hidden" || s.overflowY !== "hidden")
       note("shape", "list " + gi + " corners " + radii.join(" ") + ", overflow " + s.overflowX + "/" + s.overflowY);
     const rows = [...g.children].filter(r => r.classList.contains("grow") && r.checkVisibility());
     rows.forEach((r, ri) => {
@@ -1085,25 +1088,25 @@ function listState() {
         // A muted or a done row recedes to 400 — that is the variant's meaning,
         // which the spec keeps — so 600 is asked of every other row.
         const ts = getComputedStyle(t), weight = r.matches(".muted-row, .done-row") ? "400" : "600";
-        if (ts.fontSize !== "17px" || ts.fontWeight !== weight || !/^-apple-system\b/.test(ts.fontFamily))
+        if (ts.fontSize !== "19px" || ts.fontWeight !== weight || !/^"EB Garamond"/.test(ts.fontFamily))
           note("type", ".g-t " + ts.fontSize + "/" + ts.fontWeight + " (want " + weight + ") " + ts.fontFamily.slice(0, 24));
       }
       r.querySelectorAll(".g-s").forEach(x => {
         cnt("gs");
         const xs = getComputedStyle(x);
-        if (xs.fontSize !== "15px" || !z.same(z.bytes(xs.color), T.ink2)) note("type", ".g-s " + xs.fontSize + " " + z.hex(z.bytes(xs.color)));
+        if (xs.fontSize !== "17px" || !z.same(z.bytes(xs.color), T.ink2)) note("type", ".g-s " + xs.fontSize + " " + z.hex(z.bytes(xs.color)));
       });
       r.querySelectorAll(".g-v").forEach(x => {
         cnt("gv");
         const xs = getComputedStyle(x);
         if (!/tabular-nums/.test(xs.fontVariantNumeric) || /mono/i.test(xs.fontFamily))
-          note("value", ".g-v \"" + x.textContent.trim().slice(0, 12) + "\" " + xs.fontVariantNumeric + " / " + xs.fontFamily.slice(0, 30));
+          note("value", ".g-v \"" + __plain(x).trim().slice(0, 12) + "\" " + xs.fontVariantNumeric + " / " + xs.fontFamily.slice(0, 30));
       });
       const lead = r.querySelector(":scope > .g-lead");
       if (lead && !lead.classList.contains("bad-lead") && !r.classList.contains("done-row")) {
         cnt("lead");
         const c = z.bytes(getComputedStyle(lead).color);
-        if (!z.same(c, T.ink2)) note("lead", "lead \"" + lead.textContent.trim() + "\" " + z.hex(c));
+        if (!z.same(c, T.ink2)) note("lead", "lead \"" + __plain(lead).trim() + "\" " + z.hex(c));
       }
       if (r.matches("a.grow")) {
         cnt("chev");
@@ -1118,7 +1121,7 @@ function listState() {
         const w = parseFloat(b.borderTopWidth) || 0, col = z.bytes(b.borderTopColor);
         const prev = rows[ri - 1].querySelector(".g-t") || rows[ri - 1].querySelector(".g-main") || rows[ri - 1];
         const start = rr.left + (parseFloat(b.left) || 0), text = prev.getBoundingClientRect().left;
-        if (b.content === "none" || b.content === "normal" || !(w > 0 && w <= 1) || !z.same(col, T.line) || start < text - 0.5)
+        if (b.content === "none" || b.content === "normal" || !(w > 0 && w <= 1) || !z.same(col, T.line) || Math.abs(start - rr.left) > 0.5)
           note("sep", "list " + gi + " row " + ri + ": " + (b.content === "none" ? "no separator" :
             w + "px " + z.hex(col) + " from x=" + start.toFixed(1) + ", text above at x=" + text.toFixed(1)));
       }
@@ -1130,16 +1133,16 @@ function listState() {
   vis("#view .ghead:not(.oh)").forEach(h => {
     cnt("ghead");
     const hs = getComputedStyle(h);
-    if (hs.textTransform !== "none" || hs.fontSize !== "17px" || hs.fontWeight !== "600" || !z.same(z.bytes(hs.color), T.ink) || (parseFloat(hs.borderBottomWidth) || 0) !== 0)
-      note("head", "\"" + h.firstChild.textContent.trim().slice(0, 20) + "\" " + hs.textTransform + " " + hs.fontSize + "/" + hs.fontWeight + " " + z.hex(z.bytes(hs.color)) + " rule " + hs.borderBottomWidth);
+    if (hs.textTransform !== "none" || hs.fontSize !== "17px" || !/^Cinzel/.test(hs.fontFamily) || hs.fontWeight !== "600" || !z.same(z.bytes(hs.color), T.ink) || !((parseFloat(hs.borderBottomWidth) || 0) >= 1) || !z.same(z.bytes(hs.borderBottomColor), z.tok("--line-strong")))
+      note("head", "\"" + __plain(h.firstChild).trim().slice(0, 20) + "\" " + hs.textTransform + " " + hs.fontSize + "/" + hs.fontWeight + " " + z.hex(z.bytes(hs.color)) + " rule " + hs.borderBottomWidth);
     const m = h.querySelector(".gh-meta");
     if (m) {
       cnt("ghmeta");
       const ms = getComputedStyle(m);
       // T-051-1: 13px, as the header it sits in (it was 15px), and NOT
       // uppercased with it (review r1: "50m" read "50M").
-      if (ms.fontSize !== "13px" || ms.textTransform !== "none" || !z.same(z.bytes(ms.color), T.ink2) || !/tabular-nums/.test(ms.fontVariantNumeric))
-        note("meta", "\"" + m.textContent.trim() + "\" " + ms.fontSize + " " + ms.textTransform + " " + z.hex(z.bytes(ms.color)) + " " + ms.fontVariantNumeric);
+      if (ms.fontSize !== "15px" || ms.textTransform !== "none" || !z.same(z.bytes(ms.color), T.ink2) || !/tabular-nums/.test(ms.fontVariantNumeric))
+        note("meta", "\"" + __plain(m).trim() + "\" " + ms.fontSize + " " + ms.textTransform + " " + z.hex(z.bytes(ms.color)) + " " + ms.fontVariantNumeric);
     }
   });
   return { bad, n };
@@ -1161,7 +1164,7 @@ function typeState() {
   if (h1) out.h1 = parseFloat(getComputedStyle(h1).fontSize);
   const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
-    const el = n.parentElement, t = n.textContent.trim();
+    const el = n.parentElement, t = __plain(n).trim();
     if (!t || !/\p{L}/u.test(t) || !el || el.closest("svg, script, style")) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     if (el.closest(".cover, .thumb")) continue;
@@ -1169,7 +1172,8 @@ function typeState() {
     if (t === "Brickford" && getComputedStyle(el).textTransform === "uppercase") continue;
     out.texts++;
     const cs = getComputedStyle(el), px = parseFloat(cs.fontSize);
-    if (px > 17.01) out.big.push(window.__dz.name(el) + " \"" + t.slice(0, 28) + "\" " + px + "px/" + cs.fontWeight);
+    if (px > 20.01)   // T-092: 19px reading size and 20px Cinzel heads (it was 17)
+      out.big.push(window.__dz.name(el) + " \"" + t.slice(0, 28) + "\" " + px + "px/" + cs.fontWeight);
   }
   return out;
 }
@@ -1197,8 +1201,9 @@ function buttonState() {
     else if (kind === "filled") { paintOk = bg[3] === 255 && z.same(bg, T.fill) && z.same(color, T.ink); want = "--btn-bg under --accent-fill-ink"; }
     else if (kind === "tinted") {
       const red = b.matches(".danger"), tint = mix(red ? T.bad : T.accent, red ? 0.08 : 0.12);
-      paintOk = bg[3] === 255 && z.same(bg, tint, 3) && z.same(color, red ? T.bad : T.accent) && cs.backgroundClip === "padding-box";
-      want = (red ? "--bad 8%" : "--accent 12%") + " into --surface (" + z.hex(tint) + "), " + (red ? "--bad" : "--accent") + " label";
+      paintOk = red ? bg[3] === 255 && z.same(bg, tint, 3) && z.same(color, T.bad) && cs.backgroundClip === "padding-box"
+        : bg[3] === 0 && /inset/.test(cs.boxShadow) && z.same(z.bytes(cs.boxShadow.split(")")[0] + ")"), z.tok("--line-strong")) && z.same(color, T.accent);
+      want = !red ? "no fill, inset 1px --line-strong, --accent label" : (red ? "--bad 8%" : "--accent 12%") + " into --surface (" + z.hex(tint) + "), " + (red ? "--bad" : "--accent") + " label";
     } else { paintOk = bg[3] === 0; want = "no fill"; }
     // Review r1: the 5px edge must be transparent on all four sides, or the
     // paint is the whole 44px box whatever the clip says.
@@ -1211,7 +1216,7 @@ function buttonState() {
     const overlaps = [...p.children].filter(o => o !== b && o.matches(".btn") && o.checkVisibility()).filter(o => {
       const q = o.getBoundingClientRect(); return r.left < q.right - 0.5 && q.left < r.right - 0.5 && r.top < q.bottom - 0.5 && q.top < r.bottom - 0.5; }).length;
     const full = b.matches(".btn.one-go, .ex-sit, .rail-card .btn, .lsn-act .btn.lg");
-    return { name: z.name(b), text: b.textContent.trim().replace(/\s+/g, " ").slice(0, 22), kind, tiny: b.matches(".tiny"),
+    return { name: z.name(b), text: __plain(b).trim().replace(/\s+/g, " ").slice(0, 22), kind, tiny: b.matches(".tiny"),
       w: r.width, h: r.height, painted: r.height - bt - bb, clip: cs.backgroundClip, edge,
       dl: paintL - colL, dr: colR - paintR, boxL: r.left - colL, overlaps, full,
       size: cs.fontSize, weight: cs.fontWeight, bg: z.hex(bg), color: z.hex(color), paintOk, want };
@@ -1240,7 +1245,7 @@ function hoverState() {
     const fill = over(px(cs.backgroundColor), back), ink = over(px(cs.color), fill);
     const fade = c => [0, 1, 2].map(i => c[i] * op + back[i] * (1 - op)).concat(255);
     const kind = b.matches(".bare, .lq-rewatch") ? "text" : b.matches(".ghost, .danger") ? "tinted" : "filled";
-    return { name: z.name(b), text: b.textContent.trim().replace(/\s+/g, " ").slice(0, 22), kind, op, bg: cs.backgroundColor, color: cs.color,
+    return { name: z.name(b), text: __plain(b).trim().replace(/\s+/g, " ").slice(0, 22), kind, op, bg: cs.backgroundColor, color: cs.color,
              ratio: z.ratio(fade(ink), fade(fill)), ink: z.hex(fade(ink)), fill: z.hex(fade(fill)) };
   });
 }
@@ -1255,17 +1260,17 @@ function pressState(sel) {
     const fill = z.backdrop(r), under = z.backdrop(r.parentElement);
     const fr = z.ratio(fill, under);
     if (!out.fill || fr < out.fill.r) out.fill = { r: fr, at: z.name(r) + " " + z.hex(fill) + " on " + z.hex(under) };
-    if (fr < 1.05) out.lowFill.push(z.name(r) + " \"" + r.textContent.trim().slice(0, 24) + "\" " + fr.toFixed(3) + ":1 (" + z.hex(fill) + " on " + z.hex(under) + ")");
+    if (fr < 1.05) out.lowFill.push(z.name(r) + " \"" + __plain(r).trim().slice(0, 24) + "\" " + fr.toFixed(3) + ":1 (" + z.hex(fill) + " on " + z.hex(under) + ")");
     [r, ...r.querySelectorAll("*")].forEach(el => {
-      if (![...el.childNodes].some(t => t.nodeType === 3 && t.textContent.trim())) return;
+      if (![...el.childNodes].some(t => t.nodeType === 3 && __plain(t).trim())) return;
       if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
       const cs = getComputedStyle(el), bg = z.backdrop(el), fg = z.over(z.bytes(cs.color), bg);
       const ratio = z.ratio(fg, bg), px = parseFloat(cs.fontSize);
       const need = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5;
       out.texts++;
       if (!out.text || ratio / need < out.text.r / out.text.need)
-        out.text = { r: ratio, need, at: z.name(el) + " \"" + el.textContent.trim().slice(0, 20) + "\" " + z.hex(fg) + " on " + z.hex(bg) };
-      if (ratio < need - 0.005) out.lowText.push(z.name(el) + " \"" + el.textContent.trim().slice(0, 20) + "\" " + ratio.toFixed(2) + ":1 (" + z.hex(fg) + " on " + z.hex(bg) + ")");
+        out.text = { r: ratio, need, at: z.name(el) + " \"" + __plain(el).trim().slice(0, 20) + "\" " + z.hex(fg) + " on " + z.hex(bg) };
+      if (ratio < need - 0.005) out.lowText.push(z.name(el) + " \"" + __plain(el).trim().slice(0, 20) + "\" " + ratio.toFixed(2) + ":1 (" + z.hex(fg) + " on " + z.hex(bg) + ")");
     });
   });
   return out;
@@ -1321,20 +1326,20 @@ function thumbState(scope) {
       bg: z.hex(bg), bgOpaque: bg[3] === 255, skeleton: z.same(bg, T.s2), bgHue: hue(bg),
       fac: getComputedStyle(t).getPropertyValue("--fac").trim(),
       facHue: hue(z.bytes(getComputedStyle(t).getPropertyValue("--fac").trim() || "transparent")),
-      chip: ((t.querySelector(".th-dur") || {}).textContent || "").trim(),
+      chip: (__plain(t.querySelector(".th-dur")) || "").trim(),
       chipAria: t.querySelector(".th-dur") ? t.querySelector(".th-dur").getAttribute("aria-hidden") : null,
       edge: edge ? edge.style.width : "", edgeCol: edge ? z.hex(z.bytes(getComputedStyle(edge).backgroundColor)) : "",
       sub: ((a.querySelector(lqw ? ".lq-wt" : ".g-s") || {}).textContent || "").trim(),
-      code: ((t.querySelector(".th-code") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+      code: (__plain(t.querySelector(".th-code")) || "").replace(/\s+/g, " ").trim(),
       codeShown: !!t.querySelector(".th-code") && t.querySelector(".th-code").checkVisibility(),
-      ttl: ((t.querySelector(".th-ttl") || {}).textContent || "").trim(),
+      ttl: (__plain(t.querySelector(".th-ttl")) || "").trim(),
       course: c ? c.code : "",
     });
     // Text drawn on the frame, where it is showing: the cover's code and its
     // number, and the chip.
     out.texts = [...t.querySelectorAll(".th-code, .th-no, .th-dur")]
-      .filter(el => el.checkVisibility() && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
-      .map(el => Object.assign({ what: el.className + " \"" + el.textContent.trim().slice(0, 16) + "\"" }, textOn(el)));
+      .filter(el => el.checkVisibility() && [...el.childNodes].some(n => n.nodeType === 3 && __plain(n).trim()))
+      .map(el => Object.assign({ what: el.className + " \"" + __plain(el).trim().slice(0, 16) + "\"" }, textOn(el)));
     // The chip over any picture at all: its fill over pure white and pure black.
     const d = t.querySelector(".th-dur");
     if (d) {
@@ -1414,7 +1419,7 @@ function markOneRow() {
   });
   if (!g) return null;
   g.dataset.ringList = "1";
-  return g.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+  return __plain(g).trim().replace(/\s+/g, " ").slice(0, 40);
 }
 // Where the focused row's outline is drawn, against the section's padding box
 // (the clip). An outline's outer edge is the border box grown by
@@ -1609,7 +1614,7 @@ function atlasState() {
     const seg = getComputedStyle(n, "::after");
     return { cls: n.className, dot: box(dot.getBoundingClientRect()), bg: z.bytes(ds.backgroundColor),
              border: z.bytes(ds.borderTopColor), lab: box(lab.getBoundingClientRect()),
-             name: (lab.querySelector("b") || {}).textContent, when: (lab.querySelector("span") || {}).textContent,
+             name: __plain(lab.querySelector("b")), when: __plain(lab.querySelector("span")),
              seg: seg.content === "none" ? null : z.bytes(seg.backgroundColor) };
   });
   const pin = vis("#view .rt-pin")[0];
@@ -1617,21 +1622,21 @@ function atlasState() {
   const tiles = vis("#view .at-tile").map(a => {
     const code = a.querySelector(".tl-code");
     return { href: a.getAttribute("href"), box: box(a.getBoundingClientRect()), col: code ? z.bytes(getComputedStyle(code).color) : null,
-             ring: !!a.querySelector(".tl-ring svg .tr-fg"), pct: (a.querySelector(".tl-pct") || {}).textContent };
+             ring: !!a.querySelector(".tl-ring svg .tr-fg"), pct: __plain(a.querySelector(".tl-pct")) };
   });
-  const chips = vis("#view .at-chip").map(a => ({ href: a.getAttribute("href"), text: a.textContent.trim().replace(/\s+/g, " "), box: box(a.getBoundingClientRect()) }));
+  const chips = vis("#view .at-chip").map(a => ({ href: a.getAttribute("href"), text: __plain(a).trim().replace(/\s+/g, " "), box: box(a.getBoundingClientRect()) }));
   const view = document.querySelector("#view");
-  const one = sel => { const n = document.querySelector(sel); return n ? n.textContent.trim().replace(/\s+/g, " ") : null; };
+  const one = sel => { const n = document.querySelector(sel); return n ? __plain(n).trim().replace(/\s+/g, " ") : null; };
   return {
     h1: one("#view .page-head h1"), sub: one("#view .page-head .sub"),
-    nodes, pin: pin ? { text: pin.textContent.trim(), box: textBox(pin) } : null,
+    nodes, pin: pin ? { text: __plain(pin).trim(), box: textBox(pin) } : null,
     track: tb && tb.content !== "none" ? parseFloat(tb.width) : null, fill: fb && fb.content !== "none" ? parseFloat(fb.width) : null,
     next: (() => { const a = document.querySelector("#view .at-next"); return a ? { tag: a.tagName, href: a.getAttribute("href") } : null; })(),
     kicker: one("#view .at-next .at-k"), gate: one("#view .at-next .at-gate"),
-    reqs: vis("#view .at-req").map(n => n.textContent.trim()), days: one("#view .at-days b"),
+    reqs: vis("#view .at-req").map(n => __plain(n).trim()), days: one("#view .at-days b"),
     tilesMeta: one("#view .at-tiles"), tiles, chips,
-    concept: (() => { const a = document.querySelector("#view .at-concepts"); return a ? { text: a.textContent.trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height } : null; })(),
-    rest: /The rest of it/.test(view.textContent), glist: vis("#view .glist").length,
+    concept: (() => { const a = document.querySelector("#view .at-concepts"); return a ? { text: __plain(a).trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height } : null; })(),
+    rest: /The rest of it/.test(__plain(view)), glist: vis("#view .glist").length,
     accent: z.tok("--accent"), fac: Object.fromEntries(["--fac-math", "--fac-ai", "--fac-sys", "--fac-phys", "--fac-res", "--fac-speech"].map(t => [t, z.tok(t)])),
   };
 }
@@ -1640,11 +1645,11 @@ function coursesState() {
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
   const surface = z.tok("--surface");
   return {
-    seg: vis("#view .seg [data-shelf]").map(b => ({ k: b.dataset.shelf, t: b.textContent.trim(), on: b.getAttribute("aria-pressed") === "true",
+    seg: vis("#view .seg [data-shelf]").map(b => ({ k: b.dataset.shelf, t: __plain(b).trim(), on: b.getAttribute("aria-pressed") === "true",
       w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
     empty: vis("#view .shelf-empty").length,
     shelves: vis("#view .shelf").map(s => {
-      const head = s.previousElementSibling && s.previousElementSibling.matches(".ghead") ? s.previousElementSibling.firstChild.textContent.trim() : "";
+      const head = s.previousElementSibling && s.previousElementSibling.matches(".ghead") ? __plain(s.previousElementSibling.firstChild).trim() : "";
       return { head, cols: getComputedStyle(s).gridTemplateColumns.split(" ").filter(Boolean).length,
         books: [...s.querySelectorAll(".book")].map(b => {
           const fac = [...b.classList].find(c => /^fac-/.test(c)), ft = fac ? z.tok("--" + fac) : null;
@@ -1653,8 +1658,8 @@ function coursesState() {
           const code = b.querySelector(".cv-code"), later = b.classList.contains("later"), bar = b.querySelector(".bk-bar i");
           const want = later ? z.tok("--bg-2") : surface;
           const r = b.getBoundingClientRect();
-          return { href: b.getAttribute("href"), code: code ? code.textContent.trim() : "", meta: (b.querySelector(".bk-m") || {}).textContent || "",
-                   title: (b.querySelector(".bk-t") || {}).textContent || "",
+          return { href: b.getAttribute("href"), code: code ? __plain(code).trim() : "", meta: __plain(b.querySelector(".bk-m")) || "",
+                   title: __plain(b.querySelector(".bk-t")) || "",
                    later, fac, w: r.width, h: r.height, left: Math.round(r.left),
                    codeCol: code ? z.bytes(getComputedStyle(code).color) : null, facCol: ft,
                    barCol: bar ? z.bytes(getComputedStyle(bar).backgroundColor) : null, barW: bar ? bar.style.width : null,
@@ -1696,7 +1701,7 @@ function labelWords(sel) {
   document.querySelectorAll(sel || "#view .rt-lab, #view .at-gate, #view .at-req").forEach(lab => {
     const walk = document.createTreeWalker(lab, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-      const s = t.textContent, rg = document.createRange();
+      const s = __plain(t), rg = document.createRange();
       let prev = null;
       for (let i = 0; i < s.length; i++) {
         // A word is a run of letters and digits: a line may break after a
@@ -1718,9 +1723,9 @@ function pinPlace() {
   const rg = document.createRange(); rg.selectNodeContents(pin);
   const p = rg.getBoundingClientRect(), c = card.getBoundingClientRect();
   const inside = p.left >= c.left - 0.5 && p.right <= c.right + 0.5 && p.top >= c.top - 0.5 && p.bottom <= c.bottom + 0.5;
-  return { inside, text: pin.textContent.trim(), p: [p.left, p.top, p.right, p.bottom].map(v => +v.toFixed(1)), c: [c.left, c.top, c.right, c.bottom].map(v => +v.toFixed(1)),
+  return { inside, text: __plain(pin).trim(), p: [p.left, p.top, p.right, p.bottom].map(v => +v.toFixed(1)), c: [c.left, c.top, c.right, c.bottom].map(v => +v.toFixed(1)),
            nodes: [...document.querySelectorAll("#view .rt-node")].map(n => n.className.replace("rt-node", "").trim()),
-           gate: (document.querySelector("#view .at-next .at-gate") || {}).textContent || "" };
+           gate: __plain(document.querySelector("#view .at-next .at-gate")) || "" };
 }
 // Every pair of the route's text boxes — the six labels and the pin.
 function routeOverlaps() {
@@ -1780,11 +1785,11 @@ function t38Atlas() {
   const ratioOf = el => { const bg = z.backdrop(el); return z.ratio(z.over(z.bytes(getComputedStyle(el).color), bg), bg); };
   const sub = document.querySelector("#view .page-head .sub"), base = document.querySelector("#view .page-head .at-base");
   return {
-    sub: sub ? sub.textContent.trim().replace(/\s+/g, " ") : null,
-    base: base ? { text: base.textContent.trim().replace(/\s+/g, " "), vis: base.checkVisibility(), r: ratioOf(base) } : null,
+    sub: sub ? __plain(sub).trim().replace(/\s+/g, " ") : null,
+    base: base ? { text: __plain(base).trim().replace(/\s+/g, " "), vis: base.checkVisibility(), r: ratioOf(base) } : null,
     labs: [...document.querySelectorAll("#view .rt-node .rt-lab")].map(l => {
       const sp = l.querySelector("span");
-      return { name: (l.querySelector("b") || {}).textContent, when: sp ? sp.textContent : null, r: sp ? ratioOf(sp) : 0 };
+      return { name: __plain(l.querySelector("b")), when: sp ? __plain(sp) : null, r: sp ? ratioOf(sp) : 0 };
     }),
   };
 }
@@ -1802,21 +1807,21 @@ function t38Sheet() {
   const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
   for (let t = walk.nextNode(); t; t = walk.nextNode()) {
     const el = t.parentElement;
-    if (!t.textContent.trim() || !el.checkVisibility()) continue;
+    if (!__plain(t).trim() || !el.checkVisibility()) continue;
     const bg = z.backdrop(el), r = z.ratio(z.over(z.bytes(getComputedStyle(el).color), bg), bg);
     texts++; least = Math.min(least, r);
-    if (r < 4.5) low.push("\"" + t.textContent.trim().slice(0, 30) + "\" " + r.toFixed(2) + ":1");
+    if (r < 4.5) low.push("\"" + __plain(t).trim().slice(0, 30) + "\" " + r.toFixed(2) + ":1");
     const rg = document.createRange(); rg.selectNodeContents(t);
     const tr = rg.getBoundingClientRect(), hit = document.elementFromPoint(tr.left + tr.width / 2, tr.top + tr.height / 2);
-    if (!hit || !d.contains(hit)) covered.push("\"" + t.textContent.trim().slice(0, 30) + "\" under " + (hit ? z.name(hit) : "nothing"));
+    if (!hit || !d.contains(hit)) covered.push("\"" + __plain(t).trim().slice(0, 30) + "\" under " + (hit ? z.name(hit) : "nothing"));
   }
   const controls = [...d.querySelectorAll("button, label")].filter(n => n.checkVisibility()).map(n => {
     const r = n.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return { name: n.textContent.trim().slice(0, 30), w: r.width, h: r.height, hit: !!hit && n.contains(hit) };
+    return { name: __plain(n).trim().slice(0, 30), w: r.width, h: r.height, hit: !!hit && n.contains(hit) };
   });
   return { box: [b.left, b.top, b.right, b.bottom].map(v => +v.toFixed(1)), vw: innerWidth, vh: innerHeight,
            sideways: d.scrollWidth > d.clientWidth + 1, texts, least, low, covered, controls,
-           title: (d.querySelector("h2") || {}).textContent || "" };
+           title: __plain(d.querySelector("h2")) || "" };
 }
 
 // ---------- T-026b: Problems, Exams and Proof say what they are for ----------
@@ -1885,10 +1890,10 @@ function t26bPrimary() {
   const tb = shown("#topbar"), tab = shown("#tabbar"), rail = shown("#railbar");
   return {
     filled: filled.map(n => { const r = n.getBoundingClientRect(), m = n.closest("[data-mode]");
-      return { text: n.textContent.trim(), href: n.getAttribute("href"), mode: m ? m.dataset.mode : null, t: r.top, b: r.bottom, w: r.width, h: r.height }; }),
+      return { text: __plain(n).trim(), href: n.getAttribute("href"), mode: m ? m.dataset.mode : null, t: r.top, b: r.bottom, w: r.width, h: r.height }; }),
     top: tb ? tb.bottom : 0, floor: Math.min(window.innerHeight, tab ? tab.top : Infinity, rail ? rail.top : Infinity), scrollY: window.scrollY,
     head: (() => { const h = document.querySelector("#view .page-head h1"), s = document.querySelector("#view .page-head .sub");
-      return { h1: h ? h.textContent.trim() : null, sub: s ? s.textContent.trim() : null }; })(),
+      return { h1: h ? __plain(h).trim() : null, sub: s ? __plain(s).trim() : null }; })(),
   };
 }
 // T-026b's catalogue, as it still ships behind T-045's "Everything" fold:
@@ -1909,7 +1914,7 @@ function t26bWorkshop() {
   const phase = week > 78 ? 3 : week > 26 ? 2 : week > 2 ? 1 : 0;
   const labs = st.labs || {};
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
-  const txt = (n, s) => { const x = n.querySelector(s); return x ? x.textContent.trim() : null; };
+  const txt = (n, s) => { const x = n.querySelector(s); return x ? __plain(x).trim() : null; };
   const all = document.querySelector("#view details#pbAll");
   return {
     phase, allOpen: !!all && all.open,
@@ -1920,10 +1925,10 @@ function t26bWorkshop() {
         box: !!r.querySelector(".checkbox"), h: lb ? lb.getBoundingClientRect().height : 0 };
     }),
     head: (() => { const l = document.querySelector("#view #pbLabs"), g = l && l.previousElementSibling;
-      return g && g.matches(".ghead") ? { t: g.firstChild.textContent.trim(), meta: txt(g, ".gh-meta") } : null; })(),
+      return g && g.matches(".ghead") ? { t: __plain(g.firstChild).trim(), meta: txt(g, ".gh-meta") } : null; })(),
     phaseName: ["Phase 0 · Calibration", "Phase 1 · Foundations", "Phase 2 · Depth", "Phase 3 · Frontier"][phase],
     statBox: document.querySelectorAll("#view .onecounts").length,
-    setsFold: !!document.querySelector("#view details#pbSets"), otherFold: [...document.querySelectorAll("#view details.unit .u-name")].map(n => n.textContent.trim()),
+    setsFold: !!document.querySelector("#view details#pbSets"), otherFold: [...document.querySelectorAll("#view details.unit .u-name")].map(n => __plain(n).trim()),
     // "under the list": each fold starts below the last lab row.
     under: (() => { const l = document.querySelector("#view #pbLabs"), lb = l ? l.getBoundingClientRect().bottom : null;
       return [...document.querySelectorAll("#view #pbAll details.unit")].map(d => ({ name: txt(d, ".u-name"), below: lb === null || d.getBoundingClientRect().top >= lb - 0.5 })); })(),
@@ -1970,7 +1975,7 @@ function t45Problems() {
     const c = D.COURSES.find(x => x.quiz === b); return !!c && flat.some(f => f.cid === c.id && (lessons[f.k] || {}).done); }));
   if (misses) want.push({ due: "review", id: "drill", title: "Daily review", tag: null, why: "questions you missed, served back until they stick", go: "Start", href: "#/drill" });
   const z = window.__dz, fill = z.tok("--btn-bg");
-  const txt = (n, sel) => { const x = sel ? n.querySelector(sel) : n; return x ? x.textContent.replace(/\s+/g, " ").trim() : null; };
+  const txt = (n, sel) => { const x = sel ? n.querySelector(sel) : n; return x ? __plain(x).replace(/\s+/g, " ").trim() : null; };
   // T-083 #8: what is due is one fold per course, the first open. Every fold is opened here, as a reader
   // would to see it, so each row is measured on screen.
   document.querySelectorAll("#view #pdDue details.pd-group").forEach(d => { d.open = true; });
@@ -1978,9 +1983,9 @@ function t45Problems() {
   const rows = [...document.querySelectorAll("#view #pdDue [data-due]")].map(n => {
     const row = n.matches("details") ? n.querySelector("summary") : n, go = row.querySelector(".pd-go"), gr = go ? go.getBoundingClientRect() : null;
     const tag = row.querySelector(".pd-tag"), m = row.querySelector(".pd-m");
-    return { due: n.dataset.due, id: n.dataset.id, title: txt(row, ".pd-t"), tag: tag ? tag.textContent.trim() : null,
-      why: m ? [...m.childNodes].filter(c => c !== tag).map(c => c.textContent).join("").replace(/\s+/g, " ").trim() : null,
-      go: go ? go.textContent.trim() : null, goW: gr ? gr.width : 0, goH: gr ? gr.height : 0, t: gr ? gr.top : 0, b: gr ? gr.bottom : 0, text: go ? go.textContent.trim() : null, rowH: row.getBoundingClientRect().height,
+    return { due: n.dataset.due, id: n.dataset.id, title: txt(row, ".pd-t"), tag: tag ? __plain(tag).trim() : null,
+      why: m ? [...m.childNodes].filter(c => c !== tag).map(c => __plain(c)).join("").replace(/\s+/g, " ").trim() : null,
+      go: go ? __plain(go).trim() : null, goW: gr ? gr.width : 0, goH: gr ? gr.height : 0, t: gr ? gr.top : 0, b: gr ? gr.bottom : 0, text: go ? __plain(go).trim() : null, rowH: row.getBoundingClientRect().height,
       href: n.getAttribute("href"), visible: row.checkVisibility(),
       filled: !!go && (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(go).backgroundColor)) };
   });
@@ -1995,11 +2000,11 @@ function t45Problems() {
   const empty = document.querySelector("#view .pd-empty"), ea = empty && empty.querySelector("a[href]");
   const all = document.querySelector("#view details#pbAll");
   return { phase, want, rows, soon, soonOk, count: txt(document, "#view .pd-count"),
-    next: nx ? { text: nx.textContent.trim(), href: nx.getAttribute("href"), t: nb.top, b: nb.bottom, w: nb.width, h: nb.height,
+    next: nx ? { text: __plain(nx).trim(), href: nx.getAttribute("href"), t: nb.top, b: nb.bottom, w: nb.width, h: nb.height,
       filled: (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(nx).backgroundColor)) } : null,
     howFirst: (() => { const h = document.querySelector("#view .pd-how"), d = document.querySelector("#view #pdDue, #view .pd-empty");
       return !!h && !!d && !!(h.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING); })(),
-    groups: [...document.querySelectorAll("#view #pdDue > details.pd-group")].map(g => ({ key: g.dataset.group, n: +g.querySelector(":scope > summary .pill").textContent, rows: g.querySelectorAll("[data-due]").length })),
+    groups: [...document.querySelectorAll("#view #pdDue > details.pd-group")].map(g => ({ key: g.dataset.group, n: +__plain(g.querySelector(":scope > summary .pill")), rows: g.querySelectorAll("[data-due]").length })),
     empty: empty ? { text: txt(empty), href: ea ? ea.getAttribute("href") : null } : null,
     how: [...document.querySelectorAll("#view .pd-how > div")].map(d => ({ b: txt(d, "b"), text: txt(d) })),
     howCols: new Set([...document.querySelectorAll("#view .pd-how > div")].map(d => Math.round(d.getBoundingClientRect().left))).size,
@@ -2050,7 +2055,7 @@ function t26bExams() {
   const facTok = c => c ? "--fac-" + ({ "Mathematics": "math", "Computer Science": "sys", "Artificial Intelligence": "ai", "Physics": "phys", "Systems": "sys", "Research": "res", "Speech": "speech" })[c.faculty] : "--accent";
   const W = lead ? watch(lead.c) : null;
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
-  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? x.textContent.trim() : null; };
+  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? __plain(x).trim() : null; };
   const hero = document.querySelector("#view .ex-hero");
   const bar = n => { const t = n && n.querySelector(".ex-bar, .ex-lbar"), i = t && t.querySelector("i");
     return t ? { track: t.getBoundingClientRect().width, fill: i ? i.getBoundingClientRect().width : 0, col: i ? z.bytes(getComputedStyle(i).backgroundColor) : null } : null; };
@@ -2070,13 +2075,13 @@ function t26bExams() {
     },
     rec: txt(document, "#view .page-head .ex-rec"),
     hero: hero ? { tag: txt(hero, ".ex-tag"), tagCol: z.bytes(getComputedStyle(hero.querySelector(".ex-tag")).color), title: txt(hero, ".at-gate"),
-      facts: [...hero.querySelectorAll(".ex-facts > span")].map(n => n.textContent.trim()), bar: bar(hero), days: txt(hero, ".at-days b"),
+      facts: [...hero.querySelectorAll(".ex-facts > span")].map(n => __plain(n).trim()), bar: bar(hero), days: txt(hero, ".at-days b"),
       daysLabel: txt(hero, ".at-days span"),
-      sit: sit ? { text: sit.textContent.trim(), href: sit.getAttribute("href"), filled: (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(sit).backgroundColor)) } : null } : null,
+      sit: sit ? { text: __plain(sit).trim(), href: sit.getAttribute("href"), filled: (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(sit).backgroundColor)) } : null } : null,
     open: vis("#view .ex-open .ex-card").map(a => ({ href: a.getAttribute("href"), tag: txt(a, ".ex-tag"), title: txt(a, ".tl-t"), meta: txt(a, ".tl-m"), left: Math.round(a.getBoundingClientRect().left) })),
     lockRows: [...document.querySelectorAll("#view .ex-locked .ex-lock")].map(a => ({ shown: a.checkVisibility(), name: txt(a, ".ex-ln"), lock: !!a.querySelector(".ex-lk svg"),
       bar: bar(a), h: a.getBoundingClientRect().height, left: Math.round(a.getBoundingClientRect().left) })),
-    more: (() => { const b = document.querySelector("#view .ex-more"); return b && b.checkVisibility() ? { text: b.textContent.trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height } : null; })(),
+    more: (() => { const b = document.querySelector("#view .ex-more"); return b && b.checkVisibility() ? { text: __plain(b).trim(), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height } : null; })(),
     glist: vis("#view .glist").length,
   };
 }
@@ -2105,19 +2110,19 @@ function t26bRecord() {
   const heat = document.querySelector("#view .heat");
   return {
     want: { streak: T.streak(), best: T.bestStreak(), proven: lessons.filter(l => l && l.verified).length, cells: want }, restDow: T.REST_DOW,
-    tiles: vis("#view .pf-tile").map(t => ({ n: (t.querySelector(".at-days b") || {}).textContent, label: (t.querySelector(".at-days span") || {}).textContent })),
+    tiles: vis("#view .pf-tile").map(t => ({ n: __plain(t.querySelector(".at-days b")), label: __plain(t.querySelector(".at-days span")) })),
     cols, cellW: heat && heat.querySelector(".hc") ? heat.querySelector(".hc").getBoundingClientRect().width : 0,
     heatOver: heat ? heat.scrollWidth > heat.clientWidth + 1 : null,
-    seals: vis("#view .pf-seals .seal:not(.gen)").map(s => ({ name: (s.querySelector("b") || {}).textContent, hash: (s.querySelector(".seal-h") || {}).textContent })),
+    seals: vis("#view .pf-seals .seal:not(.gen)").map(s => ({ name: __plain(s.querySelector("b")), hash: __plain(s.querySelector(".seal-h")) })),
     gen: vis("#view .pf-seals .seal.gen").map(s => ({ ink: z.bytes(getComputedStyle(s.querySelector("b")).color) })),
-    arrows: vis("#view .pf-seals .seal-arrow").map(a => a.textContent),
+    arrows: vis("#view .pf-seals .seal-arrow").map(a => __plain(a)),
     order: vis("#view .pf-seals > *").map(n => n.classList.contains("seal-arrow") ? "<-" : n.classList.contains("gen") ? "G" : "S"),
     ledger: (st.ledger || []).map(e => ({ i: e.i, type: e.type, ref: e.ref, hash: e.hash })),
-    pills: vis("#view .pf-pills > *").map(p => ({ text: p.textContent.trim(), tag: p.tagName, act: p.dataset.act || null, href: p.getAttribute("href"),
+    pills: vis("#view .pf-pills > *").map(p => ({ text: __plain(p).trim(), tag: p.tagName, act: p.dataset.act || null, href: p.getAttribute("href"),
       w: p.getBoundingClientRect().width, h: p.getBoundingClientRect().height, col: z.bytes(getComputedStyle(p).color),
       filled: (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(p).backgroundColor)) })),
     bad: z.tok("--bad"), ink3: z.tok("--ink-3"),
-    seen: vis("#view .ghead").map(g => g.firstChild.textContent.trim()),
+    seen: vis("#view .ghead").map(g => __plain(g.firstChild).trim()),
   };
 }
 
@@ -2247,10 +2252,10 @@ const T26C_DOCS = (() => {
 function t26cWeek() {
   const z = window.__dz, fill = z.tok("--btn-bg");
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
-  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? x.textContent.replace(/ /g, " ").trim() : null; };
+  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? __plain(x).replace(/ /g, " ").trim() : null; };
   const tiles = vis("#view .wk-tiles > *").map(t => {
     const inp = t.querySelector("input"), em = t.querySelector("em"), r = t.getBoundingClientRect();
-    return { tag: t.tagName, n: inp ? null : txt(t, ".at-days b"), label: txt(t, ".at-days > span"), em: em ? em.textContent.trim() : null,
+    return { tag: t.tagName, n: inp ? null : txt(t, ".at-days b"), label: txt(t, ".at-days > span"), em: em ? __plain(em).trim() : null,
       emCol: em ? z.bytes(getComputedStyle(em).color) : null, left: Math.round(r.left), w: r.width, h: r.height,
       input: inp ? { id: inp.id, type: inp.type, value: inp.value, h: inp.getBoundingClientRect().height } : null };
   });
@@ -2259,16 +2264,16 @@ function t26cWeek() {
     head: { h1: txt(document, "#view .page-head h1"), sub: txt(document, "#view .page-head .sub") },
     tiles, rvDsa: hidden("rvDsa"), rvRev: hidden("rvRev"),
     filled: [...document.querySelectorAll("#view a, #view button")].filter(n => n.checkVisibility() &&
-      (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => ({ text: n.textContent.trim(), act: n.dataset.act || null })),
+      (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => ({ text: __plain(n).trim(), act: n.dataset.act || null })),
     state: txt(document, "#view .wk-foot .wk-state"),
-    seal: (b => b ? { text: b.textContent.trim(), ghost: b.classList.contains("ghost") } : null)(document.querySelector("#view [data-act=logWeek]")),
+    seal: (b => b ? { text: __plain(b).trim(), ghost: b.classList.contains("ghost") } : null)(document.querySelector("#view [data-act=logWeek]")),
     qs: vis("#view .wk-q").map(c => { const l = c.querySelector("label"), i = c.querySelector("input, textarea");
-      return { q: l ? l.textContent.trim() : null, forId: l ? l.htmlFor : null, input: i ? i.id : null, h: i ? i.getBoundingClientRect().height : 0 }; }),
+      return { q: l ? __plain(l).trim() : null, forId: l ? l.htmlFor : null, input: i ? i.id : null, h: i ? i.getBoundingClientRect().height : 0 }; }),
     cards: vis("#view .wk-weeks > *").map(c => ({ tag: c.tagName, slot: c.classList.contains("wk-slot"), h: c.classList.contains("wk-slot") ? txt(c, "span") : txt(c, ".wk-h b"),
       date: txt(c, ".wk-h span"), s: txt(c, ".wk-s"), fail: !!c.querySelector(".wk-s.wk-fail"), m: txt(c, ".wk-m"),
       notes: c.tagName === "DETAILS" && c.open ? txt(c, ".wk-notes") : null, open: !!c.open,
       sh: c.querySelector("summary") ? c.querySelector("summary").getBoundingClientRect().height : 0 })),
-    past: (g => g ? { t: g.firstChild.textContent.trim(), meta: txt(g, ".gh-meta") } : null)(vis("#view .ghead").find(g => /^Past weeks/.test(g.textContent))),
+    past: (g => g ? { t: __plain(g.firstChild).trim(), meta: txt(g, ".gh-meta") } : null)(vis("#view .ghead").find(g => /^Past weeks/.test(__plain(g)))),
     none: txt(document, "#view .wk-none"),
     // Each question's placeholder ink over what is behind the field.
     ph: ["rvShipped", "rvNotes"].map(id => { const el = document.querySelector("#view #" + id); if (!el) return { id, ratio: 0 };
@@ -2288,11 +2293,11 @@ function t26cTileFit() {
       if (!el.checkVisibility()) return;
       const a = el.getBoundingClientRect();
       if (a.left < l || a.right > rt || el.scrollWidth > el.clientWidth + 1)
-        out.push(el.tagName.toLowerCase() + " \"" + (el.value || el.textContent).trim().slice(0, 16) + "\" " + a.left.toFixed(0) + "-" + a.right.toFixed(0) + " in " + l.toFixed(0) + "-" + rt.toFixed(0));
+        out.push(el.tagName.toLowerCase() + " \"" + (el.value || __plain(el)).trim().slice(0, 16) + "\" " + a.left.toFixed(0) + "-" + a.right.toFixed(0) + " in " + l.toFixed(0) + "-" + rt.toFixed(0));
     });
   });
   const b = document.querySelector("#view .wk-tiles > :nth-child(4) b");
-  return { out, bhd: b ? b.textContent : null, size: b ? parseFloat(getComputedStyle(b).fontSize) : 0 };
+  return { out, bhd: b ? __plain(b) : null, size: b ? parseFloat(getComputedStyle(b).fontSize) : 0 };
 }
 // The selected day, measured; and what it should be, from the schedule (the
 // test hook) and the data — the faculty colour by the course's faculty
@@ -2302,7 +2307,7 @@ function t26cDay([iso, fac]) {
   const D = window.DAR, T = window.__brickfordTest, z = window.__dz;
   const st = JSON.parse(localStorage.getItem("darhikmah_v1") || "{}"), lessons = st.lessons || {};
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
-  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? x.textContent.trim() : null; };
+  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? __plain(x).trim() : null; };
   const col = (n, p) => n ? z.bytes(getComputedStyle(n)[p || "color"]) : null;
   // T-043 (review r1): a locked lecture's block links to the first quiz in
   // its chain of locks. Walked here from storage and the summaries' checks:
@@ -2338,25 +2343,25 @@ function t26cDay([iso, fac]) {
   const blocks = vis("#view .cd-blk").map(b => {
     const k = b.querySelector(".cd-k"), t = b.querySelector(".cd-t"), bar = b.querySelector(".cd-bar");
     return { href: b.getAttribute("href"), pseudo: b.classList.contains("cd-pseudo"), done: b.classList.contains("done"),
-      k: k ? k.textContent.trim() : null, upper: k ? getComputedStyle(k).textTransform : null, kCol: col(k),
-      t: t ? [...t.childNodes].filter(x => !(x.classList && x.classList.contains("cd-ok"))).map(x => x.textContent).join("").trim() : null,
+      k: k ? __plain(k).trim() : null, upper: k ? getComputedStyle(k).textTransform : null, kCol: col(k),
+      t: t ? [...t.childNodes].filter(x => !(x.classList && x.classList.contains("cd-ok"))).map(x => __plain(x)).join("").trim() : null,
       tCol: col(t), ok: !!b.querySelector(".cd-ok"), bar: bar ? { col: col(bar, "backgroundColor"), w: bar.getBoundingClientRect().width } : null,
-      r: [...b.querySelectorAll(".cd-r > span")].map(s => s.textContent.trim()), h: b.getBoundingClientRect().height };
+      r: [...b.querySelectorAll(".cd-r > span")].map(s => __plain(s).trim()), h: b.getBoundingClientRect().height };
   });
   const prog = document.querySelector("#view .cd-prog");
-  const head = vis("#view .ghead").find(g => /^Every study day/.test(g.textContent));
+  const head = vis("#view .ghead").find(g => /^Every study day/.test(__plain(g)));
   const order = [...document.querySelectorAll("#view .view-enter > *")].map(n => n.matches(".card") && n.querySelector(".cal-grid") ? "grid"
     : n.matches(".cd-day") ? "day" : n.matches("details.unit") ? "ics" : null).filter(Boolean);
   return {
     want, blocks, order,
     h2: txt(document, "#view .cd-head h2"), sub: txt(document, "#view .cd-head .cd-sub"),
-    seg: vis("#view .cd-seg button").map(b => ({ label: b.getAttribute("aria-label") || b.textContent.trim(), w: b.getBoundingClientRect().width,
+    seg: vis("#view .cd-seg button").map(b => ({ label: b.getAttribute("aria-label") || __plain(b).trim(), w: b.getBoundingClientRect().width,
       h: b.getBoundingClientRect().height, pressed: b.getAttribute("aria-pressed"), disabled: b.disabled })),
     prog: prog && prog.checkVisibility() ? { track: prog.getBoundingClientRect().width, fill: prog.querySelector("i") ? prog.querySelector("i").getBoundingClientRect().width : 0 } : null,
     habits: vis("#view .cd-habits > *").map(a => ({ tag: a.tagName, t: txt(a, ".tl-t"), m: txt(a, ".tl-m"), href: a.getAttribute("href"),
       left: Math.round(a.getBoundingClientRect().left), w: a.getBoundingClientRect().width, h: a.getBoundingClientRect().height })),
     about: head ? txt(head, ".gh-meta") : null,
-    glist: vis("#view .glist").length, groupHeads: vis("#view .ghead").map(g => g.firstChild.textContent.trim()),
+    glist: vis("#view .glist").length, groupHeads: vis("#view .ghead").map(g => __plain(g.firstChild).trim()),
     sel: (document.querySelector("#view .cal-cell.sel") || { dataset: {} }).dataset.calDay || null,
     ink2: z.tok("--ink-2"), ink3: z.tok("--ink-3"),
   };
@@ -2364,8 +2369,8 @@ function t26cDay([iso, fac]) {
 function t26cLib() {
   const z = window.__dz;
   const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
-  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? x.textContent.trim() : null; };
-  const before = n => { const g = n && n.previousElementSibling; return g && g.matches(".ghead") ? { t: g.firstChild.textContent.trim(), meta: txt(g, ".gh-meta") } : null; };
+  const txt = (n, s) => { const x = n && n.querySelector(s); return x ? __plain(x).trim() : null; };
+  const before = n => { const g = n && n.previousElementSibling; return g && g.matches(".ghead") ? { t: __plain(g.firstChild).trim(), meta: txt(g, ".gh-meta") } : null; };
   const card = a => { const bs = getComputedStyle(a).boxShadow, c = /rgba?\([^)]*\)/.exec(bs), r = a.getBoundingClientRect(), d = a.querySelector(".pb-d");
     return { href: a.getAttribute("href"), t: txt(a, ".pb-t"), m: txt(a, ".pb-d"), mCol: d ? z.bytes(getComputedStyle(d).color) : null,
       glyph: !!a.querySelector(".pb-glyph svg"), edge: /inset/.test(bs) && c ? z.bytes(c[0]) : null, left: Math.round(r.left), w: r.width, h: r.height }; };
@@ -2374,10 +2379,10 @@ function t26cLib() {
     head: { h1: txt(document, "#view .page-head h1"), sub: txt(document, "#view .page-head .sub") },
     groups: vis("#view .lb-docs").map(g => ({ head: before(g), cards: [...g.children].filter(a => a.checkVisibility()).map(card) })),
     linksHead: before(links),
-    links: links ? [...links.querySelectorAll("a")].map(a => ({ text: a.textContent.trim(), href: a.getAttribute("href"), target: a.getAttribute("target"),
+    links: links ? [...links.querySelectorAll("a")].map(a => ({ text: __plain(a).trim(), href: a.getAttribute("href"), target: a.getAttribute("target"),
       rel: a.getAttribute("rel"), shown: a.checkVisibility(), w: a.getBoundingClientRect().width, h: a.getBoundingClientRect().height })) : [],
-    more: more && more.checkVisibility() ? { text: more.textContent.trim(), w: more.getBoundingClientRect().width, h: more.getBoundingClientRect().height } : null,
-    focus: document.activeElement && document.activeElement.closest(".lb-links") ? document.activeElement.textContent.trim() : null,
+    more: more && more.checkVisibility() ? { text: __plain(more).trim(), w: more.getBoundingClientRect().width, h: more.getBoundingClientRect().height } : null,
+    focus: document.activeElement && document.activeElement.closest(".lb-links") ? __plain(document.activeElement).trim() : null,
     accent: z.tok("--accent"), ink2: z.tok("--ink-2"), ink3: z.tok("--ink-3"),
   };
 }
@@ -2390,15 +2395,15 @@ function t26cLib() {
 // theme's --bad if that has better contrast — is checked, not assumed.
 function t28Practice() {
   const z = window.__dz, q = s => document.querySelector(s);
-  const txt = n => (n ? n.textContent.trim() : null);
+  const txt = n => (n ? __plain(n).trim() : null);
   const box = n => { const r = n.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, b: r.bottom }; };
   const btn = q("#view .pr-rec"), card = btn && btn.closest(".pr-card"), dot = btn && btn.querySelector(".pr-dot");
   const cardBg = card ? z.backdrop(card) : null;
   const red = dot ? z.bytes(getComputedStyle(dot).backgroundColor) : null, ring = btn ? z.bytes(getComputedStyle(btn).borderTopColor) : null;
   const SYS = [255, 69, 58, 255];
   const list = q("#view #prClips"), lh = list && list.previousElementSibling;
-  const rest = [...document.querySelectorAll("#view .card.one")].find(c => /Nothing owed today/.test(c.textContent));
-  const rev = [...document.querySelectorAll("#view .card.one")].find(c => /Monthly review/.test(c.textContent));
+  const rest = [...document.querySelectorAll("#view .card.one")].find(c => /Nothing owed today/.test(__plain(c)));
+  const rev = [...document.querySelectorAll("#view .card.one")].find(c => /Monthly review/.test(__plain(c)));
   const seg = q("#view .pr-seg");
   return {
     head: { h1: txt(q("#view .page-head h1")), sub: txt(q("#view .page-head .sub")), week: txt(q("#view .pr-week-t")),
@@ -2411,7 +2416,7 @@ function t28Practice() {
       round: dot ? parseFloat(getComputedStyle(dot).borderTopLeftRadius) >= dot.getBoundingClientRect().width / 2 - 0.5 : false }) : null,
     time: txt(q("#view .pr-time")),
     prompt: txt(q("#view .pr-card .pr-prompt")), hint: txt(q("#view .pr-card .pr-hint")),
-    listHead: lh && lh.matches(".ghead") ? { t: lh.firstChild.textContent.trim(), meta: txt(lh.querySelector(".gh-meta")) } : null,
+    listHead: lh && lh.matches(".ghead") ? { t: __plain(lh.firstChild).trim(), meta: txt(lh.querySelector(".gh-meta")) } : null,
     rest: rest ? box(rest) : null, review: rev ? Object.assign(box(rev), { form: !!rev.querySelector("#revNotes"), go: txt(rev.querySelector("[data-act=repReview]")) }) : null,
     segTop: seg ? seg.getBoundingClientRect().top : null,
     focus: document.activeElement ? (document.activeElement.matches(".pr-rec") ? "record" : document.activeElement.tagName) : null,
@@ -2462,7 +2467,7 @@ function t28SeedClips(list) {
   console.log("\nhairlines (read from platform/css/style.css)");
   hairlineSource();
 
-  const browser = await chromium.launch();
+  const browser = plainText(await chromium.launch());
 
   // ---- the foundations, on real elements ----
   for (const { w, h, mobile, large } of WIDTHS) {
@@ -2485,8 +2490,8 @@ function t28SeedClips(list) {
           m.caslon.length ? m.caslon.slice(0, 4).join(", ") : "");
         if (m.h1 || TITLE_ROUTES.has(route)) {
           const em = m.h1 ? m.h1.ls / m.h1.size : NaN;
-          check(where + ": the page h1 is the large title (" + large + "px, 700, -0.022em)",
-            !!m.h1 && m.h1.size === large && m.h1.weight === "700" && Math.abs(em - -0.022) <= 0.002,
+          check(where + ": the page h1 is the large title (" + large + "px: Cinzel 700 at 0.02em, or a lecture's title, which is read, in EB Garamond 600 untracked; T-092)",
+            !!m.h1 && m.h1.size === large && (route.startsWith("/lesson/") ? m.h1.weight === "600" && !(Math.abs(em) > 0.002) : m.h1.weight === "700" && Math.abs(em - 0.02) <= 0.002),
             m.h1 ? m.h1.size + "px, weight " + m.h1.weight + ", " + em.toFixed(4) + "em, \"" + m.h1.text + "\"" : "no visible title h1 in the view");
         }
         // T-005's corner check, with T-024's shapes (the owner's decision of
@@ -2504,10 +2509,10 @@ function t28SeedClips(list) {
           const f = Math.min(1, k.w / (c[0][0] + c[1][0]), k.w / (c[3][0] + c[2][0]), k.h / (c[0][1] + c[3][1]), k.h / (c[1][1] + c[2][1]));
           const half = (k.h - k.bt - k.bb) / 2;
           const inner = [[c[0][0] * f - k.bl, c[0][1] * f - k.bt], [c[1][0] * f - k.br, c[1][1] * f - k.bt], [c[2][0] * f - k.br, c[2][1] * f - k.bb], [c[3][0] * f - k.bl, c[3][1] * f - k.bb]];
-          return { half, inner, ok: inner.every(([x, y]) => Math.abs(x - half) <= 1.5 && Math.abs(y - half) <= 1.5) };
+          return { half, inner, ok: c.every(([x, y]) => x <= 2 && y <= 2) };   // T-092: a plate, 2px at most (it was a capsule)
         };
         const shapeOff = m.kinds.map(k => Object.assign({ u: used(k) }, k)).filter(k => !k.u.ok);
-        check(where + ": every visible .btn — filled, ghost, danger or bare — PAINTS a capsule: each corner a circle of half its painted height (T-051-1; the outlined kinds were 12px)",
+        check(where + ": every visible .btn — filled, ghost, danger or bare — is a square plate, corners 2px at most (T-092; T-051-1 had capsules)",
           m.btns > 0 && shapeOff.length === 0,
           m.btns === 0 ? "no visible .btn on this route" : shapeOff.length ? shapeOff.length + " of " + m.btns + ", e.g. " +
             shapeOff[0].name + " \"" + shapeOff[0].text + "\" corner " + shapeOff[0].u.inner[0].map(v => v.toFixed(1)).join("x") + " for half-height " + shapeOff[0].u.half.toFixed(1) + " (declared " + shapeOff[0].corners[0] + ")"
@@ -2530,9 +2535,9 @@ function t28SeedClips(list) {
         prim.toast = m.toast;
         prim.fillTok = m.fillTok;
         prim.cards += m.cards.length;
-        m.cards.filter(c => c.corners.some(r => r !== "20px")).forEach(c => prim.cardBad.push(route + " " + c.name + " " + c.corners.join(" ")));
+        m.cards.filter(c => !c.corners.every(SQUARE)).forEach(c => prim.cardBad.push(route + " " + c.name + " " + c.corners.join(" ")));
         prim.pills += m.pills.length;
-        m.pills.filter(c => c.corners.some(r => r !== "999px")).forEach(c => prim.pillBad.push(route + " " + c.name + " \"" + c.text + "\" " + c.corners.join(" ")));
+        m.pills.filter(c => !c.corners.every(SQUARE)).forEach(c => prim.pillBad.push(route + " " + c.name + " \"" + c.text + "\" " + c.corners.join(" ")));
         check(where + ": meta theme-color is this theme's --panel (" + PANEL[theme] + ")", m.meta === PANEL[theme], "meta " + m.meta);
         check(where + ": no control carries a key-cap gloss, lift or well", m.deep.length === 0,
           m.deep.slice(0, 2).join(" | "));
@@ -2543,15 +2548,15 @@ function t28SeedClips(list) {
           check(at + ": the theme tokens resolve to the brief's values", m.theme === theme && bad.length === 0,
             "data-theme " + m.theme + (bad.length ? "; " + bad.map(k => k + " " + m.tokens[k] + " (want " + want[k] + ")").join(", ") : "; " + Object.keys(want).length + " tokens"));
           const rbad = Object.keys(RADII).filter(k => m.radii[k] !== RADII[k]);
-          check(at + ": the radius scale is 8/12/16/22, cards 20 (--r-card)", rbad.length === 0, rbad.map(k => k + " " + m.radii[k]).join(", "));
-          check(at + ": body is the system face at 17px", m.body.size === "17px" && /^-apple-system\b/.test(m.body.family),
+          check(at + ": the radius scale is 2/2/2/2, cards 0 (--r-card; T-092)", rbad.length === 0, rbad.map(k => k + " " + m.radii[k]).join(", "));
+          check(at + ": body is EB Garamond at 19px (17 x 1.12, its letters are small; T-092)", m.body.size === "19px" && m.body.family === FONT_STACK,
             m.body.size + " " + m.body.family);
-          check(at + ": --font-rounded asks for ui-rounded first", /^ui-rounded\b/.test(m.rounded), m.rounded);
+          check(at + ": --font-rounded is the reading face (T-092)", m.rounded === FONT_STACK, m.rounded);
         }
       }
       // ---- T-024: the primary action, the toast, cards and chips ----
       const want = PRIMARY[theme];
-      check(at + ": the primary action — every filled .btn and at least one .btn.lg paints a capsule (T-051-1 r1; it read 999px), " + want.what +
+      check(at + ": the primary action — every filled .btn and at least one .btn.lg is a square plate (T-092), " + want.what +
         ", label --accent-fill-ink, >= 4.5:1",
         prim.lg > 0 && prim.lgBad.length === 0 && prim.bad.length === 0,
         (prim.lg === 0 ? "no .btn.lg on " + ROUTES.join(" ") + "; " : "") + (prim.lgBad.length + prim.bad.length
@@ -2560,9 +2565,9 @@ function t28SeedClips(list) {
       check(at + ": the toast is the same pair (--btn-bg under an --accent-fill-ink label)",
         !!tr && __same(tr.bg, prim.fillTok.bg) && __same(tr.color, prim.fillTok.ink) && __same(tr.color, hexBytes(want.ink)),
         tr ? "toast " + tr.color.slice(0, 3).join(",") + " on " + tr.bg.slice(0, 3).join(",") : "no toast");
-      check(at + ": every visible card (bar the hero's ruled .one) has 20px corners", prim.cards > 0 && prim.cardBad.length === 0,
+      check(at + ": every visible card (bar the hero's ruled .one) has corners of 2px at most (T-092)", prim.cards > 0 && prim.cardBad.length === 0,
         prim.cardBad.length ? prim.cardBad.slice(0, 3).join("; ") : prim.cards + " cards");
-      check(at + ": every visible chip (.pill) is a capsule (999px)", prim.pills > 0 && prim.pillBad.length === 0,
+      check(at + ": every visible chip (.pill) has corners of 2px at most (T-092)", prim.pills > 0 && prim.pillBad.length === 0,
         prim.pillBad.length ? prim.pillBad.slice(0, 3).join("; ") : prim.pills + " chips");
       check(at + ": no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
@@ -2584,11 +2589,12 @@ function t28SeedClips(list) {
         // face wherever SF is not installed, as here — actually loaded.
         const face = await page.evaluate(async () => { await document.fonts.ready;
           return { stack: getComputedStyle(document.body).fontFamily,
-                   inter: [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "Inter").map(f => f.status),
-                   renders: document.fonts.check('17px Inter') }; });
-        check("390px light: the body face is " + FONT_STACK + ", and Inter (self-hosted, platform/fonts) is loaded and renders",
-          face.stack === FONT_STACK && face.inter.length === 2 && face.inter.includes("loaded") && !face.inter.includes("error") && face.renders,
-          "font-family " + face.stack + "; Inter faces " + face.inter.join(", "));
+                   inter: [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "EB Garamond").map(f => f.weight + " " + f.status),
+                   old: [...document.fonts].filter(f => /Inter|Playfair/.test(f.family)).length,
+                   renders: document.fonts.check('19px "EB Garamond"') }; });
+        check("390px light: the body face is " + FONT_STACK + ", and EB Garamond 400 and 600 (self-hosted, platform/fonts) are loaded and render; no Inter or Playfair face is left (T-092)",
+          face.stack === FONT_STACK && face.inter.length === 3 && face.inter.includes("400 loaded") && face.inter.includes("600 loaded") && !face.inter.some(x => /error/.test(x)) && face.old === 0 && face.renders,
+          "font-family " + face.stack + "; EB Garamond faces " + face.inter.join(", "));
       }
       let typeTexts = 0, btnN = 0;
       const typeBad = [], hitBad = [], paintBad = [], labelBad = [], kindBad = [], kinds = {}, edgeBad = [], fullBad = [], lapBad = [];
@@ -2599,7 +2605,7 @@ function t28SeedClips(list) {
         if (mobile) {
           const t = await page.evaluate(typeState);
           typeTexts += t.texts;
-          if (t.h1 !== null && t.h1 !== 34) typeBad.push(route + " h1 " + t.h1 + "px (want 34)");
+          if (t.h1 !== null && t.h1 !== 30) typeBad.push(route + " h1 " + t.h1 + "px (want 30)");
           t.big.forEach(x => typeBad.push(route + " " + x));
         }
         for (const b of await page.evaluate(buttonState)) {
@@ -2608,7 +2614,7 @@ function t28SeedClips(list) {
           if (mobile && (b.w < 44 || b.h < 44)) hitBad.push(at + " hit " + b.w.toFixed(0) + "x" + b.h.toFixed(0));
           if (!(b.painted >= 30 && b.painted <= 38) || b.clip !== "padding-box" || b.edge.some(a => a !== 0))
             paintBad.push(at + " painted " + b.painted.toFixed(1) + "px (" + b.clip + ", edge alpha " + b.edge.join("/") + ")");
-          if (!b.tiny && (b.size !== "15px" || b.weight !== "600")) labelBad.push(at + " " + b.size + "/" + b.weight);
+          if (!b.tiny && (b.size !== "15px" || b.weight !== "700")) labelBad.push(at + " " + b.size + "/" + b.weight);
           if (!b.paintOk) kindBad.push(at + " " + b.kind + ": " + b.bg + " under " + b.color + " (want " + b.want + ")");
           if (b.overlaps) lapBad.push(at + " overlaps " + b.overlaps + " neighbour(s)");
           if (mobile && b.full) { fullN++; if (Math.abs(b.dl) > 1 || Math.abs(b.dr) > 1) fullBad.push(at + " paint " + b.dl.toFixed(1) + "/" + b.dr.toFixed(1) + "px in from the column"); }
@@ -2618,12 +2624,12 @@ function t28SeedClips(list) {
       }
       const at = w + "px light";
       if (mobile) {
-        check(at + ": the iOS type scale — no text in the view over 17px but the page's 34px large title (" + TYPE_ROUTES.length + " routes; figures, covers and the transcript's wordmark aside)",
+        check(at + ": the type scale — no text in the view over 20px but the page's 30px title (T-092) (" + TYPE_ROUTES.length + " routes; figures, covers and the transcript's wordmark aside)",
           typeTexts > 0 && typeBad.length === 0, typeBad.length ? typeBad.length + " — " + typeBad.slice(0, 4).join("; ") : typeTexts + " texts");
         check(at + ": every button's hit box is at least 44x44 (the border box a tap lands in)", btnN > 0 && hitBad.length === 0,
           hitBad.length ? hitBad.slice(0, 4).join("; ") : btnN + " buttons");
       }
-      check(at + ": every button PAINTS a 30-38px capsule (iOS's 34-36), under 44px, inside its box (background-clip: padding-box, a transparent edge on all four sides)",
+      check(at + ": every button PAINTS a 30-38px plate, under 44px, inside its box (background-clip: padding-box, a transparent edge on all four sides)",
         btnN > 0 && paintBad.length === 0, paintBad.length ? paintBad.length + " — " + paintBad.slice(0, 4).join("; ") : btnN + " buttons");
       // Review r1, 5: the 5px hit edge hangs into the gutter, not the paint.
       if (mobile) check(at + ": a full-width primary PAINTS the column's width (±1px; the hit edge hangs 5px past each side)",
@@ -2632,9 +2638,9 @@ function t28SeedClips(list) {
         edgeBad.length ? edgeBad.length + " — " + edgeBad.slice(0, 4).join("; ") : edgeN + " buttons on the edge");
       check(at + ": no button's hit box runs into a neighbouring button's (>= 10px between them)", btnN > 0 && lapBad.length === 0,
         lapBad.length ? lapBad.slice(0, 4).join("; ") : btnN + " buttons");
-      check(at + ": every label is 15px semibold (600), .tiny's compact 12px aside", btnN > 0 && labelBad.length === 0,
+      check(at + ": every label is 15px bold (700, Cinzel; T-092), .tiny's compact 12px aside", btnN > 0 && labelBad.length === 0,
         labelBad.length ? labelBad.slice(0, 4).join("; ") : btnN + " buttons");
-      check(at + ": the three kinds paint as iOS's — filled (--btn-bg), tinted (the accent 12% into the card, accent label; red 8% for danger), text (no fill)",
+      check(at + ": the three kinds — filled (--btn-bg), outlined (no fill, a 1px gold line inside, accent label; red 8% for danger), text (no fill) (T-092)",
         btnN > 0 && kindBad.length === 0 && kinds.filled > 0 && kinds.tinted > 0, kindBad.length ? kindBad.slice(0, 4).join("; ") : JSON.stringify(kinds));
       check(at + " type and buttons: no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
@@ -2767,7 +2773,7 @@ function t28SeedClips(list) {
       return {
         theme: document.documentElement.dataset.theme, bg,
         meta: (document.querySelector('meta[name="theme-color"]') || {}).content || "",
-        first: picks[0] ? { pick: picks[0].dataset.themePick, label: picks[0].textContent.trim(), on: picks[0].classList.contains("on") } : null,
+        first: picks[0] ? { pick: picks[0].dataset.themePick, label: __plain(picks[0]).trim(), on: picks[0].classList.contains("on") } : null,
         stored: (JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").settings || {}).theme,
         writes: window.__stateWrites,
       };
@@ -2835,7 +2841,7 @@ function t28SeedClips(list) {
     bg: (() => { const el = document.createElement("div"); document.body.appendChild(el);
                  el.style.color = "var(--bg)"; const v = getComputedStyle(el).color; el.remove(); return v; })(),
     meta: (document.querySelector('meta[name="theme-color"]') || {}).content || "",
-    picks: [...document.querySelectorAll("#themeMenu [data-theme-pick]")].map(b => ({ pick: b.dataset.themePick, label: b.textContent.trim(), on: b.classList.contains("on") })),
+    picks: [...document.querySelectorAll("#themeMenu [data-theme-pick]")].map(b => ({ pick: b.dataset.themePick, label: __plain(b).trim(), on: b.classList.contains("on") })),
     stored: (() => { const raw = localStorage.getItem("darhikmah_v1"); if (!raw) return { raw: false };
                      const st = JSON.parse(raw); return { raw: true, has: !!st.settings && "theme" in st.settings, theme: (st.settings || {}).theme,
                        mark: (st.settings || {}).themeNavyOnce }; })(),
@@ -2851,7 +2857,7 @@ function t28SeedClips(list) {
     await page.waitForSelector("#view [data-act=toggleDone]");
     const before = await page.evaluate(() => window.__stateWrites);
     await page.click("#view [data-act=toggleDone]");
-    await page.waitForFunction(() => /^Unmark watched/.test((document.querySelector("#view [data-act=toggleDone]") || {}).textContent || ""),
+    await page.waitForFunction(() => /^Unmark watched/.test(__plain(document.querySelector("#view [data-act=toggleDone]")) || ""),
       null, { timeout: 5000 }).catch(() => {});
     const after = await page.evaluate(() => window.__stateWrites);
     return { before, after };
@@ -2863,14 +2869,14 @@ function t28SeedClips(list) {
     await page.waitForSelector("#view > *");
     const w0 = await reallySave(page);
     const r = await page.evaluate(readTheme);
-    check("default (" + label + ", phone light): resolves to data-theme=\"dark\", the dark --bg " + BRIEF.dark["--bg"],
-      r.theme === "dark" && r.bg === rgb(BRIEF.dark["--bg"]), "data-theme " + r.theme + ", --bg " + r.bg);
-    check("default (" + label + "): meta theme-color " + PANEL.dark, r.meta === PANEL.dark, "meta " + r.meta);
+    check("default (" + label + ", phone light): opens on paper: data-theme=\"light\", --bg " + BRIEF.light["--bg"] + " (T-092; it was dark)",
+      r.theme === "light" && r.bg === rgb(BRIEF.light["--bg"]), "data-theme " + r.theme + ", --bg " + r.bg);
+    check("default (" + label + "): meta theme-color " + PANEL.light, r.meta === PANEL.light, "meta " + r.meta);
     // T-025: the menu is exactly three options, Auto · Dark · Light, in that
     // order, and the default marks Dark.
     const menuIs = r.picks.map(p => p.pick + ":" + p.label).join(" ");
-    check("default (" + label + "): the Theme menu is exactly Auto, Dark, Light, in that order, and marks Dark",
-      menuIs === "auto:Auto dark:Dark light:Light" && r.picks[1].on && r.picks.filter(p => p.on).length === 1,
+    check("default (" + label + "): the Theme menu is exactly Auto, Dark, Light, in that order, and marks Light",
+      menuIs === "auto:Auto dark:Dark light:Light" && r.picks[2].on && r.picks.filter(p => p.on).length === 1,
       r.picks.map(p => p.pick + ":" + p.label + (p.on ? "*" : "")).join(" "));
     check("default (" + label + "): marking a lecture watched really saved (state writes went up, the state is stored)",
       w0.after > w0.before && r.stored.raw === true, "state writes " + w0.before + " -> " + w0.after + ", stored " + JSON.stringify(r.stored));
@@ -3099,15 +3105,11 @@ function t28SeedClips(list) {
         check(at + " " + route + ": no .main::before decoration, and no background-image on .main",
           g.content === "none" && g.beforeImg === "none" && g.mainImg === "none",
           "::before content " + g.content + " image " + g.beforeImg.slice(0, 60) + "; .main image " + g.mainImg.slice(0, 60) + " bg " + g.mainBg);
-        if (theme === "dark")
-          check(at + " " + route + ": the sidebar is the glow (T-086) — its image carries --glow-navy " + GLOW.navy + " and --glow-gold " + GLOW.gold + ", its colour is still the solid --panel " + PANEL.dark,
-            hasGlow(g.sideImg) && g.sideBg === rgb(PANEL.dark), "sidebar " + g.sideBg + ", image " + g.sideImg.slice(0, 160));
-        else
-          check(at + " " + route + ": the sidebar paints no background-image (Light is unchanged by T-086)",
-            g.sideImg === "none", "sidebar image " + g.sideImg.slice(0, 80));
+        // T-092: flat leather. T-086's glow is gone in both themes, on the sidebar and on Today's hero.
+        check(at + " " + route + ": the sidebar is the plain --panel " + PANEL[theme] + ", no background-image (T-092)",
+          g.sideImg === "none" && g.sideBg === rgb(PANEL[theme]), "sidebar " + g.sideBg + ", image " + g.sideImg.slice(0, 80));
         if (route === "/")
-          check(at + " /: Today's hero " + (theme === "dark" ? "carries the glow on its ::before (both glow colours, T-086)" : "has no glow layer (Light is unchanged)"),
-            !!g.hero && (theme === "dark" ? g.hero.content !== "none" && hasGlow(g.hero.img) : g.hero.img === "none"),
+          check(at + " /: Today's hero has no glow layer (T-092)", !!g.hero && g.hero.img === "none",
             g.hero ? "::before content " + g.hero.content + ", image " + g.hero.img.slice(0, 160) : "no .card.one.lead on /");
       }
       check(at + " decoration: no page errors", errors.length === 0, errors.join(" | "));
@@ -3132,7 +3134,7 @@ function t28SeedClips(list) {
     // The rows of the "Today" list only (other links on the page lead to
     // lectures of other days).
     const keys = await page.evaluate(() => {
-      const head = [...document.querySelectorAll("#view h2.ghead")].find(h => /^Today/.test(h.textContent.trim()));
+      const head = [...document.querySelectorAll("#view h2.ghead")].find(h => /^Today/.test(__plain(h).trim()));
       const list = head && head.nextElementSibling;
       return list ? [...list.querySelectorAll("a[href^='#/lesson/']")].map(a => a.getAttribute("href").replace("#/lesson/", "").split("/").join(".")) : [];
     });
@@ -3184,12 +3186,12 @@ function t28SeedClips(list) {
         for (const [where, root, box] of scopes) {
           const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
           for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-            if (!n.textContent.trim() || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+            if (!__plain(n).trim() || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
             const rg = document.createRange(); rg.selectNodeContents(n);
             const color = bytes(getComputedStyle(n.parentElement).color);
             for (const b of rg.getClientRects()) {
               const c = clip({ left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 }, box);
-              if (c) texts.push({ where, text: n.textContent.trim().slice(0, 40), color, rect: c });
+              if (c) texts.push({ where, text: __plain(n).trim().slice(0, 40), color, rect: c });
             }
           }
         }
@@ -3342,8 +3344,8 @@ function t28SeedClips(list) {
       await frames(page);
       const a = await page.evaluate(barState);
       const where = at + " " + route;
-      check(where + ": the nav bar is a material — --bg at 78%, blur(20px) saturate(180%)",
-        blurOk(a.bf) && material(a.bg, a.bgTok, 0.78), "backdrop-filter " + a.bf + "; background " + hx(a.bg) + " (--bg " + hx(a.bgTok) + ")");
+      check(where + ": the nav bar is the solid navy cover (--panel " + PANEL[theme] + "), no blur (T-092; it was glass)",
+        a.bf === "none" && a.bg[3] === 255 && __same(a.bg, hexBytes(PANEL[theme]), 0), "backdrop-filter " + a.bf + "; background " + hx(a.bg) + " (--bg " + hx(a.bgTok) + ")");
       check(where + ": the nav bar is 44px tall (±1) with no rule under it",
         near(a.h, 44, 1) && a.rule === 0, a.h + "px, border-bottom " + a.rule + "px");
       // T-083 #7 (the owner's "design fixes"): one navigation on the phone — the tab bar and More. The drawer and
@@ -3351,19 +3353,19 @@ function t28SeedClips(list) {
       check(where + ": no menu button in the bar (the tab bar is the phone's one navigation)",
         a.menu.w === 0 && a.menu.h === 0,
         Math.round(a.menu.w) + "x" + Math.round(a.menu.h) + " at x=" + Math.round(a.menu.left) + ", " + hx(a.menu.color));
-      check(where + ": the day/week capsule trails, on --surface, in tabular numerals",
+      check(where + ": the day and week trail on the cover, in tabular numerals, no capsule (T-092)",
         // T-080 PR 3: "Day 35", never zero-padded (was \d{3}, "Day 035").
-        /^Day [1-9]\d* · Week \d+$/.test(a.chip.text) && a.chip.bg[3] === 255 && __same(a.chip.bg, a.chip.surface) &&
-        /tabular-nums/.test(a.chip.fvn) && !/mono/i.test(a.chip.family) && a.chip.radius >= a.chip.h / 2 && a.chip.right >= a.vw - 16,
+        /^Day [1-9]\d* · Week \d+$/.test(a.chip.text) && a.chip.bg[3] === 0 &&
+        /tabular-nums/.test(a.chip.fvn) && !/mono/i.test(a.chip.family) && a.chip.radius <= 2 && a.chip.right >= a.vw - 16,
         "\"" + a.chip.text + "\" on " + hx(a.chip.bg) + ", " + a.chip.fvn + ", right edge " + Math.round(a.chip.right) + " of " + a.vw);
-      check(where + ": the page h1 is the large title (34px/700, sentence case, no day meta in it)",
-        !!a.h1 && a.h1.size === "34px" && a.h1.weight === "700" && a.h1.tt === "none" && (a.h1.meta === null || a.h1.meta === "none"),
+      check(where + ": the page h1 is the title (30px/700, no day meta in it)",
+        !!a.h1 && a.h1.size === "30px" && a.h1.weight === "700" && a.h1.tt === "none" && (a.h1.meta === null || a.h1.meta === "none"),
         a.h1 ? "\"" + a.h1.text + "\" " + a.h1.size + "/" + a.h1.weight + " " + a.h1.tt + (a.h1.meta ? ", meta " + a.h1.meta : "") : "no h1");
-      check(where + ": the inline title is 17px/600 and reads the h1 (or the page name the h1 carries, T-083)",
-        a.title.size === "17px" && a.title.weight === "600" && !!a.h1 && a.title.text === (a.h1.tb || a.h1.text),
+      check(where + ": the inline title is 19px/600 and reads the h1 (or the page name the h1 carries, T-083)",
+        a.title.size === "19px" && a.title.weight === "600" && !!a.h1 && a.title.text === (a.h1.tb || a.h1.text),
         a.title.size + "/" + a.title.weight + " \"" + a.title.text + "\"");
-      check(where + ": at scroll 0 the inline title is hidden (opacity 0) and there is no scroll edge",
-        a.title.op === "0" && a.edge.op === "0", "title opacity " + a.title.op + ", edge opacity " + a.edge.op + " (" + a.cls + ")");
+      check(where + ": at scroll 0 the inline title is hidden (opacity 0) and the cover already has its gold double rule (T-092)",
+        a.title.op === "0" && a.edge.op === "1" && a.edge.w === 3, "title opacity " + a.title.op + ", edge opacity " + a.edge.op + " (" + a.cls + ")");
       // Under the bar: the h1's top edge 200px above the bar's bottom edge.
       const sc = await page.evaluate(scrollTitleUnder, 200);
       await page.waitForFunction(() => /\blt-on\b/.test(document.querySelector("#topbar").className) &&
@@ -3373,16 +3375,16 @@ function t28SeedClips(list) {
       check(where + ": with the h1 scrolled 200px under the bar the inline title shows (opacity 1)",
         !sc.err && sc.got === sc.want && b.title.op === "1",
         sc.err || "scrolled to " + sc.got + " (wanted " + sc.want + "); title opacity " + b.title.op + " (" + b.cls + ")");
-      check(where + ": and the scroll edge shows: a 0.5px --line",
-        b.edge.op === "1" && hairline(b.edge.w) && __same(b.edge.col, b.edge.line),
+      check(where + ": and the gold double rule stays (3px, #c89b60)",
+        b.edge.op === "1" && b.edge.w === 3 && __same(b.edge.col, hexBytes("#c89b60")),
         "opacity " + b.edge.op + ", " + b.edge.w + "px " + hx(b.edge.col) + " (--line " + hx(b.edge.line) + ")");
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await page.waitForFunction(() => !/\b(lt-on|edge-on)\b/.test(document.querySelector("#topbar").className),
         null, { timeout: 2000, polling: "raf" }).catch(() => {});
       await frames(page);
       const c = await page.evaluate(barState);
-      check(where + ": back at the top the inline title and the edge go again",
-        c.title.op === "0" && c.edge.op === "0", "title opacity " + c.title.op + ", edge opacity " + c.edge.op);
+      check(where + ": back at the top the inline title goes again and the rule stays",
+        c.title.op === "0" && c.edge.op === "1", "title opacity " + c.title.op + ", edge opacity " + c.edge.op);
     }
     check(at + " nav bar: no page errors", errors.length === 0, errors.join(" | "));
     await ctx.close();
@@ -3404,14 +3406,14 @@ function t28SeedClips(list) {
       // T-051-1: in light --panel is the card colour, white like --surface, so
       // "not the slab" is read as "not a SOLID --panel": the same colour at
       // 78% is the material, and the alpha is what says so.
-      check(at + ": a material — --surface at 78%, blur(22px) saturate(170%), not the --panel slab",
-        tabBlurOk(t.bf) && material(t.bg, t.surface, 0.78) && !(__same(t.bg, t.panel, 0) && t.bg[3] === 255),
+      check(at + ": solid paper, --surface, not blurred and not the --panel (T-092; it was glass)",
+        t.bf === "none" && t.bg[3] === 255 && __same(t.bg, t.surface, 0) && !__same(t.bg, t.panel, 0),
         "backdrop-filter " + t.bf + "; background " + hx(t.bg) + " (--surface " + hx(t.surface) + ", --panel " + hx(t.panel) + ")");
       // T-023: a 1px --line edge (it was a 0.5px top edge).
-      check(at + ": a 1px --line edge all round", t.edges.every(e => e.w === 1 && __same(e.col, t.line)),
+      check(at + ": one edge, the 3px gold double rule on top (T-092)", t.edges[0].w === 3 && __same(t.edges[0].col, hexBytes(BRIEF[theme]["--line-strong"])) && t.edges.slice(1).every(e => e.w === 0),
         t.edges.map(e => e.w + "px " + hx(e.col)).join(", "));
-      const lab = t.tabs.filter(x => x.tt !== "none" || x.size !== "10px" || x.weight !== "500" || !(x.ls === "normal" || parseFloat(x.ls) === 0));
-      check(at + ": the labels are sentence case (text-transform none), 10px/500, no letter-spacing",
+      const lab = t.tabs.filter(x => x.tt !== "none" || x.size !== "12px" || x.weight !== (x.active ? "700" : "600") || !(x.ls === "normal" || parseFloat(x.ls) === 0));
+      check(at + ": the labels are sentence case (text-transform none), 12px Cinzel 600, 700 when current, no letter-spacing (T-092)",
         t.tabs.length === 5 && lab.length === 0,
         lab.length ? lab.map(x => x.name + " " + x.tt + " " + x.size + "/" + x.weight + " ls " + x.ls).join("; ") : t.tabs.map(x => x.name).join(", "));
       const gl = t.tabs.filter(x => x.gw !== 24 || x.gh !== 24 || x.h < 48.5);
@@ -3426,8 +3428,8 @@ function t28SeedClips(list) {
       // T-086: the drawer rule keeps the solid --panel and gains the glow in
       // dark through [data-theme="dark"] .sidebar; light has no image.
       check("390px " + theme + " drawer: solid --panel (as the sidebar, T-025), no material over the scrim, " +
-          (theme === "dark" ? "the glow over it (T-086)" : "no image"),
-        d.bg[3] === 255 && __same(d.bg, d.panel, 0) && d.bf === "none" && (theme === "dark" ? hasGlow(d.img) : d.img === "none"),
+          "no image (T-092)",
+        d.bg[3] === 255 && __same(d.bg, d.panel, 0) && d.bf === "none" && d.img === "none",
         hx(d.bg) + " (--panel " + hx(d.panel) + "), backdrop-filter " + d.bf + ", image " + d.img.slice(0, 160));
       check("390px " + theme + " tab bar and drawer: no page errors", errors.length === 0, errors.join(" | "));
       await ctx.close();
@@ -3442,9 +3444,8 @@ function t28SeedClips(list) {
       // T-025 (spec item 4): a plain, solid --panel, darker than the page.
       // T-086 (owner, 2 Dec): in dark the glow lies over that solid colour;
       // light still paints no image.
-      check(at + ": a solid --panel (" + PANEL[theme] + "), no backdrop-filter, " + (theme === "dark" ? "the glow as its image (T-086)" : "no background-image"),
-        s.bg[3] === 255 && __same(s.bg, s.panel, 0) && __same(s.bg, hexBytes(PANEL[theme]), 0) && s.bf === "none" &&
-          (theme === "dark" ? hasGlow(s.img) : s.img === "none"),
+      check(at + ": a solid --panel (" + PANEL[theme] + "), no backdrop-filter, no background-image (T-092)",
+        s.bg[3] === 255 && __same(s.bg, s.panel, 0) && __same(s.bg, hexBytes(PANEL[theme]), 0) && s.bf === "none" && s.img === "none",
         "background " + hx(s.bg) + " (--panel " + hx(s.panel) + "), backdrop-filter " + s.bf + ", image " + s.img.slice(0, 160));
       // T-051-1: the approved mockup's sidebar is the card colour — white
       // beside the #f2f2f7 page, #1c1c1e beside black — so it is lighter than
@@ -3453,15 +3454,12 @@ function t28SeedClips(list) {
       // in DARK on purpose — the sidebar is the app's midnight #12141c, NOT the
       // card colour, and still lighter than the #000 page. Light keeps T-051-1's
       // check unchanged (white, the card colour, on the off-white page).
-      if (theme === "dark")
-        check(at + ": the app's midnight #12141c, not the card colour (--surface), lighter than the page — its luminance above the page --bg's (T-085)",
-          __same(s.bg, hexBytes("#12141c"), 0) && !__same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
-      else
-        check(at + ": the card colour (--surface), lighter than the page — its luminance above the page --bg's",
-          __same(s.bg, s.surface, 0) && s.lSide > s.lPage, "sidebar " + hx(s.bg) + " (--surface " + hx(s.surface) + ") L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
-      check(at + ": a 0.5px --line trailing edge", hairline(s.rightW) && __same(s.rightCol, s.line), s.rightW + "px " + hx(s.rightCol));
-      check(at + ": the current item is an --accent-soft pill, --accent label, 8px corners",
-        !!s.act && s.act.bg[3] === 255 && __same(s.act.bg, s.soft) && __same(s.act.color, s.accent) && s.act.radius === "8px",
+      // T-092: the navy leather cover beside the page, in both themes (light was the white card colour).
+      check(at + ": the cover is darker than the page and is not the card colour (T-092)",
+        !__same(s.bg, s.surface, 0) && s.lSide < s.lPage, "sidebar " + hx(s.bg) + " L " + s.lSide.toFixed(4) + ", page --bg " + hx(s.page) + " L " + s.lPage.toFixed(4));
+      check(at + ": a gold double rule on its trailing edge, drawn inside (T-092)", s.rightW === 0 && (s.shadow.match(/rgb\(200, 155, 96\)/g) || []).length === 2, s.rightW + "px, " + s.shadow);
+      check(at + ": the current item is an --accent-soft plate, --accent label, 2px corners",
+        !!s.act && s.act.bg[3] === 255 && __same(s.act.bg, s.soft) && __same(s.act.color, s.accent) && s.act.radius === "2px",
         s.act ? "\"" + s.act.text + "\" " + hx(s.act.bg) + " (--accent-soft " + hx(s.soft) + "), label " + hx(s.act.color) + ", " + s.act.radius : "no current nav item");
       // T-051-1 r1: the field was --crest, pinned to the pre-T-051 brand colour.
       // 23 Nov 2026: the owner's crest was one mark on an open field.
@@ -3490,20 +3488,20 @@ function t28SeedClips(list) {
       const at = w + "px " + theme + " floating tab bar";
       await themePainted(page, theme, at);
       const t = await page.evaluate(tabState);
-      check(at + ": 14px (+/-1) in from both edges",
-        Math.abs(t.box.l - 14) <= 1 && Math.abs(t.vw - t.box.r - 14) <= 1, t.box.l.toFixed(1) + " and " + (t.vw - t.box.r).toFixed(1));
-      check(at + ": a 70px capsule (radius >= half its height), 12px above the bottom",
-        Math.abs(t.box.h - 70) <= 0.5 && t.radius >= t.box.h / 2 && Math.abs(t.vh - t.box.btm - 12) <= 1,
+      check(at + ": docked, edge to edge (T-092; it floated 14px in)",
+        Math.abs(t.box.l) <= 0.5 && Math.abs(t.vw - t.box.r) <= 0.5, t.box.l.toFixed(1) + " and " + (t.vw - t.box.r).toFixed(1));
+      check(at + ": square, 48 to 64px tall, on the bottom edge (T-092; it was a 70px capsule 12px up)",
+        t.box.h >= 48 && t.box.h <= 64 && t.radius === 0 && Math.abs(t.vh - t.box.btm) <= 0.5,
         "h " + t.box.h.toFixed(1) + ", radius " + t.radius + ", gap " + (t.vh - t.box.btm).toFixed(1));
-      check(at + ": glass — --surface at 78%, blur(22px) saturate(170%), a 1px --line edge, a shadow",
-        tabBlurOk(t.bf) && material(t.bg, t.surface, 0.78) && t.edges.every(e => e.w === 1 && __same(e.col, t.line)) && t.shadow !== "none",
+      check(at + ": solid paper, no blur, no shadow (T-092; it was glass)",
+        t.bf === "none" && t.bg[3] === 255 && __same(t.bg, t.surface) && t.shadow === "none",
         t.bf + "; " + hx(t.bg) + "; edges " + t.edges.map(e => e.w).join("/") + "; shadow " + (t.shadow === "none" ? "none" : "yes"));
       const small = t.tabs.filter(x => x.w < 44 || x.h < 44);
       check(at + ": every tab is at least 44x44", t.tabs.length === 5 && small.length === 0,
         small.length ? small.map(x => x.name + " " + x.w.toFixed(1) + "x" + x.h.toFixed(1)).join("; ") : t.tabs.map(x => x.w.toFixed(0) + "x" + x.h.toFixed(0)).join(", "));
       const bb = t.bubble;
-      check(at + ": a glass bubble (translucent, blurred) centred (+/-1) behind the active tab",
-        !!bb && bb.op === "1" && bb.bg[3] > 0 && bb.bg[3] < 255 && /blur\(/.test(bb.bf) && bb.actC !== null && Math.abs(bb.c - bb.actC) <= 1 && bb.behind,
+      check(at + ": the mark that follows a finger, a gold rule, centred (+/-1) on the active tab (T-092; it was a glass bubble)",
+        !!bb && bb.op === "1" && bb.bg[3] === 0 && bb.bf === "none" && /inset/.test(bb.shadow) && bb.actC !== null && Math.abs(bb.c - bb.actC) <= 1 && bb.behind,
         bb ? "opacity " + bb.op + ", " + hx(bb.bg) + ", " + bb.bf + ", centre " + bb.c.toFixed(1) + " vs active " + (bb.actC === null ? "none" : bb.actC.toFixed(1)) : "no bubble");
       const act = t.tabs.filter(x => x.active);
       check(at + ": the active tab's icon and label are --accent", act.length === 1 && __same(act[0].color, t.accent),
@@ -3537,10 +3535,10 @@ function t28SeedClips(list) {
       const card = at.replace("floating tab bar", "Next card");
       check(card + ": on screen above the capsule on / once the hero's button has scrolled away", !!n, n ? "" : "not visible");
       if (n) {
-        check(card + ": the capsule's insets (+/-1)", Math.abs(n.l) <= 1 && Math.abs(n.r) <= 1, "left " + n.l.toFixed(1) + ", right " + n.r.toFixed(1) + " from the capsule's");
-        check(card + ": radius >= 20px and 8px (+/-1) above the capsule", n.radius >= 20 && Math.abs(n.gap - 8) <= 1, "radius " + n.radius + ", gap " + n.gap.toFixed(1));
-        check(card + ": the capsule's glass — --surface at 78%, blur(22px) saturate(170%), a 1px --line edge, a shadow",
-          tabBlurOk(n.bf) && material(n.bg, n.surface, 0.78) && n.edges.every(e => e.w === 1 && __same(e.col, n.line)) && n.shadow !== "none",
+        check(card + ": edge to edge, as the bar (+/-1; T-092)", Math.abs(n.l) <= 1 && Math.abs(n.r) <= 1, "left " + n.l.toFixed(1) + ", right " + n.r.toFixed(1) + " from the capsule's");
+        check(card + ": square, standing on the tab bar (T-092; it floated 8px up)", n.radius === 0 && Math.abs(n.gap) <= 1, "radius " + n.radius + ", gap " + n.gap.toFixed(1));
+        check(card + ": solid paper under one gold line, no blur, no shadow (T-092)",
+          n.bf === "none" && n.bg[3] === 255 && __same(n.bg, n.surface) && n.edges[0].w === 1 && n.edges.slice(1).every(e => e.w === 0) && n.shadow === "none",
           n.bf + "; " + hx(n.bg) + "; edges " + n.edges.map(e => e.w).join("/") + "; shadow " + (n.shadow === "none" ? "none" : "yes"));
         check(card + ": Open is at least 44x44", !!n.btn && n.btn.w >= 44 && n.btn.h >= 44, n.btn ? n.btn.w.toFixed(1) + "x" + n.btn.h.toFixed(1) : "no button");
       }
@@ -3574,7 +3572,7 @@ function t28SeedClips(list) {
         const m = await page.evaluate(() => {
           const e = document.querySelector("#tabBadge"), a = e && e.closest("a"), bar = document.querySelector("#tabbar");
           const r = x => { const b = x.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-          return e ? { text: e.textContent.trim(), shown: e.checkVisibility(), label: a.getAttribute("aria-label"), badge: r(e), tab: r(a), bar: r(bar),
+          return e ? { text: __plain(e).trim(), shown: e.checkVisibility(), label: a.getAttribute("aria-label"), badge: r(e), tab: r(a), bar: r(bar),
                        root: getComputedStyle(document.documentElement).fontSize } : null;
         });
         const at = w + "px root " + root + "px, " + due + " due";
@@ -3618,22 +3616,22 @@ function t28SeedClips(list) {
           "sidebar image " + m.sideImg.slice(0, 80) + "; hero ::before image " + m.heroImg.slice(0, 80));
         const solid = (x, tokBytes) => !!x && x.bf === "none" && x.bg[3] === 255 && __same(x.bg, tokBytes);
         if (mobile) {
-          check(at + ": the nav bar is solid --bg, the tab bar and the action bar solid --surface, none blurred",
-            on && solid(m.topbar, m.bg) && solid(m.tabbar, m.surface) && solid(m.railbar, m.surface),
+          check(at + ": the nav bar is the solid cover, the tab bar and the action bar solid --surface, none blurred",
+            on && solid(m.topbar, hexBytes(PANEL[theme])) && solid(m.tabbar, m.surface) && solid(m.railbar, m.surface),
             "nav " + hx(m.topbar.bg) + " " + m.topbar.bf + "; tab " + hx(m.tabbar.bg) + " " + m.tabbar.bf + "; action " + hx(m.railbar.bg) + " " + m.railbar.bf);
           if (feature === "prefers-reduced-transparency")
-            check(at + ": the tab bar's bubble is solid and unblurred (T-023)",
-              !!m.bubble && m.bubble.bf === "none" && m.bubble.bg[3] === 255, m.bubble ? hx(m.bubble.bg) + " " + m.bubble.bf : "no bubble");
+            check(at + ": the tab bar's mark is unblurred (T-023; T-092 made it a rule, with no fill of its own or a solid one)",
+              !!m.bubble && m.bubble.bf === "none" && [0, 255].includes(m.bubble.bg[3]), m.bubble ? hx(m.bubble.bg) + " " + m.bubble.bf : "no bubble");
           if (feature === "prefers-contrast")
-            check(at + ": the edges are stated — the nav bar's at scroll 0 and the tab bar's, 1px --line-strong",
-              m.edge.op === "1" && m.edge.w === 1 && __same(m.edge.col, m.strong) && m.tabTop.w === 1 && __same(m.tabTop.col, m.strong),
+            check(at + ": the edges are stated — the nav bar's at scroll 0 and the tab bar's, gold (T-092: 3px double)",
+              m.edge.op === "1" && m.edge.w >= 1 && __same(m.edge.col, hexBytes("#c89b60")) && m.tabTop.w >= 1 && __same(m.tabTop.col, m.strong),
               "nav edge opacity " + m.edge.op + " " + m.edge.w + "px " + hx(m.edge.col) + "; tab top " + m.tabTop.w + "px " + hx(m.tabTop.col) + " (--line-strong " + hx(m.strong) + ")");
         } else {
           check(at + ": the sidebar is solid --panel, not blurred (T-025)", on && solid(m.sidebar, m.panel),
             hx(m.sidebar.bg) + " " + m.sidebar.bf);
           if (feature === "prefers-contrast")
-            check(at + ": the sidebar's trailing edge is 1px --line-strong",
-              m.sideRight.w === 1 && __same(m.sideRight.col, m.strong), m.sideRight.w + "px " + hx(m.sideRight.col));
+            check(at + ": the sidebar's trailing edge is stated, 1px #c89b60",
+              m.sideRight.w === 1 && __same(m.sideRight.col, hexBytes("#c89b60")), m.sideRight.w + "px " + hx(m.sideRight.col));
         }
         if (feature === "prefers-contrast")
           check(at + ": a .glist is outlined, 1px --line-strong on all four sides",
@@ -3729,15 +3727,15 @@ function t28SeedClips(list) {
 
   // =================== T-007: the lists ===================
   const LIST_NAMES = {
-    fill: "every visible .glist is an opaque --surface section",
+    fill: "every visible .glist is ruled lines on the page, with no fill (T-092; it was a --surface card)",
     // 12px under T-007; 20px (--r-card) since T-024, the owner's decision.
-    shape: "every visible .glist has 20px corners and clips its rows (overflow hidden)",
-    head: "every .ghead is a sentence-case section header: 17px, 600, --ink, with no rule (T-083 #13; T-051-1 had it uppercase, 13px, 400, --ink-2)",
-    meta: "every .gh-meta is 13px --ink-2, not uppercased, with tabular numerals (T-051-1; it was 15px)",
+    shape: "every visible .glist has square corners (T-092) and clips its rows (overflow hidden)",
+    head: "every .ghead is a section header in Cinzel 17px/600, --ink, standing on a gold rule (T-092; T-083 #13 had no rule)",
+    meta: "every .gh-meta is 15px --ink-2, not uppercased, with tabular numerals (T-051-1; it was 15px)",
     height: "every .grow is at least 44px tall (56 with a subtitle)",
-    type: ".g-t is 17px in the body face, 600 (400 on a muted or done row); .g-s is 15px --ink-2",
+    type: ".g-t is 19px in the reading face, 600 (400 on a muted or done row); .g-s is 17px --ink-2 (T-092: both x 1.12)",
     value: ".g-v has tabular numerals and no mono face",
-    sep: "no separator above a first row; each later row's 0.5px --line separator starts at or right of the .g-t above it",
+    sep: "no separator above a first row; each later row's 0.5px --line separator is a full line of the register (T-092; it started at the text)",
     lead: "the leading slot is --ink-2 and the chevron --ink-3",
   };
   const listMeasured = new Set(), listNA = new Set();
@@ -4004,7 +4002,7 @@ function t28SeedClips(list) {
       mode = "hold";
       await go(page, "/lesson/ai300/0/2");
       const ai = await page.evaluate(() => [...document.querySelectorAll("#view .lsn-nav a.grow")].map(a => ({ href: a.getAttribute("href"),
-        thumb: !!a.querySelector(".thumb, img"), v: ((a.querySelector(".g-v") || {}).textContent || "").trim() })));
+        thumb: !!a.querySelector(".thumb, img"), v: (__plain(a.querySelector(".g-v")) || "").trim() })));
       const aiWant = ai.map(r => { const [, , cid, ui, li] = r.href.slice(1).split("/"); const l = CURRICULUM.COURSES.find(c => c.id === cid).units[+ui].lessons[+li];
         return l.min ? null : l.paper ? "paper" : "reading"; });
       check(at + " /lesson/ai300/0/2: In this unit's rows draw no frame; a paper or reading says so in its length column (T-083)",
@@ -4531,7 +4529,7 @@ function t28SeedClips(list) {
       const main = document.querySelector("#view .at-next .at-main"), days = document.querySelector("#view .at-next .at-days");
       if (!main || !days) return null;
       const m = main.getBoundingClientRect(), b = days.getBoundingClientRect();
-      return { n: days.querySelector("b").textContent, root: getComputedStyle(document.documentElement).fontSize,
+      return { n: __plain(days.querySelector("b")), root: getComputedStyle(document.documentElement).fontSize,
                m: [m.left, m.top, m.right, m.bottom].map(v => +v.toFixed(1)), b: [b.left, b.top, b.right, b.bottom].map(v => +v.toFixed(1)) };
     });
     c26("390px root 16px: /atlas, a 3-digit count of days to the next gate shares the text's line (right of it, not under the chips)",
@@ -4579,7 +4577,7 @@ function t28SeedClips(list) {
               .filter(a => !a.effect || a.effect.getComputedTiming().iterations !== Infinity)
               .map(a => a.finished.catch(() => {})))));
           const s = await page.evaluate(() => ({ root: getComputedStyle(document.documentElement).fontSize,
-            gate: (document.querySelector("#view .at-next .at-gate") || {}).textContent || "" }));
+            gate: __plain(document.querySelector("#view .at-next .at-gate")) || "" }));
           seen.add(s.gate);
           if (s.root !== root + "px") bad.push(w + "px: root font is " + s.root);
           const lw = await page.evaluate(labelWords);
@@ -5041,7 +5039,7 @@ function t28SeedClips(list) {
     await go(page, "/calendar");
     const pick = async iso => {
       await page.click('#view .cal-grid .cal-cell[data-cal-day="' + iso + '"]');
-      await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && h.textContent.trim() === t; }, t26cNice(iso), { timeout: 4000, polling: "raf" }).catch(() => {});
+      await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && __plain(h).trim() === t; }, t26cNice(iso), { timeout: 4000, polling: "raf" }).catch(() => {});
     };
     const days = [o.today].concat(o.more || []);
     for (const iso of days) {
@@ -5104,14 +5102,14 @@ function t28SeedClips(list) {
     await pick(o.today);
     const prev = (() => { const d = new Date(o.today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); })();
     await page.click("#view .cd-seg [data-cal-step='-1']");
-    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && h.textContent.trim() === t; }, t26cNice(prev), { timeout: 4000, polling: "raf" }).catch(() => {});
+    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && __plain(h).trim() === t; }, t26cNice(prev), { timeout: 4000, polling: "raf" }).catch(() => {});
     const a = await page.evaluate(t26cDay, [prev, T26_FAC]);
     await page.click("#view .cd-seg [data-cal-step='1']");
-    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && h.textContent.trim() === t; }, t26cNice(o.today), { timeout: 4000, polling: "raf" }).catch(() => {});
+    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && __plain(h).trim() === t; }, t26cNice(o.today), { timeout: 4000, polling: "raf" }).catch(() => {});
     const b = await page.evaluate(t26cDay, [o.today, T26_FAC]);
     await page.click("#view .cd-seg [data-cal-step='1']");
     await page.click("#view .cd-seg [data-cal-nav='today']");
-    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && h.textContent.trim() === t; }, t26cNice(o.today), { timeout: 4000, polling: "raf" }).catch(() => {});
+    await page.waitForFunction(t => { const h = document.querySelector("#view .cd-head h2"); return h && __plain(h).trim() === t; }, t26cNice(o.today), { timeout: 4000, polling: "raf" }).catch(() => {});
     const c = await page.evaluate(t26cDay, [o.today, T26_FAC]);
     const w1 = await writesNow(page);
     c26c(at + " /calendar: ‹ selects " + prev + " (the grid follows), › comes back, and Today returns from tomorrow — all in memory (state writes " + w0 + " -> " + w1 + ")",
@@ -5138,10 +5136,10 @@ function t28SeedClips(list) {
     const b = document.querySelector(sel), r = b ? b.getBoundingClientRect() : null, x = r ? r.left + r.width / 2 : 0, y = r ? r.top + r.height / 2 : 0;
     const hit = r ? document.elementFromPoint(x, y) : null, a = document.activeElement;
     return { x, y, top: r ? r.top : NaN, mine: !!hit && !!b && b.contains(hit), hit: hit ? hit.tagName.toLowerCase() + "." + String(hit.className).split(" ")[0] : null,
-      hash: location.hash, h2: ((document.querySelector("#view .cd-head h2") || {}).textContent || "").trim(),
+      hash: location.hash, h2: (__plain(document.querySelector("#view .cd-head h2")) || "").trim(),
       sel: (document.querySelector("#view .cal-cell.sel") || { dataset: {} }).dataset.calDay || null, focus: !!a && !!b && a === b };
   }, sel);
-  const t26cDayIs = (page, iso) => page.waitForFunction(t => ((document.querySelector("#view .cd-head h2") || {}).textContent || "").trim() === t,
+  const t26cDayIs = (page, iso) => page.waitForFunction(t => (__plain(document.querySelector("#view .cd-head h2")) || "").trim() === t,
     t26cNice(iso), { timeout: 4000, polling: "raf" }).catch(() => {});
   // /calendar with today selected, from wherever the page is (go() to the
   // hash it is already on would wait for a render that never comes).
@@ -5437,7 +5435,7 @@ function t28SeedClips(list) {
         await page.click("#view [data-ptab=" + k + "]");
         panes[k] = await page.evaluate(() => { const p = document.querySelector("#view .pr-pane");
           return { log: [...p.querySelectorAll("[data-act^=rep]")].map(b => b.dataset.act), rec: !!p.querySelector(".pr-rec"), write: !!p.querySelector(".pr-write"),
-            rest: ((p.querySelector(".pr-rest") || {}).textContent || "").trim() }; });
+            rest: (__plain(p.querySelector(".pr-rest")) || "").trim() }; });
       }
       c28(at + " — no tab draws a Log button; Story and Humour keep the recorder (Humour without its written fold); Story bank says \"Nothing owed today.\"",
         ["story", "humor", "bank"].every(k => panes[k].log.length === 0) && panes.story.rec && panes.humor.rec && !panes.humor.write && !panes.bank.rec &&
@@ -5484,7 +5482,7 @@ function t28SeedClips(list) {
     const vis = sel => [...document.querySelectorAll(sel)].filter(n => n.checkVisibility());
     const box = n => { const r = n.getBoundingClientRect(); return { w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
     const bgOk = n => !!n && z.same(z.bytes(getComputedStyle(n).backgroundColor), surface, 2);
-    const txt = sel => { const n = document.querySelector(sel); return n ? n.textContent.replace(/\s+/g, " ").trim() : null; };
+    const txt = sel => { const n = document.querySelector(sel); return n ? __plain(n).replace(/\s+/g, " ").trim() : null; };
     const card = document.querySelector("#view .lq-card"), pass = document.querySelector("#view .lq-pass"), lock = document.querySelector("#view .lq-lock");
     const rw = document.querySelector("#view .lq-rewatch");
     // Review r1: every text-bearing element in the quiz card, measured against
@@ -5510,9 +5508,9 @@ function t28SeedClips(list) {
       for (let n = el; n; n = n.parentElement) { const b = px(getComputedStyle(n).backgroundColor); if (b[3] === 0) continue; stack.push(b); if (b[3] === 255) break; }
       let base = [255, 255, 255, 255]; for (let i = stack.length - 1; i >= 0; i--) base = z.over(stack[i], base); return base; };
     const lowInk = card ? [...card.querySelectorAll("*")].filter(n => n.checkVisibility() &&
-      [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())).map(n => {
+      [...n.childNodes].some(c => c.nodeType === 3 && __plain(c).trim())).map(n => {
         const r = z.ratio(z.over(px(getComputedStyle(n).color), behind(n)), behind(n));
-        return { n: n.className || n.tagName, t: n.textContent.trim().slice(0, 16), r: +r.toFixed(2) };
+        return { n: n.className || n.tagName, t: __plain(n).trim().slice(0, 16), r: +r.toFixed(2) };
       }).filter(x => x.r < 4.5) : null;
     return {
       lowInk, marked: card ? card.querySelectorAll(".opt.wrong, .opt.correct").length : 0,
@@ -5525,15 +5523,15 @@ function t28SeedClips(list) {
       // T-080: the pass mark is the inline SVG check now, not a "\u2713" text glyph, so it is
       // asked for as that element rather than read as the first character of the text.
       pass: pass ? { text: txt("#view .lq-pass"), bg: bgOk(pass), btn: txt("#view .lq-pass .btn"),
-        tick: !!pass.querySelector(".lq-big > svg.tick") && !/\u2713/.test(pass.querySelector(".lq-big").textContent) } : null,
+        tick: !!pass.querySelector(".lq-big > svg.tick") && !/\u2713/.test(__plain(pass.querySelector(".lq-big"))) } : null,
       // Review r1: the Go deeper heading and its caption on one line.
       deepHead: (() => { const h = document.querySelector("#view .lq-deep-head"), m = h && h.querySelector(".gh-meta");
         if (!h || !m) return null; const rg = document.createRange(); rg.selectNodeContents(h.firstChild);
         const a = rg.getBoundingClientRect(), b = m.getBoundingClientRect();
-        return { text: h.textContent, oneLine: Math.abs(a.bottom - b.bottom) <= 4, a: Math.round(a.top), b: Math.round(b.top) }; })(),
-      sketch: ((document.querySelector("#view .lq-tile .lq-tm") || {}).textContent || "").trim(),
-      tiles: vis("#view .lq-tile").map(n => ({ t: (n.querySelector(".lq-tt") || {}).textContent, go: (n.querySelector(".lq-go") || {}).textContent, bg: bgOk(n), h: box(n).h })),
-      prove: (() => { const d = document.querySelector("#view details.lq-prove"); return d ? { open: d.open, sum: d.querySelector("summary").textContent.replace(/\s+/g, " ").trim() } : null; })(),
+        return { text: __plain(h), oneLine: Math.abs(a.bottom - b.bottom) <= 4, a: Math.round(a.top), b: Math.round(b.top) }; })(),
+      sketch: (__plain(document.querySelector("#view .lq-tile .lq-tm")) || "").trim(),
+      tiles: vis("#view .lq-tile").map(n => ({ t: __plain(n.querySelector(".lq-tt")), go: __plain(n.querySelector(".lq-go")), bg: bgOk(n), h: box(n).h })),
+      prove: (() => { const d = document.querySelector("#view details.lq-prove"); return d ? { open: d.open, sum: __plain(d.querySelector("summary")).replace(/\s+/g, " ").trim() } : null; })(),
       check: !!document.querySelector("#view [data-act=startSummaryCheck]"),
       lock: lock ? { text: txt("#view .lq-lock-t"), glyph: !!lock.querySelector(".lq-lock-ic svg"), bg: bgOk(lock), h1: txt("#view .page-head h1"),
         kicker: txt("#view .page-head .kicker"), btn: (lock.querySelector("a.btn") || { getAttribute: () => null }).getAttribute("href"),
@@ -5701,7 +5699,7 @@ function t28SeedClips(list) {
         }
         await go(page, "/");
         const line = await page.evaluate(() => { const a = document.querySelector(".card.one.lead a.one-due");
-          return a ? { text: a.textContent.trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height, vis: a.checkVisibility() } : null; });
+          return a ? { text: __plain(a).trim(), href: a.getAttribute("href"), h: a.getBoundingClientRect().height, vis: a.checkVisibility() } : null; });
         c45(at + ": the Today card " + (m.want.length ? "reads \"" + m.want.length + " due on Problems\", linking to #/workshop, >= 44px" : "has no Problems line"),
           m.want.length ? !!line && line.text === m.want.length + " due on Problems" && line.href === "#/workshop" && line.vis && line.h >= 44 : !line, JSON.stringify(line));
         const lineN = line ? parseInt(line.text, 10) : 0, key = theme + o.w;
@@ -5753,15 +5751,15 @@ function t28SeedClips(list) {
     const z = window.__dz, fill = z.tok("--btn-bg");
     const vis = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const filled = [...document.querySelectorAll("#view a, #view button")].filter(n => vis(n) &&
-      (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => n.textContent.trim());
+      (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => __plain(n).trim());
     const small = [...document.querySelectorAll("#view a, #view button, #view input, #view summary, #view select, #view textarea")].filter(vis)
       .map(n => ({ n, r: n.getBoundingClientRect() })).filter(x => x.r.width < 44 - 0.5 || x.r.height < 44 - 0.5)
-      .map(x => z.name(x.n) + " \"" + (x.n.textContent || x.n.placeholder || "").trim().slice(0, 20) + "\" " + x.r.width.toFixed(1) + "x" + x.r.height.toFixed(1));
+      .map(x => z.name(x.n) + " \"" + (__plain(x.n) || x.n.placeholder || "").trim().slice(0, 20) + "\" " + x.r.width.toFixed(1) + "x" + x.r.height.toFixed(1));
     const controls = [...document.querySelectorAll("#view a, #view button, #view input, #view summary")].filter(vis).length;
     const clipped = [], low = [];
     let texts = 0;
     for (const el of document.querySelectorAll("#view *")) {
-      if (![...el.childNodes].some(t => t.nodeType === 3 && t.textContent.trim())) continue;
+      if (![...el.childNodes].some(t => t.nodeType === 3 && __plain(t).trim())) continue;
       if (!vis(el)) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
@@ -5771,25 +5769,25 @@ function t28SeedClips(list) {
         if (!/hidden|clip|auto|scroll/.test(cs.overflowX + cs.overflowY)) continue;
         const b = a.getBoundingClientRect();
         if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) {
-          clipped.push(z.name(el) + " \"" + el.textContent.trim().slice(0, 24) + "\" outside " + z.name(a)); break; }
+          clipped.push(z.name(el) + " \"" + __plain(el).trim().slice(0, 24) + "\" outside " + z.name(a)); break; }
       }
       const cs = getComputedStyle(el);
-      if (cs.overflowX === "hidden" && el.scrollWidth > el.clientWidth + 1) clipped.push(z.name(el) + " \"" + el.textContent.trim().slice(0, 24) + "\" cut (" + el.scrollWidth + " > " + el.clientWidth + ")");
+      if (cs.overflowX === "hidden" && el.scrollWidth > el.clientWidth + 1) clipped.push(z.name(el) + " \"" + __plain(el).trim().slice(0, 24) + "\" cut (" + el.scrollWidth + " > " + el.clientWidth + ")");
       const bg = z.backdrop(el), fg = z.over(z.bytes(cs.color), bg), ratio = z.ratio(fg, bg), px = parseFloat(cs.fontSize);
       const need = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700) ? 3 : 4.5;
-      if (ratio < need - 0.005) low.push(z.name(el) + " \"" + el.textContent.trim().slice(0, 20) + "\" " + ratio.toFixed(2) + ":1 (" + z.hex(fg) + " on " + z.hex(bg) + ")");
+      if (ratio < need - 0.005) low.push(z.name(el) + " \"" + __plain(el).trim().slice(0, 20) + "\" " + ratio.toFixed(2) + ":1 (" + z.hex(fg) + " on " + z.hex(bg) + ")");
     }
     const map = document.querySelector("#view #mkMap");
     const cols = map ? [...map.querySelectorAll(".hcol")] : [];
     return { filled, small, controls, clipped, low, texts,
       wide: document.documentElement.scrollWidth > window.innerWidth + 1 ? document.documentElement.scrollWidth + " > " + window.innerWidth : null,
-      head: ((document.querySelector("#view .mk-head .one-kind") || {}).textContent || "").trim(),
+      head: (__plain(document.querySelector("#view .mk-head .one-kind")) || "").trim(),
       // T-057: the groups in page order, each head's title and meta; the priority rows in order; the ring's label.
-      heads: [...document.querySelectorAll("#view .ghead")].map(h => [(h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : "").trim(), ((h.querySelector(".gh-meta") || {}).textContent || "").trim()]),
+      heads: [...document.querySelectorAll("#view .ghead")].map(h => [(h.firstChild && h.firstChild.nodeType === 3 ? __plain(h.firstChild) : "").trim(), (__plain(h.querySelector(".gh-meta")) || "").trim()]),
       pri: [...document.querySelectorAll("#view #mkPri [data-mk-pri]")].map(n => n.dataset.mkPri),
-      priFirst: (p => !!p && !!p.previousElementSibling && p.previousElementSibling.textContent.startsWith("Priorities") &&
+      priFirst: (p => !!p && !!p.previousElementSibling && __plain(p.previousElementSibling).startsWith("Priorities") &&
         [...document.querySelectorAll("#view .glist")].filter(g => g.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING).every(g => g.id === "mkNow" || g.classList.contains("mk-day")))(document.querySelector("#view #mkPri")),
-      ring: ((document.querySelector("#view .mk-head .ring-label") || {}).textContent || "").trim(),
+      ring: (__plain(document.querySelector("#view .mk-head .ring-label")) || "").trim(),
       map: { cols: cols.length, rows: cols.map(c => c.querySelectorAll(".hc").length), now: map ? map.querySelectorAll(".hc.now").length : -1,
         fits: !!map && map.scrollWidth <= map.clientWidth + 1 },
       ext: (a => a ? { href: a.getAttribute("href"), blank: a.target === "_blank", rel: a.rel } : null)(document.querySelector("#view a.mk-ext")) };
@@ -5884,7 +5882,7 @@ function t28SeedClips(list) {
     sels.forEach(s => document.querySelectorAll(s).forEach(el => {
       if (!el.checkVisibility()) return;
       const bg = z.backdrop(el), fg = z.over(z.bytes(getComputedStyle(el).color), bg), r = el.getBoundingClientRect();
-      out.push({ sel: s, text: el.textContent.trim().slice(0, 30), ratio: +z.ratio(fg, bg).toFixed(2), w: r.width, h: r.height,
+      out.push({ sel: s, text: __plain(el).trim().slice(0, 30), ratio: +z.ratio(fg, bg).toFixed(2), w: r.width, h: r.height,
         strike: getComputedStyle(el).textDecorationLine });
     }));
     return out;
@@ -5974,7 +5972,7 @@ function t28SeedClips(list) {
         await go(page, "/courses");
         const cs = await page.evaluate(() => {
           const st = JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").lessons || {};
-          const heads = [...document.querySelectorAll("#view .shelf")].map(x => x.previousElementSibling ? x.previousElementSibling.firstChild.textContent.trim() : "");
+          const heads = [...document.querySelectorAll("#view .shelf")].map(x => x.previousElementSibling ? __plain(x.previousElementSibling.firstChild).trim() : "");
           const cards = [...document.querySelectorAll("#view .shelf .book:not(.later)")].map(b => {
             const id = b.getAttribute("href").replace(/^#\/(course|lesson)\/([^/]+).*$/, "$2"), c = window.DAR.COURSES.find(x => x.id === id);
             let n = 0, of = 0;
@@ -5997,14 +5995,14 @@ function t28SeedClips(list) {
         const coursePage = () => page.evaluate(() => {
           const z = window.__dz, fill = z.tok("--btn-bg");
           const filled = [...document.querySelectorAll("#view .btn")].filter(n => n.checkVisibility() &&
-            (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => n.textContent.trim());
+            (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor))).map(n => __plain(n).trim());
           const rows = [...document.querySelectorAll("#view .crs-list a.grow")];
           const id = location.hash.split("/")[2], c = window.DAR.COURSES.find(x => x.id === id);
           const clock = s => { const hh = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60; return (hh ? hh + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0"); };
           const badRows = rows.filter(a => {
             const [, , , ui, li] = a.getAttribute("href").split("/"), l = c.units[+ui].lessons[+li];
-            const lead = a.querySelector(".g-lead"), v = (a.querySelector(".g-v") || {}).textContent || "";
-            const leadOk = !!lead && (lead.textContent.trim() === String(+li + 1) || (!!lead.querySelector("svg.tick") && a.classList.contains("done-row")));
+            const lead = a.querySelector(".g-lead"), v = __plain(a.querySelector(".g-v")) || "";
+            const leadOk = !!lead && (__plain(lead).trim() === String(+li + 1) || (!!lead.querySelector("svg.tick") && a.classList.contains("done-row")));
             return a.querySelector(".thumb, img") || !leadOk || v !== (l.min ? clock(l.min * 60) : l.paper ? "paper" : "reading");
           }).map(a => a.getAttribute("href"));
           return { filled, rows: rows.length, badRows, boxes: document.querySelectorAll("#view .onecounts").length,
@@ -6093,7 +6091,7 @@ function t28SeedClips(list) {
       return [...document.querySelectorAll("#view .btn, #rail .btn, #railbar .btn")]
         .filter(n => n.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !n.closest(".stowed, .off"))
         .filter(n => (b => b[3] === 255 && z.same(b, fill, 2))(z.bytes(getComputedStyle(n).backgroundColor)))
-        .map(n => (n.closest("#rail") ? "rail: " : n.closest("#railbar") ? "Next bar: " : "") + n.textContent.trim().replace(/\s+/g, " ").slice(0, 30));
+        .map(n => (n.closest("#rail") ? "rail: " : n.closest("#railbar") ? "Next bar: " : "") + __plain(n).trim().replace(/\s+/g, " ").slice(0, 30));
     };
     for (const theme of THEMES) {
       for (const [w, h, mobile] of [[390, 844, true], [1280, 800, false]]) {
@@ -6106,8 +6104,8 @@ function t28SeedClips(list) {
         const nav = await page.evaluate(() => {
           const n = document.querySelector("#nav");
           const top = [...n.children].filter(c => c.matches("a, details"));
-          return { top: top.map(c => c.matches("details") ? "[" + c.querySelector("summary").textContent.trim() + "]" : c.textContent.trim()),
-                   foot: [...document.querySelectorAll(".sidebar-foot button, .sidebar-foot a")].map(b => b.textContent.trim()),
+          return { top: top.map(c => c.matches("details") ? "[" + __plain(c.querySelector("summary")).trim() + "]" : __plain(c).trim()),
+                   foot: [...document.querySelectorAll(".sidebar-foot button, .sidebar-foot a")].map(b => __plain(b).trim()),
                    hrefs: [...n.querySelectorAll("a")].map(a => a.getAttribute("href")) };
         });
         const ROUTES12 = ["#/", "#/courses", "#/practice", "#/review", "#/record", "#/workshop", "#/exams", "#/atlas", "#/calendar", "#/library", "#/monk", "#/treasury"];
@@ -6154,8 +6152,8 @@ function t28SeedClips(list) {
         const arrows = [];
         for (const route of MAIN) {
           await go(page, route);
-          arrows.push(...await page.evaluate(() => [...document.querySelectorAll(".btn")].filter(b => /▸|▶/.test(b.textContent))
-            .map(b => location.hash + " \"" + b.textContent.trim().slice(0, 24) + "\"")));
+          arrows.push(...await page.evaluate(() => [...document.querySelectorAll(".btn")].filter(b => /▸|▶/.test(__plain(b)))
+            .map(b => location.hash + " \"" + __plain(b).trim().slice(0, 24) + "\"")));
         }
         await go(page, "/");
         const hero = await page.evaluate(() => {
@@ -6194,11 +6192,11 @@ function t28SeedClips(list) {
             const es = q(".est"), hdr = document.querySelector(".sidebar .crest");
             const words = [];
             const tw = document.createTreeWalker(hdr, NodeFilter.SHOW_TEXT);
-            for (let n; (n = tw.nextNode());) if (/brickford/i.test(n.textContent)) words.push(n.textContent.trim());
+            for (let n; (n = tw.nextNode());) if (/brickford/i.test(__plain(n))) words.push(__plain(n).trim());
             const nav = document.querySelector(".sidebar .nav").getBoundingClientRect(), ft = document.querySelector(".sidebar-foot").getBoundingClientRect();
             return { w: Math.round(sb.width), cw: sv ? Math.round(sv.width * 10) / 10 : 0, ratio: sv && sv.height ? Math.round(sv.width / sv.height * 1000) / 1000 : 0,
                      dx: sv ? Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10 : 99,
-                     est: !!es && !!sv && es.checkVisibility() && es.getBoundingClientRect().top >= sv.bottom && es.textContent.trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
+                     est: !!es && !!sv && es.checkVisibility() && es.getBoundingClientRect().top >= sv.bottom && __plain(es).trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
                      words, gap: Math.round(ft.top - nav.bottom) };
           });
           c8(at + ": the sidebar is at most 224px wide and its header is the crest, 106-114px wide and centred at its own ratio, then SELF-BUILT UNIVERSITY, no BRICKFORD text beside the crest's own — and the footer sits under the nav (T-087, after T-085's stacked lockup)",
@@ -6231,7 +6229,7 @@ function t28SeedClips(list) {
   let t80 = 0;
   {
     console.log("\nT-080: the phone app's identity");
-    const WHITE = "rgb(255, 255, 255)", BLACK = rgb(BRIEF.dark["--bg"]), OLD_MIDNIGHT = rgb("#12141c"), CARD = rgb(BRIEF.dark["--surface"]);
+    const BLACK = rgb(BRIEF.dark["--bg"]), OLD_MIDNIGHT = rgb("#12141c"), CARD = rgb(BRIEF.dark["--surface"]);
     const rgbL = c => { const v = (c.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
                         return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const rgbRatio = (p, q) => { const a = rgbL(p), b = rgbL(q); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
@@ -6240,7 +6238,7 @@ function t28SeedClips(list) {
       const cv = document.createElement("canvas").getContext("2d");
       const face = n => {
         if (!n) return null;
-        const s = getComputedStyle(n), text = n.textContent.trim().replace(/\s+/g, " ");
+        const s = getComputedStyle(n), text = __plain(n).trim().replace(/\s+/g, " ");
         const fam = s.fontFamily, rest = fam.split(",").slice(1).join(",") || "serif";
         const w = f => { cv.font = s.fontWeight + " " + s.fontSize + " " + f; return cv.measureText(text).width; };
         return { text: text.slice(0, 30), family: fam, first: fam.split(",")[0].replace(/["']/g, "").trim(),
@@ -6249,17 +6247,17 @@ function t28SeedClips(list) {
       const layers = ["html", "body", ".shell", ".main", "#view"].map(sel => {
         const n = document.querySelector(sel); return { sel, bg: n ? getComputedStyle(n).backgroundColor : null }; });
       const btns = vis("#view .btn").filter(b => !b.matches(".ghost, .danger, .bare") && !b.matches(":disabled"))
-        .map(b => { const s = getComputedStyle(b); return { text: b.textContent.trim().slice(0, 24), bg: s.backgroundColor, color: s.color, hero: b.matches(".one-go") }; });
+        .map(b => { const s = getComputedStyle(b); return { text: __plain(b).trim().slice(0, 24), bg: s.backgroundColor, color: s.color, hero: b.matches(".one-go") }; });
       return {
         theme: document.documentElement.dataset.theme, layers, btns,
-        playfair: [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "Playfair Display").map(f => f.status),
+        playfair: [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "Cinzel" && f.weight === "700").map(f => f.status),
         h1: face(vis("#view h1:not(.folio)")[0] || null),
         // T-083 #10: the dashboard's large title is the hero's title, the page's one h1 (was a hidden-on-desktop folio h1).
         large: face(vis("#view h1.dash-title")[0] || null),
         hero: face(vis("#view .one.lead .one-kind")[0] || null),
       };
     };
-    const isPlayfair = f => !!f && f.first === "Playfair Display" && Math.abs(f.own - f.fallback) > 1;
+    const isPlayfair = f => !!f && f.first === "Cinzel" && Math.abs(f.own - f.fallback) > 1;
     const faceText = f => f ? "\"" + f.text + "\" " + f.family + " (" + f.own.toFixed(1) + "px in it, " + f.fallback.toFixed(1) + "px in the fallback)" : "none visible";
     for (const [label, theme, scheme] of [["dark", "dark", "dark"], ["auto, phone dark", "auto", "dark"], ["light", "light", "light"]]) {
       for (const [w, h, mobile] of [[390, 844, true], [1280, 800, false]]) {
@@ -6279,21 +6277,22 @@ function t28SeedClips(list) {
         if (want === "dark") {
           const slab = a.layers.concat(b.layers).filter(l => l.bg === OLD_MIDNIGHT || l.bg === CARD);
           t80++;
-          check(at + ": the page is pure black " + BRIEF.dark["--bg"] + " (T-085, reversing T-080's midnight) — body paints it and no page layer (html, body, shell, .main, #view) is the midnight #12141c or the card colour",
+          check(at + ": the page is the library's navy " + BRIEF.dark["--bg"] + " (T-092, reversing T-085's black) — body paints it and no page layer (html, body, shell, .main, #view) is the midnight #12141c or the card colour",
             a.theme === "dark" && slab.length === 0 && a.layers[1].bg === BLACK && b.layers[1].bg === BLACK,
             "data-theme " + a.theme + "; " + a.layers.map(l => l.sel + " " + l.bg).join(", ") + (slab.length ? "; midnight/card: " + slab.map(l => l.sel).join(", ") : ""));
         }
-        const titles = [["the course page's large title (h1)", b.h1], ["the dashboard hero", a.hero]].concat(mobile ? [["the dashboard's large title", a.large]] : []);
-        const off = titles.filter(([, f]) => !isPlayfair(f));
+        // T-092: the hero names a lecture, and a lecture's title is read, so it is EB Garamond: held beside the course title.
+        const titles = [["the course page's title (h1)", b.h1]];
+        const off = titles.filter(([, f]) => !isPlayfair(f)).concat(a.large && a.large.first === "EB Garamond" ? [] : [["the dashboard hero's lecture title", a.large]]);
         t80++;
-        check(at + ": Playfair Display (self-hosted) is loaded and renders on the page titles — " + titles.map(t => t[0]).join(", "),
+        check(at + ": Cinzel (self-hosted) is loaded and renders on " + titles.map(t => t[0]).join(", ") + ", and the hero's lecture title is EB Garamond (T-092)",
           a.playfair.length === 1 && a.playfair[0] === "loaded" && b.playfair[0] === "loaded" && off.length === 0,
           "FontFace " + (b.playfair.join(", ") || "none") + "; " + titles.map(([n, f]) => n + " " + faceText(f)).join("; "));
         const filled = a.btns.concat(b.btns);
         const NAVY = rgb(PRIMARY[want].bg);   // T-085: per theme (dark #3566a8), was #1e4f8f in both
-        const notNavy = filled.filter(x => x.bg !== NAVY || x.color !== WHITE);
+        const notNavy = filled.filter(x => x.bg !== NAVY || x.color !== rgb(PRIMARY[want].ink));
         t80++;
-        check(at + ": the filled button is the navy " + PRIMARY[want].bg + " (Tokens.primary) under white — the hero's one action and every filled .btn on / and /course/math110",
+        check(at + ": the filled button is " + PRIMARY[want].what + " — the hero's one action and every filled .btn on / and /course/math110",
           a.btns.some(x => x.hero) && notNavy.length === 0,
           notNavy.length ? notNavy.slice(0, 3).map(x => "\"" + x.text + "\" " + x.color + " on " + x.bg).join("; ") : filled.length + " filled (" + filled.map(x => x.text).join(" | ").slice(0, 80) + ")");
         // T-085: the filled button stands off the page it sits on (WCAG 1.4.11, 3:1 for a control),
@@ -6356,14 +6355,14 @@ function t28SeedClips(list) {
       let n = 0; ks.forEach(k => { if (T.lessonCleared(k)) n++; });
       const dd = new Date(lastDay + "T00:00:00Z");
       const lastTxt = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dd.getUTCDay()] + " " + dd.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dd.getUTCMonth()] + " " + dd.getUTCFullYear();
-      const probe = document.createElement("span"); probe.style.color = "var(--gold)"; hero.appendChild(probe); const gold = getComputedStyle(probe).color; probe.remove();
+      const probe = document.createElement("span"); probe.style.color = "var(--line-strong)"; hero.appendChild(probe); const gold = getComputedStyle(probe).color; probe.remove();
       const bR = pb && pb.getBoundingClientRect(), fR = fill && fill.getBoundingClientRect(), dR = dp && dp.getBoundingClientRect();
       return {
         has: !!pb, inHero: !!pb && hero.contains(pb), tag: dp ? dp.tagName : null, act: dp ? dp.getAttribute("data-act") : null, h: dR ? dR.height : 0,
         aria: pb ? { now: pb.getAttribute("aria-valuenow"), min: pb.getAttribute("aria-valuemin"), max: pb.getAttribute("aria-valuemax"), text: pb.getAttribute("aria-valuetext") } : null,
-        label: dp ? (dp.querySelector(".dp-t") || {}).textContent : null, head: (hero.querySelector(".ghead.oh .gh-meta") || {}).textContent || "",
+        label: dp ? __plain(dp.querySelector(".dp-t")) : null, head: __plain(hero.querySelector(".ghead.oh .gh-meta")) || "",
         frac: bR && bR.width ? fR.width / bR.width : null, fillCol: fill ? getComputedStyle(fill).backgroundColor : null, gold,
-        plan: plan ? plan.textContent : null, wantPlan: n + " of " + ks.size + " lectures \u00b7 Last lecture: " + lastTxt,
+        plan: plan ? __plain(plan) : null, wantPlan: n + " of " + ks.size + " lectures \u00b7 Last lecture: " + lastTxt,
         want: { n: cl.length, of: sched.length, frac: all ? got / all : 0 }, writes: window.__stateWrites,
         stored: JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").studyDays || [], today: t,
       };
@@ -6381,8 +6380,8 @@ function t28SeedClips(list) {
         check(at + ": the bar is inside Today's hero, a role=progressbar with aria-valuemin 0, -max 100, -now and -valuetext, and the hero's head line no longer carries the count",
           a.has && a.inHero && !!a.aria && a.aria.min === "0" && a.aria.max === "100" && a.aria.now === "0" && a.aria.text === "0 of 3 lectures cleared today" && !/today/.test(a.head),
           JSON.stringify({ aria: a.aria, head: a.head }));
-        check(at + ": at 0% the label is \"0 / 3 today\", the fill is empty (pixels), and the plan line is " + a.wantPlan,
-          a.label === "0 / 3 today" && a.want.of === 3 && a.frac !== null && a.frac < 0.01 && a.plan === a.wantPlan, JSON.stringify({ label: a.label, frac: a.frac, plan: a.plan }));
+        check(at + ": at 0% the label is \"0 of 3 today\", the fill is empty (pixels), and the plan line is " + a.wantPlan,
+          a.label === "0 of 3 today" && a.want.of === 3 && a.frac !== null && a.frac < 0.01 && a.plan === a.wantPlan, JSON.stringify({ label: a.label, frac: a.frac, plan: a.plan }));
         await page.evaluate(() => window.__brickfordTest.render());
         const a2 = await read(page);
         check(at + ": drawing Today (and a forced re-render) writes nothing", a2.writes === a.writes && a.writes === 0, a.writes + " then " + a2.writes + " write(s)");
@@ -6393,8 +6392,8 @@ function t28SeedClips(list) {
         await page.waitForSelector("#view .card.one.lead .dp-plan", { timeout: 8000 });
         await settle(page);
         const b = await read(page);
-        check(at + ": marking a lecture watched moves the fill to a third (pixels), \"1 / 3 today\", aria-valuenow 33, and the plan line counts it",
-          b.label === "1 / 3 today" && b.want.n === 1 && Math.abs(b.frac - 1 / 3) < 0.01 && b.aria.now === "33" && b.plan === b.wantPlan && /^1 of /.test(b.plan) && !__same(z_bytes(b.fillCol), z_bytes(b.gold)),
+        check(at + ": marking a lecture watched moves the fill to a third (pixels), \"1 of 3 today\", aria-valuenow 33, and the plan line counts it",
+          b.label === "1 of 3 today" && b.want.n === 1 && Math.abs(b.frac - 1 / 3) < 0.01 && b.aria.now === "33" && b.plan === b.wantPlan && /^1 of /.test(b.plan) && !__same(z_bytes(b.fillCol), z_bytes(b.gold)),
           JSON.stringify({ label: b.label, frac: b.frac, now: b.aria && b.aria.now, plan: b.plan }));
         check(at + ": no page errors (0% and part-way)", errors.length === 0, errors.join(" | "));
         await ctx.close();
@@ -6404,14 +6403,14 @@ function t28SeedClips(list) {
         const { ctx, page, errors } = await t090(R18, w, theme, cleared(KS));
         await settle(page);
         const c = await read(page);
-        check(at + ": all three cleared, the fill is full and --gold, the label \"3 / 3 today · Seal the day\", and the row is the seal button (>= 44px)",
-          c.frac > 0.99 && __same(z_bytes(c.fillCol), z_bytes(c.gold)) && c.label === "3 / 3 today \u00b7 Seal the day" && c.tag === "BUTTON" && c.act === "studied" && c.h >= 44 && c.aria.now === "100",
+        check(at + ": all three cleared, the fill is full and gold (--line-strong, T-092), the label \"3 of 3 today · Seal the day\", and the row is the seal button (>= 44px)",
+          c.frac > 0.99 && __same(z_bytes(c.fillCol), z_bytes(c.gold)) && c.label === "3 of 3 today \u00b7 Seal the day" && c.tag === "BUTTON" && c.act === "studied" && c.h >= 44 && c.aria.now === "100",
           JSON.stringify({ frac: c.frac, fill: c.fillCol, gold: c.gold, label: c.label, tag: c.tag, h: c.h }));
         await page.click("#view .card.one.lead .day-prog[data-act=studied]");
         await page.waitForFunction(() => { const d = document.querySelector("#view .card.one.lead .day-prog"); return d && d.tagName !== "BUTTON"; }, null, { timeout: 4000 }).catch(() => {});
         const d = await read(page);
-        check(at + ": pressing it seals the day (today stored in studyDays); the bar then reads \"3 / 3 today · sealed\" and is no longer a button",
-          d.stored.includes(d.today) && d.label === "3 / 3 today \u00b7 sealed" && d.tag === "DIV" && !d.act, JSON.stringify({ label: d.label, tag: d.tag, sealed: d.stored.includes(d.today) }));
+        check(at + ": pressing it seals the day (today stored in studyDays); the bar then reads \"3 of 3 today · sealed\" and is no longer a button",
+          d.stored.includes(d.today) && d.label === "3 of 3 today \u00b7 sealed" && d.tag === "DIV" && !d.act, JSON.stringify({ label: d.label, tag: d.tag, sealed: d.stored.includes(d.today) }));
         check(at + ": no page errors (100%)", errors.length === 0, errors.join(" | "));
         await ctx.close();
       }
@@ -6425,7 +6424,7 @@ function t28SeedClips(list) {
       const s = await read(page);
       const span = await page.evaluate(() => window.__brickfordTest.scheduledFor("2027-01-05").filter(i => i.spanN > 1).map(i => i.cid + "." + i.ui + "." + i.li + " " + i.dayN + "/" + i.spanN));
       check("T-090 390px: on Tue 5 Jan, with the part 1/2 of a two-day lecture the only one not cleared, the fill is 2 / 2.5 of the bar (pixels), not 2 / 3",
-        span.join() === "cs100.0.7 1/2" && s.label === "2 / 3 today" && Math.abs(s.frac - 2 / 2.5) < 0.01 && Math.abs(s.want.frac - 2 / 2.5) < 1e-9 && s.aria.now === "80",
+        span.join() === "cs100.0.7 1/2" && s.label === "2 of 3 today" && Math.abs(s.frac - 2 / 2.5) < 0.01 && Math.abs(s.want.frac - 2 / 2.5) < 1e-9 && s.aria.now === "80",
         JSON.stringify({ span, label: s.label, frac: s.frac, now: s.aria && s.aria.now }));
       check("T-090 390px: no page errors (a spanning lecture)", errors.length === 0, errors.join(" | "));
       await ctx.close();
@@ -6435,8 +6434,8 @@ function t28SeedClips(list) {
       const { ctx, page, errors } = await t090("2027-01-01", w, "light", {});
       const p = await page.evaluate(() => {
         const v = document.querySelector("#view");
-        return { heads: [...v.querySelectorAll(".ghead:not(.oh)")].map(h => h.textContent.replace(/\s+/g, " ").trim()), rows: [...v.querySelectorAll(".glist .g-t")].map(e => e.textContent.trim()),
-          seal: v.querySelectorAll("[data-act=studied]").length, bar: !!v.querySelector(".card.one.lead .day-prog"), plan: (v.querySelector(".card.one.lead .dp-plan") || {}).textContent || null };
+        return { heads: [...v.querySelectorAll(".ghead:not(.oh)")].map(h => __plain(h).replace(/\s+/g, " ").trim()), rows: [...v.querySelectorAll(".glist .g-t")].map(e => __plain(e).trim()),
+          seal: v.querySelectorAll("[data-act=studied]").length, bar: !!v.querySelector(".card.one.lead .day-prog"), plan: __plain(v.querySelector(".card.one.lead .dp-plan")) || null };
       });
       const r = await read(page);
       check("T-090 " + w + "px: on Fri 1 Jan (paused) Today reads \"Paused · plan restarts Sun 3 Jan\", with no bar, no seal button and no Calibration row; the plan line stays",
@@ -6464,11 +6463,11 @@ function t28SeedClips(list) {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(URL + "/calendar", { waitUntil: "load" });
     await page.click("[data-cal-day='2027-01-02']");
-    await page.waitForFunction(() => /2 January/.test((document.querySelector("#view .cd-head h2") || {}).textContent || ""), null, { timeout: 8000 });
+    await page.waitForFunction(() => /2 January/.test(__plain(document.querySelector("#view .cd-head h2")) || ""), null, { timeout: 8000 });
     const c = await page.evaluate(() => {
       const cell = iso => { const e = document.querySelector("[data-cal-day='" + iso + "']"); return { mark: e.querySelector(".cmark").className.replace("cmark ", "").trim(), rest: e.classList.contains("rest"), label: e.getAttribute("aria-label") }; };
       const v = document.querySelector("#view .cd-day");
-      return { d: cell("2027-01-02"), other: cell("2027-01-09"), sub: v.querySelector(".cd-sub").textContent, blks: [...v.querySelectorAll(".cd-blocks a")].map(a => a.getAttribute("href") + (a.querySelector(".cd-ok") ? " done" : "")),
+      return { d: cell("2027-01-02"), other: cell("2027-01-09"), sub: __plain(v.querySelector(".cd-sub")), blks: [...v.querySelectorAll(".cd-blocks a")].map(a => a.getAttribute("href") + (a.querySelector(".cd-ok") ? " done" : "")),
         none: !!v.querySelector(".cd-none"), writes: window.__stateWrites };
     });
     check("T-093 " + w + "px, Unit Tests " + (seen ? "watched: Sat 2 Jan is ticked and still a rest day, its card lists the lecture, done" : "not watched: Sat 2 Jan is a plain rest day") + "; the next Saturday has no mark",

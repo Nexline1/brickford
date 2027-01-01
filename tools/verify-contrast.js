@@ -173,7 +173,7 @@ const PROBE = function () {
 
 // ---------- stylesheet lint ----------
 // The bug was reachable because a dark panel fill could be written anywhere.
-// The panel is the sidebar and the tabbar. Nothing else may claim it.
+// The panel is the cover: the sidebar, and the phone's header since T-092. Nothing else may claim it.
 function lintPanelUse() {
   const css = fs.readFileSync(path.join(ROOT, "platform/css/style.css"), "utf8");
   const bad = [];
@@ -183,7 +183,7 @@ function lintPanelUse() {
   while ((m = re.exec(css))) {
     const sel = m[1].trim().split("\n").pop().trim(), body = m[2];
     if (!/background(-color)?\s*:\s*[^;]*var\(--panel\)/.test(body)) continue;
-    if (/\.sidebar|\.tabbar|\.menu-btn/.test(sel)) continue;
+    if (/^\.(sidebar|topbar)(?![\w-])/.test(sel)) continue;
     bad.push(sel.slice(0, 70));
   }
   return bad;

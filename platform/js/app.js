@@ -5329,7 +5329,7 @@
       .concat(gates.map(g => ({ label: g.label, when: g.doneDate ? passedLabel(g.doneDate) : monthLabel(g.target), done: !!g.doneDate })));
     const last = k ? k - 1 : nodes.length - 1;           // the node the pin follows
     const pin = '<li class="rt-pin' + (fill > 0.5 ? " end" : "") + '">' +
-      (today < D.START_DATE ? "Starts " + esc(monthLabel(D.START_DATE)) : "You are here · day " + (studyPos(today) + 1)) + "</li>";
+      (today < D.START_DATE ? "Starts " + esc(monthLabel(D.START_DATE)) : "You are here · " + RN("day " + (studyPos(today) + 1))) + "</li>";
     const route = '<div class="card at-route"><ol class="rt" style="--fill:' + fill.toFixed(4) + "; --f:" + f.toFixed(4) + ';">' +
       nodes.map((n, i) => '<li class="rt-node' + (n.done ? " done" : "") + (k && i === k ? " next" : "") +
         (i <= last ? " past" : "") + (i === last ? " cur" : "") + '">' +
@@ -5339,7 +5339,7 @@
     // ---- the next gate: what it asks for, and the days left ----
     const nextCard = ng
       ? '<a class="card at-next" href="#/transcript"><div class="at-main">' +
-        '<div class="at-k">Next gate · ' + k + " of " + gates.length + "</div>" +
+        '<div class="at-k">Next gate · ' + RN(k + " of " + gates.length) + "</div>" +
         '<div class="at-gate">' + esc(ng.label) + "</div>" +
         // No requirement has a done-state yet, so every chip is hollow.
         '<div class="at-reqs">' + ng.req.split(" · ").map(r => '<span class="at-req">' + esc(capFirst(r)) + "</span>").join("") + "</div></div>" +

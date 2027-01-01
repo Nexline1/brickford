@@ -172,10 +172,10 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     final html = File('web/index.html').readAsStringSync();
-    expect(html, contains('#boot .crest-img { display: block; width: 180px; height: auto; }'));
+    expect(html, contains('#boot .crest-img { display: block; width: 180px; height: 161px; }'));
     // T-092: a gold rule between them, and Cinzel 11 in the place of Inter 11.22.
-    expect(html, contains('#boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 0.9px); background: #C89B60; }'));
-    expect(html, contains('#boot .est { margin: 0 0 -0.9px; font: 600 11px/15px "Brickford Cinzel"'));
+    expect(html, contains('#boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 1px); background: #C89B60; }'));
+    expect(html, contains('#boot .est { margin: 0 0 -1px; font: 600 11px/15px "Brickford Cinzel"'));
     expect(html, contains('background: #0D1C36'));
     expect(html, isNot(contains('gradient(')));
     expect(html, contains('<img class="crest-img" src="assets/assets/brand/crest.webp" width="1110" height="992"'));
@@ -187,15 +187,15 @@ void main() {
       await tester.pumpAndSettle();
       final crest = tester.getRect(find.byType(Crest));
       expect(crest.width, closeTo(180, 1e-9), reason: '$size');
-      expect(crest.height, closeTo(180 * 992 / 1110, 1e-9), reason: '$size');
+      expect(crest.height, closeTo(161, 1), reason: '$size');
       final sub = tester.getRect(find.text('SELF-BUILT UNIVERSITY'));
-      expect(sub.top - crest.bottom, closeTo(14 + 1 + 12, 1e-9), reason: '$size');
+      expect(sub.top - crest.top, closeTo(161 + 14 + 1 + 12, 1e-9), reason: '$size');
       final est = tester.widget<Text>(find.text('SELF-BUILT UNIVERSITY')).style!;
       expect(est.fontFamily, contains('Cinzel'));
       expect(est.fontWeight, FontWeight.w600);
       expect(est.fontSize, closeTo(11, 1e-9), reason: '$size');
       expect(est.letterSpacing, closeTo(11 * 0.16, 1e-9));
-      expect(est.height, 1.2);
+      expect(est.height, 13 / 11);
       expect(est.leadingDistribution, TextLeadingDistribution.even);
       expect(tester.renderObject<RenderParagraph>(find.text('SELF-BUILT UNIVERSITY')).textScaler, TextScaler.noScaling, reason: 'at $size');
     }

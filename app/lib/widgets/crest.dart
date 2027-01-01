@@ -81,7 +81,7 @@ ImageStreamListener? _crestHold;
 /// px before the engine is up (T-072), so every measure is a fixed fraction of
 /// [width] in logical px: no ScreenUtil .sp, no system text scale, and even
 /// leading, which is CSS's half-leading. For width 180: the crest 180 wide at its
-/// own ratio, a 40x1 gold rule 14 under it, then 12 on SELF-BUILT UNIVERSITY, Cinzel 11/1.2 at .16em (T-092).
+/// own ratio, a 40x1 gold rule 14 under it, then 12 on SELF-BUILT UNIVERSITY, Cinzel 11/13 at .16em (T-092).
 class CrestLockup extends StatelessWidget {
   const CrestLockup({super.key, this.width = 180});
   final double width;
@@ -93,12 +93,13 @@ class CrestLockup extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Crest(height: width * Crest.pixels.height / Crest.pixels.width, resize: false),
+          // Whole px, so the gold rule under it falls on a pixel and not between two.
+          SizedBox(height: (width * Crest.pixels.height / Crest.pixels.width).ceilToDouble(), child: Crest(height: width * Crest.pixels.height / Crest.pixels.width, resize: false)),
           Container(width: 40, height: 1, margin: const EdgeInsets.only(top: 14, bottom: 12), color: Tokens.coverRule),
           Text(
             'SELF-BUILT UNIVERSITY',
             style: caps(est, color: Tokens.onMidnight2, weight: FontWeight.w600).copyWith(
-                fontSize: est, letterSpacing: est * 0.16, height: 1.2, leadingDistribution: TextLeadingDistribution.even),
+                fontSize: est, letterSpacing: est * 0.16, height: 13 / 11, leadingDistribution: TextLeadingDistribution.even),
           ),
         ],
       ),

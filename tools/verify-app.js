@@ -109,6 +109,7 @@
 //    fixtures); and a Flutter push (the remote file merged in, then the payload) keeps every remote tick.
 //    Plants: checkpoints-payload-drop, checkpoints-merge-older, checkpoints-auto-ignores-state.
 "use strict";
+const { plainText } = require("./plain-text.js");   // T-092: numbers drawn in Roman are read plain
 const fs = require("fs"), os = require("os"), path = require("path"), vm = require("vm");
 const { execFileSync, spawnSync } = require("child_process");
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
@@ -796,7 +797,7 @@ async function runLprJS(browser, fx) {
   const readDash = () => {
     const sec = document.querySelector(".pr-today");
     if (!sec) return null;
-    const t = (el, sel) => { const e = el && el.querySelector(sel); return e ? e.textContent : null; };
+    const t = (el, sel) => { const e = el && el.querySelector(sel); return e ? __plain(e) : null; };
     const copy = sec.querySelector('[data-act="copyWeek"]');
     let text = null;
     if (copy) {
@@ -942,10 +943,10 @@ function driveSitting(f) {
     }
     const q = qs[bi], n0 = nth[bi] || 0; nth[bi] = n0 + 1;
     const right = bi % 3 !== 0 || n0 >= 1;
-    const again = mastery && /again/.test(box.querySelector(".lq-n").textContent);
+    const again = mastery && /again/.test(__plain(box.querySelector(".lq-n")));
     if (opts.length) { const aSlot = perm.indexOf(q.a); opts[right ? aSlot : (aSlot === 0 ? 1 : 0)].click(); }
     else { const num = String(q.num); box.querySelector("#numAns").value = right ? (bi % 2 === 0 ? num : num.replace(".", ",")) : "zzz"; box.querySelector("#numGo").click(); }
-    const ok = /^Correct/.test(box.querySelector("#qFeedback strong").textContent);
+    const ok = /^Correct/.test(__plain(box.querySelector("#qFeedback strong")));
     const segs = mastery ? ":" + Array.from(box.querySelectorAll(".lq-segs i")).map(i => i.className === "ok" ? "o" : i.className === "miss" ? "m" : ".").join("") : "";
     trace.push(bi + ":" + perm.join("") + ":" + (again ? "r" : "n") + ":" + (ok ? "+" : "-") + segs);
     box.querySelector("#nextBtn").click();
@@ -955,15 +956,15 @@ function driveSitting(f) {
 }
 const readProblems = () => {
   const q = s => Array.from(document.querySelectorAll(s));
-  return { due: q("#pdDue > [data-due]").map(e => e.dataset.due + ":" + e.dataset.id), n: +document.querySelector(".pd-count").textContent,
+  return { due: q("#pdDue > [data-due]").map(e => e.dataset.due + ":" + e.dataset.id), n: +__plain(document.querySelector(".pd-count")),
     soon: q(".pd-soon [data-soon]").map(e => e.dataset.soon + ":" + e.dataset.id) };
 };
 const readExams = () => {
-  const t = (e, s) => { const x = e.querySelector(s); return x ? x.textContent : ""; }, rows = [];
+  const t = (e, s) => { const x = e.querySelector(s); return x ? __plain(x) : ""; }, rows = [];
   const hero = document.querySelector(".ex-hero");
   if (hero) rows.push(["hero", hero.querySelector(".ex-sit").getAttribute("href"), t(hero, ".at-gate"), t(hero, ".ex-facts span"), t(hero, ".at-days b")]);
   document.querySelectorAll(".ex-open .ex-card").forEach(c => { const p = c.querySelector(".pill");
-    rows.push(["card", c.getAttribute("href"), t(c, ".tl-t"), t(c, ".tl-m"), p ? p.className.replace("pill ", "") + ":" + p.textContent : ""]); });
+    rows.push(["card", c.getAttribute("href"), t(c, ".tl-t"), t(c, ".tl-m"), p ? p.className.replace("pill ", "") + ":" + __plain(p) : ""]); });
   document.querySelectorAll(".ex-locked .ex-lock").forEach(c => rows.push(["lock", t(c, ".ex-ln"), c.querySelector(".ex-lbar").getAttribute("aria-label")]));
   return { rows, rec: t(document, ".ex-rec") };
 };
@@ -1145,23 +1146,23 @@ function recordFixtures(plan) {
 }
 
 const readWeek = () => {
-  const q = (s, r) => Array.from((r || document).querySelectorAll(s)), t = (e, s) => e.querySelector(s).textContent, rev = document.querySelector("#rvRev");
-  return { w: document.querySelector("h1").textContent, tiles: q(".wk-tiles .wk-tile").map(x => { const b = x.querySelector("b"); return b ? b.textContent : null; }),
+  const q = (s, r) => Array.from((r || document).querySelectorAll(s)), t = (e, s) => __plain(e.querySelector(s)), rev = document.querySelector("#rvRev");
+  return { w: __plain(document.querySelector("h1")), tiles: q(".wk-tiles .wk-tile").map(x => { const b = x.querySelector("b"); return b ? __plain(b) : null; }),
     dsa: +document.querySelector("#rvDsa").value, counted: !!rev && rev.type === "hidden", revValue: rev && rev.type === "hidden" ? +rev.value : null,
-    state: document.querySelector(".wk-state").textContent,
+    state: __plain(document.querySelector(".wk-state")),
     past: q(".wk-weeks .wk-card:not(.wk-slot)").map(c => [t(c, ".wk-h b"), t(c, ".wk-h span"), t(c, ".wk-s"), t(c, ".wk-m"), t(c, ".wk-notes")]) };
 };
 const readRecord = () => {
-  const q = s => Array.from(document.querySelectorAll(s)), meta = q(".ghead .gh-meta").map(m => m.textContent)[1];
-  return { tiles: q(".pf-tiles .at-days b").map(b => b.textContent),
+  const q = s => Array.from(document.querySelectorAll(s)), meta = q(".ghead .gh-meta").map(m => __plain(m))[1];
+  return { tiles: q(".pf-tiles .at-days b").map(b => __plain(b)),
     heat: q(".heat .hc").map(c => c.classList.contains("void") ? -1 : c.classList.contains("rest") ? -2 : +[...c.classList].find(k => /^l\d$/.test(k)).slice(1)),
-    seals: q(".pf-seals .seal").map(s => [s.querySelector("b").textContent, s.querySelector(".seal-h").textContent]),
+    seals: q(".pf-seals .seal").map(s => [__plain(s.querySelector("b")), __plain(s.querySelector(".seal-h"))]),
     chain: meta === "none yet" ? "none" : meta === "newest first" ? "ok" : meta.replace("chain broken at entry ", "broken at ") };
 };
 const readTreasury = () => {
   const q = (s, r) => Array.from((r || document).querySelectorAll(s)), tables = q("table");
-  const rows = h => { const t = tables.find(x => x.querySelector("th") && x.querySelector("th").textContent === h); return t ? q("tbody tr", t).map(tr => q("td", tr).map(td => td.textContent).slice(0, 3)) : []; };
-  return { counts: q(".onecounts b").map(b => b.textContent), rows: rows("Date"), clients: rows("Client") };
+  const rows = h => { const t = tables.find(x => x.querySelector("th") && __plain(x.querySelector("th")) === h); return t ? q("tbody tr", t).map(tr => q("td", tr).map(td => __plain(td)).slice(0, 3)) : []; };
+  return { counts: q(".onecounts b").map(b => __plain(b)), rows: rows("Date"), clients: rows("Client") };
 };
 
 async function runRecordJS(browser, fx, pure) {
@@ -1380,16 +1381,16 @@ async function runLearnJS(browser, fx) {
   const out = { errors: [], atlas: {}, units: {}, recall: {}, grades: [], drill: {}, electives: {} };
   const L = fx.learn;
   const readAtlas = () => {
-    const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : null; };
+    const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : null; };
     const rt = document.querySelector(".rt"), pin = document.querySelector(".rt-pin"), nx = document.querySelector(".at-next");
-    const chips = [...document.querySelectorAll(".at-chip")], later = [...document.querySelectorAll(".ghead")].find(h => h.textContent.startsWith("Opens later"));
+    const chips = [...document.querySelectorAll(".at-chip")], later = [...document.querySelectorAll(".ghead")].find(h => __plain(h).startsWith("Opens later"));
     return {
       sub: t(document, ".page-head .sub"), base: t(document, ".at-base"),
       nodes: [...document.querySelectorAll(".rt-node")].map(li => [t(li, ".rt-lab b"), t(li, ".rt-lab span"), ["done", "next", "past", "cur"].filter(c => li.classList.contains(c)).join(" ")]),
-      pin: pin.textContent.trim(), pinEnd: pin.classList.contains("end"), fill: rt.style.getPropertyValue("--fill").trim(), f: rt.style.getPropertyValue("--f").trim(),
-      next: nx && nx.querySelector(".at-k") ? { k: t(nx, ".at-k"), gate: t(nx, ".at-gate"), reqs: [...nx.querySelectorAll(".at-req")].map(e => e.textContent.trim()), days: t(nx, ".at-days b") } : null,
+      pin: __plain(pin).trim(), pinEnd: pin.classList.contains("end"), fill: rt.style.getPropertyValue("--fill").trim(), f: rt.style.getPropertyValue("--f").trim(),
+      next: nx && nx.querySelector(".at-k") ? { k: t(nx, ".at-k"), gate: t(nx, ".at-gate"), reqs: [...nx.querySelectorAll(".at-req")].map(e => __plain(e).trim()), days: t(nx, ".at-days b") } : null,
       tiles: [...document.querySelectorAll(".at-tile")].map(a => [a.getAttribute("href").replace("#/course/", ""), t(a, ".tl-code"), t(a, ".tl-t"), t(a, ".tl-m"), t(a, ".tl-pct")]),
-      chips: chips.filter(c => !c.classList.contains("more")).map(c => c.textContent.trim()), more: (chips.find(c => c.classList.contains("more")) || { textContent: "" }).textContent.trim(),
+      chips: chips.filter(c => !c.classList.contains("more")).map(c => __plain(c).trim()), more: (chips.find(c => c.classList.contains("more")) || { textContent: "" }).textContent.trim(),
       laterN: later ? t(later, ".gh-meta") : null,
     };
   };
@@ -1403,7 +1404,7 @@ async function runLearnJS(browser, fx) {
       for (const c of L.courses.filter(c => !c.tracker)) {
         await p.evaluate(h => { location.hash = h; }, "#/course/" + c.id);
         await p.waitForFunction(code => ((document.querySelector(".page-head .kicker") || {}).textContent || "").startsWith(code), c.code, { timeout: 15000 });
-        units[c.id] = await p.evaluate(() => [...document.querySelectorAll("details.unit")].map(d => [d.querySelector(".u-name").textContent, d.querySelector(".pill").textContent]));
+        units[c.id] = await p.evaluate(() => [...document.querySelectorAll("details.unit")].map(d => [__plain(d.querySelector(".u-name")), __plain(d.querySelector(".pill"))]));
       }
       out.units[f.name] = units;
     }
@@ -1411,14 +1412,14 @@ async function runLearnJS(browser, fx) {
   }
   // Recall: the rendered page, then the grading handler over the matrix
   const readRecall = () => {
-    const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : null; };
+    const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : null; };
     const cards = [...document.querySelectorAll("[data-recall=solid]")].map(b => {
       const head = b.closest(".card").firstElementChild, id = head.firstElementChild, pill = head.querySelector(".pill");
-      return [b.dataset.k, id.children[0].textContent.trim(), id.children[1].textContent.trim(), pill.textContent.trim(), pill.classList.contains("crimson")];
+      return [b.dataset.k, __plain(id.children[0]).trim(), __plain(id.children[1]).trim(), __plain(pill).trim(), pill.classList.contains("crimson")];
     });
-    const counts = [...document.querySelectorAll(".onecounts b")].map(e => e.textContent.trim());
+    const counts = [...document.querySelectorAll(".onecounts b")].map(e => __plain(e).trim());
     const vt = document.querySelector(".vtext");
-    return { due: cards, counts: counts.length ? counts : null, nothing: vt ? vt.children[1].textContent.trim() : null,
+    return { due: cards, counts: counts.length ? counts : null, nothing: vt ? __plain(vt.children[1]).trim() : null,
       next: [...document.querySelectorAll(".glist .grow")].map(r => [t(r, ".g-t"), t(r, ".g-s"), t(r, ".g-v")]) };
   };
   for (const f of L.recall.pages) {
@@ -1433,9 +1434,9 @@ async function runLearnJS(browser, fx) {
   // Electives: the rendered page at each phase, then the status tap
   const readElectives = () => {
     const rows = tb => [...tb.querySelectorAll("tbody tr")].map(tr => { const td = tr.children;
-      return [td[0].textContent.trim(), td[1].textContent.trim(), td[2].textContent.trim(), td[3].textContent.trim(), td[4].textContent.trim(), td[5].querySelector("a").getAttribute("href"), td[6].textContent.trim()]; });
+      return [__plain(td[0]).trim(), __plain(td[1]).trim(), __plain(td[2]).trim(), __plain(td[3]).trim(), __plain(td[4]).trim(), td[5].querySelector("a").getAttribute("href"), __plain(td[6]).trim()]; });
     const open = document.querySelector(".view-enter > .card .table-wrap table"), later = document.querySelector("details.unit table"), note = document.querySelector("p.note");
-    return { open: open ? rows(open) : [], later: later ? rows(later) : [], note: note ? note.textContent.trim() : null };
+    return { open: open ? rows(open) : [], later: later ? rows(later) : [], note: note ? __plain(note).trim() : null };
   };
   out.electives = { pages: {}, taps: [] };
   for (const f of L.electives.pages) {
@@ -1567,16 +1568,16 @@ function jsReps(start) {
 async function runPagesJS(browser, fx) {
   const out = { errors: [], practice: {}, forms: {}, gates: {}, transcript: {}, workshop: {}, standing: null, clocks: null, recDays: null, curve: null, docs: null, md: {} };
   const P = fx.pages, R = jsReps(fx.START), clone = o => JSON.parse(JSON.stringify(o));
-  const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : ""; };
+  const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : ""; };
   const readPractice = () => {
-    const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : ""; };
+    const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : ""; };
     const wt = document.querySelector(".pr-week-t"), log = document.querySelector("details.pr-log");
     const hist = log && log.querySelector(".ghead + .glist"), cnt = log && [...log.querySelectorAll(".u-body > .glist")].find(g => g !== hist);
     const rows = host => host ? [...host.querySelectorAll(".grow")].map(r => [t(r, ".g-t"), t(r, ".g-s"), t(r, ".g-v")]) : [];
     return {
-      weekT: wt ? wt.textContent.trim() : null,
+      weekT: wt ? __plain(wt).trim() : null,
       dots: [...document.querySelectorAll(".weekdots .wd")].map(d => ["on", "ahead", "now"].filter(c => d.classList.contains(c)).join(" ")),
-      tab: [...document.querySelectorAll(".pr-seg button")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.textContent.trim()).join(""),
+      tab: [...document.querySelectorAll(".pr-seg button")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => __plain(b).trim()).join(""),
       above: [...document.querySelectorAll(".view-enter > .card.one")].map(c => [t(c, ".one-kind"), t(c, ".one-hint")]),
       counts: rows(cnt), history: rows(hist),
     };
@@ -1598,13 +1599,13 @@ async function runPagesJS(browser, fx) {
     out.errors = out.errors.concat(errors); await ctx.close();
   }
   const readTranscript = () => {
-    const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : ""; };
+    const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : ""; };
     const one = document.querySelector(".view-enter > .card.one");
     return {
       overall: t(document, ".card.feature .mono"), pill: t(document, ".card.feature .pill"), next: one ? [t(one, ".one-kind"), t(one, ".one-hint")] : null,
       counts: [...document.querySelectorAll(".onecounts > div")].map(d => [t(d, "b"), t(d, "span")]),
       gates: [...document.querySelector(".ghead + .glist").querySelectorAll(".grow")].map(r => [t(r, ".g-lead"), t(r, ".g-t"), t(r, ".g-s"), t(r, ".g-v")]),
-      rows: [...document.querySelectorAll("details.unit table tbody tr")].map(tr => [t(tr.children[0], "strong"), t(tr.children[0], "div"), tr.children[2].textContent.trim(), tr.children[3].textContent.trim()]),
+      rows: [...document.querySelectorAll("details.unit table tbody tr")].map(tr => [t(tr.children[0], "strong"), t(tr.children[0], "div"), __plain(tr.children[2]).trim(), __plain(tr.children[3]).trim()]),
     };
   };
   for (const f of P.transcript) {
@@ -1615,12 +1616,12 @@ async function runPagesJS(browser, fx) {
     out.errors = out.errors.concat(errors); await ctx.close();
   }
   const readWorkshop = () => {
-    const t = (el, sel) => { const e = el.querySelector(sel); return e ? e.textContent.trim() : ""; };
+    const t = (el, sel) => { const e = el.querySelector(sel); return e ? __plain(e).trim() : ""; };
     const lab = el => [t(el, ".pb-lt-t"), t(el, ".pb-lt-d"), t(el, ".pb-h"), el.querySelector("input[data-lab]").checked];
     const later = [...document.querySelectorAll("details.unit")].find(d => t(d, ".u-name") === "Labs in the other phases");
     return {
       all: t(document.querySelector("#pbAll"), "summary .pill"), phaseLabs: [...document.querySelectorAll("#pbLabs .pb-lab")].map(lab),
-      later: later ? [t(later, "summary .pill"), [...later.querySelectorAll(".card")].map(c => [t(c, "h2"), [...c.querySelectorAll("input[data-lab]")].map(i => i.closest("div").querySelector("strong").textContent.trim() + "|" + i.checked)])] : null,
+      later: later ? [t(later, "summary .pill"), [...later.querySelectorAll(".card")].map(c => [t(c, "h2"), [...c.querySelectorAll("input[data-lab]")].map(i => __plain(i.closest("div").querySelector("strong")).trim() + "|" + i.checked)])] : null,
       sets: [t(document.querySelector("#pbSets"), "summary .pill"), [...document.querySelectorAll("#pbSets .card")].map(c => [t(c, "h3"), c.querySelector("a").getAttribute("href"), [...c.querySelectorAll("label")].map(l => t(l, ".check-label") + "|" + l.querySelector("input").checked)])],
     };
   };
@@ -1877,7 +1878,7 @@ function diff(a, b, at, out, label) {
     stale.length ? "stale: " + stale.join(", ") : Object.keys(exporter.build()).length + " files, byte-identical");
 
   // 2. parity
-  const browser = await chromium.launch();
+  const browser = plainText(await chromium.launch());
   try {
     // The plan, read from app.js: the range, the lesson keys, the days the fixtures are built from.
     const START = JSON.parse(fs.readFileSync(path.join(exporter.OUT, "meta.json"), "utf8")).START_DATE;

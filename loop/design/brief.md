@@ -4,6 +4,29 @@ Owner decision, 2026-09-25: the app should look and feel like a premium app on t
 
 ## 0. The owner's identity decisions (newest first; the newer entry wins)
 
+### 1 Jan 2027: the Old University look (T-092)
+
+**Owner decision (T-092).** "Let's design the app better (it looks right now super modern, doesn't fit the logo or the brand guidelines). I want something traditional (and ancient)." Of three directions he chose **Old university** (over Roman temple and Dark library); the **phone app and website together**; Roman numerals **almost everywhere**, with minutes, dates, scores, percentages and maths plain; and two website themes, **paper by default** and a dark library. Plan, palette and measurements: `loop/specs/T-092-old-university/plan.md`.
+
+**What it supersedes.** Where an older entry disagrees, this one wins:
+- 25 Sep 2026, the iOS-native direction (§1, and the shapes, type and colour of §2-§9): large system-font titles, inset grouped cards, translucent chrome, capsules, floating bars.
+- T-051's type (SF and Inter) and T-080's Playfair titles; T-080's tokens.
+- T-085's black page, and dark as the default theme. A stored Dark or Auto is kept.
+- T-086's glow, on both apps. Nothing is a gradient now.
+- "Gold is never an action", in the library theme only, where links and the filled button are gold foil.
+- T-087's "no gold rule" on the start screen: one returns, between the crest and SELF-BUILT UNIVERSITY.
+
+**What does not change.** The crest artwork; one primary action per screen; lists for what repeats; solid inks and 4.5:1; 44x44 targets; a render is a read; reduced motion, reduced transparency and increased contrast.
+
+**The system.**
+- **Materials.** Cream paper (`#f3ead6` page, `#fbf5e6` leaf, `#ebdfc4` fill) under a navy leather cover (`#0d1c36`): the phone's header and start screen, the website's sidebar and phone header. Library: `#0a1324`, `#131f36`, `#1d2b47`.
+- **Type.** Cinzel for titles, section heads, buttons and numerals; EB Garamond for everything that is read. A lecture's title is read, so it is never set in Cinzel. Weights 400, 600 and 700 only.
+- **Lines, not boxes.** A page opens with a gold double rule, a section head sits on a single one, a list is rows with hairlines. Corners are 0 or 2px. No shadow, pill, gradient, blur or floating bar. Circles are the calendar's marks and the record button.
+- **The action** is a plate with a fine line inside its edge.
+- **Numerals.** `romanText` and `RN()` draw Roman and speak the plain number. Engines, stored values, routes, exports, calendar files, toasts and PDFs stay plain.
+
+**How it is held.** `app/test/brand_test.dart` (every pair measured on the surface it is drawn on, every weight bundled, no Inter or Playfair, no corner over 2px), `roman_test.dart`, `verify-design`, `verify-contrast`.
+
 ### 7 Dec 2026: the new crest (T-087)
 
 **Owner decision (T-087).** He sent new artwork and asked to "change the logo everywhere to this": a navy shield with a gold keyline, a temple and three open books reading GL · ŌR · IA, a gold laurel wreath, and a cream ribbon reading BRICKFORD. At the approval stop (8 Dec) he chose: the sidebar emblem **150px wide**; the **full crest everywhere**, every icon included (favicons 16/32/48, apple-touch 180, 192, 512, maskable 512 at ~62%), with no shield-only crop and no redraw; the motto as drawn; the icon tile stays `#000`.

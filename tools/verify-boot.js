@@ -178,7 +178,8 @@ async function fieldOf(browser, png, plate, dpr, box) {
   } finally { await page.close(); }
 }
 // T-087: two bands, the crest (whose ribbon reads BRICKFORD) and the subtitle; T-072 had four.
-const PARTS = ["crest", "subtitle"];
+// T-092: and a gold rule between them again.
+const PARTS = ["crest", "rule", "subtitle"];
 const fmt = bs => bs.map((b, i) => (PARTS[i] || "extra") + " " + b.x + "," + b.y + " " + b.w + "x" + b.h).join("; ");
 // Two lockups agree when they have the same two bands and every edge is within 1 CSS px.
 const sameBoxes = (a, b) => a.length === PARTS.length && b.length === PARTS.length &&
@@ -295,7 +296,7 @@ async function oneLockup(browser, BASE) {
   const hShot = await hpage.screenshot({ path: path.join(OUT, "boot-lockup-html.png") });
   // T-086: the plate — the same stage with the lockup hidden (its boxes kept), two frames later.
   await hpage.evaluate(() => new Promise(r => {
-    for (const el of document.querySelectorAll("#boot .crest-img, #boot .est")) el.style.visibility = "hidden";   // T-087: the two parts
+    for (const el of document.querySelectorAll("#boot .crest-img, #boot .rule, #boot .est")) el.style.visibility = "hidden";   // T-087: the two parts
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
   const plate = await hpage.screenshot({ path: path.join(OUT, "boot-field-plate.png") });
@@ -338,20 +339,21 @@ async function oneLockup(browser, BASE) {
   const field = box ? await fieldOf(browser, settledShot, plate, DPR, box) : null;
   const hx = p => "#" + p.map(v => v.toString(16).padStart(2, "0")).join("");
   const worst = field ? field.pts.slice().sort((a, b) => b.diff - a.diff)[0] : null;
-  check("HTML boot: the plate carries the glow — warm gold rising in the bottom-left corner (R > B + 30, G > B + 15), midnight #12141C at the top (T-086)",
-    !!field && field.corner[0] > field.corner[2] + 30 && field.corner[1] > field.corner[2] + 15 && field.top.every((v, i) => Math.abs(v - [0x12, 0x14, 0x1c][i]) <= 3),
+  // T-092 (owner, 1 Jan 2027): T-086's glow is gone; the field is the flat navy leather, #0D1C36, corner to corner.
+  check("HTML boot: the plate is the plain leather #0D1C36, at the bottom-left corner and the top (T-092)",
+    !!field && [field.corner, field.top].every(c => c.every((v, i) => Math.abs(v - [0x0d, 0x1c, 0x36][i]) <= 2)),
     field ? "corner " + hx(field.corner) + ", top " + hx(field.top) : "no lockup box (" + html.length + " bands)");
   check("HTML boot and Flutter splash: one field — at " + (field ? field.pts.length : 0) + " points outside the lockup the settled splash is within 6 per channel of the HTML plate (T-086)",
     html.length === PARTS.length && !!field && field.pts.length >= 40 && worst.diff <= 6,
     field ? "worst " + worst.diff + " at " + worst.x + "," + worst.y + " (Flutter " + hx(worst.a) + ", HTML " + hx(worst.p) + ")" : "no lockup box (" + html.length + " bands)");
 
-  check("HTML boot and Flutter splash: the crest and the subtitle in the same boxes (within 1px; T-087, the crest's ribbon is the wordmark now)", sameBoxes(html, settled),
+  check("HTML boot and Flutter splash: the crest, the rule and the subtitle in the same boxes (within 1px; T-087, the crest's ribbon is the wordmark now)", sameBoxes(html, settled),
     "HTML " + fmt(html) + " | Flutter " + fmt(settled));
   // T-087: and the crest is in it already, in its final box (main.dart decodes it before the first
   // frame), not an empty box that fills a frame later.
   check("the first Flutter frame has the final crest and glyphs: the crest in the same box (within 1px) and SELF-BUILT UNIVERSITY as wide as after the fonts settle (fonts and crest held 3 s)",
     firstB.length === PARTS.length && settled.length === PARTS.length &&
-      ["x", "y", "w", "h"].every(k => Math.abs(firstB[0][k] - settled[0][k]) <= 1) && Math.abs(firstB[1].w - settled[1].w) <= 1 && Math.abs(firstB[1].x - settled[1].x) <= 1,
+      ["x", "y", "w", "h"].every(k => Math.abs(firstB[0][k] - settled[0][k]) <= 1) && Math.abs(firstB[2].w - settled[2].w) <= 1 && Math.abs(firstB[2].x - settled[2].x) <= 1,
     firstShot ? "first " + fmt(firstB) + " | settled " + fmt(settled) : "no first frame");
 }
 

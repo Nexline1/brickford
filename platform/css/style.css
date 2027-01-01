@@ -308,8 +308,7 @@
   --surface-2: #1d2b47;
   --surface-float: #1d2b47;
   --line: #33425f;
-  --line-strong: #8a6c3f;
-  --ink: #f3ead6;
+  --line-strong: #c89b60;  --ink: #f3ead6;
   --ink-2: #b9ae97;
   --ink-3: #b9ae97;
   --accent: #dfb46b;
@@ -1752,7 +1751,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
 .hc[data-hday] { cursor: pointer; transition: transform var(--t-micro) var(--ease); }
 .hc[data-hday]:hover, .hc[data-hday]:focus-visible { transform: scale(1.35); }
 @media (max-width: 640px) { .hc { width: 10px; height: 10px; } }
-.heat .hc { width: 100%; height: auto; aspect-ratio: 1; border-radius: 22%; }
+.heat .hc { width: 100%; height: auto; aspect-ratio: 1; border-radius: 1px; }
 
 /* Verification verdict — the first thing a sceptic should see. */
 .vseal { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
@@ -2138,7 +2137,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
    more contrast): plain solid colours, as before T-086. */
 @media (prefers-reduced-transparency: reduce) {
   [data-theme="dark"] .sidebar, [data-theme="dark"] .card.one.lead::before { background-image: none; }
-  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tabbar, .railbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tabbar .tab-bubble { background: var(--accent-soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -2148,7 +2147,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .card, .unit, .onecounts { border-color: var(--line-strong); }
   /* The same solid chrome, and its edges stated: a 1px --line-strong edge on
      each, the nav bar's shown whether or not anything is under it. */
-  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .topbar::after { opacity: 1; border-bottom: 1px solid var(--line-strong); }
   .tabbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--line-strong); }
   .railbar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line-strong); }
@@ -3728,7 +3727,9 @@ h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
 .glist .grow { padding-left: 4px; padding-right: 4px; }
 .glist .grow::before, .glist .grow:has(> .g-lead)::before { left: 0; right: 0; }
 .glist .grow:last-child { border-bottom: 1px solid var(--line); }
-.g-lead .rn { font-size: 1rem; font-weight: 600; color: var(--accent); }
+/* A numeral's column holds the widest a list reaches (XXXVIII, XLVIII). */
+.grow .g-lead:has(.rn) { width: 2.9rem; min-width: 2.9rem; justify-content: center; text-align: center; }
+.g-lead .rn { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0; color: var(--accent); white-space: nowrap; }
 .card { border: 1px solid var(--line-strong); background: var(--surface); }
 /* The one thing on a page lies between two double rules, unboxed (its content has no side padding to sit in a box). */
 .card.one { background: transparent; border: 0; border-top: 3px double var(--line-strong); border-bottom: 3px double var(--line-strong); }
@@ -3736,18 +3737,12 @@ h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
 /* Progress: a ruled channel. */
 .bar { height: 9px; padding: 2px; background: transparent; border: 1px solid var(--line-strong); border-radius: 0; }
 .bar > i, .bar > u { border-radius: 0; }
-.bar.gold > i { background: #a87b2d; }
-[data-theme="dark"] .bar.gold > i { background: #c89b60; }
+.bar.gold > i { background: var(--line-strong); }
 input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="search"], textarea, select { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
 /* The library: links are gold, so they are also underlined in running text. */
 [data-theme="dark"] #view p a:not(.btn), [data-theme="dark"] #view li a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-
-/* The one ornament: the crest's star on a rule, closing a page. */
-.star-rule { display: flex; align-items: center; gap: 12px; margin: var(--sp-5) 0 0; color: var(--line-strong); }
-.star-rule::before, .star-rule::after { content: ""; flex: 1; border-top: 1px solid currentColor; }
-.star-rule i { width: 13px; height: 13px; background: currentColor; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
 
 @media (max-width: 860px) {
   :root { --tabbar-h: calc(62px + env(safe-area-inset-bottom, 0px)); }
@@ -3757,10 +3752,15 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   /* Docked paper under a gold double rule; it floated, a frosted capsule. */
   .tabbar {
     left: 0; right: 0; bottom: 0; width: auto; max-width: none; margin: 0; transform: none; height: auto; border-radius: 0; border: 0; border-top: 3px double var(--line-strong);
-    padding: 3px 0 env(safe-area-inset-bottom); background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    padding: 3px env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .tabbar .tab-bubble { display: none; }
-  .tabbar a { border-radius: 0; font-size: 0.75rem; letter-spacing: 0.02em; }
-  .tabbar a.active { box-shadow: inset 0 -2px 0 var(--line-strong); font-weight: 700; }
-  .railbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); border-radius: 0; border-top: 1px solid var(--line-strong); }
+  /* The mark that follows a finger along the bar: a gold rule under the tab (it was a glass bubble behind it). */
+  .tabbar .tab-bubble { border-radius: 0; border: 0; background: transparent; box-shadow: inset 0 -2px 0 var(--line-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar a { border-radius: 0; font-size: min(0.75rem, 12px); letter-spacing: 0; font-weight: 600; }
+  .tabbar a.active { font-weight: 700; }
+  /* The Next card stands on the tab bar, edge to edge; it floated above it. */
+  .railbar {
+    left: 0; right: 0; bottom: var(--tabbar-h); width: auto; margin: 0; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; padding: 7px calc(14px + env(safe-area-inset-right, 0px)) 7px calc(14px + env(safe-area-inset-left, 0px));
+  }
 }

@@ -366,13 +366,12 @@ async function freshContext(browser, opts) {
         check(m.root === root + "px", at + ": root font is " + m.root);
         check(m.tabs.length === 5, at + ": tab bar has " + m.tabs.length + " tabs, not 5");
         tabBlockChecks += 2;
-        // T-023: a capsule 14px (+/-1) in from both edges, 70px tall, and
-        // 12px above the bottom (headless Chromium has no safe-area inset, so
-        // "above the safe area" is the 12px itself).
-        check(Math.abs(m.bar.l - 14) <= 1 && Math.abs(m.vw - m.bar.r - 14) <= 1,
-              at + ": the tab bar is not 14px from both edges (" + m.bar.l.toFixed(1) + " and " + (m.vw - m.bar.r).toFixed(1) + ")");
-        check(Math.abs(m.vh - m.bar.btm - 12) <= 1 && Math.abs(m.bar.h - 70) <= 0.5 && m.bar.rad >= m.bar.h / 2,
-              at + ": the tab bar is not a 70px capsule 12px above the bottom (h " + m.bar.h.toFixed(1) + ", gap " +
+        // T-092: docked, edge to edge on the bottom of the screen, square. (T-023 floated it: a 70px capsule, 14px in
+        // from both edges and 12px above the bottom.)
+        check(Math.abs(m.bar.l) <= 0.5 && Math.abs(m.vw - m.bar.r) <= 0.5,
+              at + ": the tab bar does not reach both edges (" + m.bar.l.toFixed(1) + " and " + (m.vw - m.bar.r).toFixed(1) + ")");
+        check(Math.abs(m.vh - m.bar.btm) <= 0.5 && m.bar.h >= 48 && m.bar.h <= 64 && m.bar.rad === 0,
+              at + ": the tab bar is not a square bar, 48 to 64px tall, on the bottom edge (h " + m.bar.h.toFixed(1) + ", gap " +
               (m.vh - m.bar.btm).toFixed(1) + ", radius " + m.bar.rad + ")");
         tabBlockChecks += 2;
         for (const t of m.tabs) {
@@ -437,16 +436,17 @@ async function freshContext(browser, opts) {
       const L = m.inset.l, R = m.vw - m.inset.r;
       check(m.inset.l === INSETS.left && m.inset.r === INSETS.right && m.inset.b === INSETS.bottom,
             at + ": the inset override did not take (env reads " + JSON.stringify(m.inset) + ")");
-      check(Math.abs(m.bar.l - (L + 14)) <= 1 && Math.abs(m.bar.r - (R - 14)) <= 1 && m.bar.btm <= m.vh - m.inset.b + 0.5,
-            at + ": the capsule is not 14px inside the side insets and above the bottom one (" +
+      // T-092: the bar's paper runs under the insets to the screen's edges; its tabs (below) keep clear of all three.
+      check(Math.abs(m.bar.l) <= 0.5 && Math.abs(m.bar.r - m.vw) <= 0.5 && Math.abs(m.bar.btm - m.vh) <= 0.5,
+            at + ": the bar does not reach the screen's edges (" +
             m.bar.l.toFixed(1) + ".." + m.bar.r.toFixed(1) + " of " + L + ".." + R + ", bottom " + m.bar.btm.toFixed(1) + ")");
-      const out = m.tabs.filter(t => t.l < L - 0.5 || t.r > R + 0.5);
-      check(!out.length, at + ": tab(s) under the side insets — " + out.map(t => t.name + " " + t.l.toFixed(1) + ".." + t.r.toFixed(1)).join(", "));
+      const out = m.tabs.filter(t => t.l < L - 0.5 || t.r > R + 0.5 || t.btm > m.vh - m.inset.b + 0.5);
+      check(!out.length, at + ": tab(s) under the insets — " + out.map(t => t.name + " " + t.l.toFixed(1) + ".." + t.r.toFixed(1)).join(", "));
       landChecks += 3;                                    // the three check() calls above
       if (m.card) {
         cards++;
-        const parts = [m.card.box].concat(m.card.parts).filter(b => b.l < L - 0.5 || b.r > R + 0.5);
-        check(!parts.length && Math.abs(m.card.box.l - (L + 14)) <= 1 && Math.abs(m.card.box.r - (R - 14)) <= 1,
+        const parts = m.card.parts.filter(b => b.l < L - 0.5 || b.r > R + 0.5);
+        check(!parts.length && Math.abs(m.card.box.l) <= 0.5 && Math.abs(m.card.box.r - m.vw) <= 0.5,
               at + ": the Next card or its content is under the side insets (card " + m.card.box.l.toFixed(1) + ".." + m.card.box.r.toFixed(1) +
               ", content " + m.card.parts.map(b => b.l.toFixed(1) + ".." + b.r.toFixed(1)).join(" / ") + ")");
         landChecks++;
@@ -458,7 +458,7 @@ async function freshContext(browser, opts) {
     await ctx.close();
     const lf = fails - failsBefore;
     console.log(lf ? "  844x390  insets 47/47/21  " + lf + " of " + landChecks + " landscape checks failed"
-                   : "  844x390  insets 47/47/21  all " + landChecks + " landscape checks passed (capsule, tabs, Next card on " + cards + " routes)");
+                   : "  844x390  insets 47/47/21  all " + landChecks + " landscape checks passed (bar, tabs, Next card on " + cards + " routes)");
   }
 
   await browser.close();

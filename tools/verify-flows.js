@@ -168,6 +168,7 @@
 //   node tools/verify-flows.js                 # gate
 //   node tools/verify-flows.js --shots <dir>   # also write a screenshot per flow
 "use strict";
+const { plainText } = require("./plain-text.js");   // T-092: numbers drawn in Roman are read plain
 const fs = require("fs"), path = require("path");
 const { chromium } = require("/opt/node22/lib/node_modules/playwright");
 const { acrossReload } = require("./lib-reload");
@@ -362,7 +363,7 @@ async function go(page, route, base) {
 }
 // T-090: the count moved from the hero's head line (.gh-meta) into the progress bar's label (.day-prog .dp-t).
 const todayCount = page => page.evaluate(() => {
-  const m = /(\d+) \/ (\d+) today/.exec((document.querySelector(".card.one.lead .day-prog .dp-t") || {}).textContent || "");
+  const m = /(\d+) of (\d+) today/.exec(__plain(document.querySelector(".card.one.lead .day-prog .dp-t")));
   return m ? { done: +m[1], of: +m[2] } : null;
 });
 async function shot(page, name) {
@@ -860,7 +861,7 @@ const t26cEarned = st => Math.round(st.treasury.entries.filter(e => e.date >= T2
   .reduce((a, e) => a + e.amount, 0) * 100) / 100;
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = plainText(await chromium.launch());
   // T-083: `--only-t083` runs the UX block alone (how its plants were run).
   if (process.argv.includes("--only-t083b")) {
     await t083bFlows(browser);
@@ -963,7 +964,7 @@ const t26cEarned = st => Math.round(st.treasury.entries.filter(e => e.date >= T2
       const cta = await page.evaluate(() => (document.querySelector(".card.one.lead a.one-go") || { getAttribute: () => "" }).getAttribute("href"));
       check("(c) the dashboard shows a count for today, and its next lecture is open", !!before && before.of > 0 && cta === "#/lesson/math120/1/0",
         (before ? before.done + " / " + before.of + " today" : "no \"N / M today\" on the dashboard") + ", next " + cta);
-      const calSub = () => page.evaluate(() => ((document.querySelector("#view .cd-sub") || {}).textContent || "").trim());
+      const calSub = () => page.evaluate(() => __plain(document.querySelector("#view .cd-sub")).trim());
       await go(page, "/calendar");
       const cal0 = await calSub();
       // The next lecture, before the pass: one card, no video, no Mark watched.
@@ -1067,7 +1068,7 @@ const t26cEarned = st => Math.round(st.treasury.entries.filter(e => e.date >= T2
       await markView(page);
       await page.click("#view .lq-pass a.btn");
       await viewReplaced(page);
-      const nx = await page.evaluate(() => ({ hash: location.hash, h1: ((document.querySelector("#view h1") || {}).textContent || "").trim(),
+      const nx = await page.evaluate(() => ({ hash: location.hash, h1: __plain(document.querySelector("#view h1")).trim(),
         lock: !!document.querySelector("#view .lq-lock"), mark: !!document.querySelector("#view [data-act=toggleDone]") }));
       check("(c) Next lecture navigates, and the next lecture is open after the pass", nx.hash === "#/lesson/math120/1/1" && !nx.lock && nx.mark && /^2\. /.test(nx.h1),
         JSON.stringify(nx));
@@ -1537,7 +1538,7 @@ const t26cEarned = st => Math.round(st.treasury.entries.filter(e => e.date >= T2
           JSON.stringify(ev.data) === JSON.stringify({ shipped: want.shipped, dsa: want.dsa, posts: want.posts, revenue: want.revenue }),
         JSON.stringify(ev && { type: ev.type, ref: ev.ref, data: ev.data }));
       const shown = await page.evaluate(() => ({ state: ((document.querySelector("#view .wk-state") || {}).textContent || "").trim(),
-        first: ((document.querySelector("#view .wk-weeks > details .wk-h b") || {}).textContent || "").trim() }));
+        first: __plain(document.querySelector("#view .wk-weeks > details .wk-h b")).trim() }));
       const day = Number(TODAY.slice(8)) + " " + new Date(TODAY + "T00:00:00Z").toLocaleString("en-US", { month: "short", timeZone: "UTC" });
       check("(o) " + at + ": the page then reads \"Sealed " + day + "\", and Week " + T26C_WEEK.w + " is the newest past week",
         shown.state === "Sealed " + day && shown.first === "Week " + T26C_WEEK.w, JSON.stringify(shown));
@@ -1560,7 +1561,7 @@ const t26cEarned = st => Math.round(st.treasury.entries.filter(e => e.date >= T2
   // Every reading is the page's own storage: the clip as IndexedDB holds it
   // (database brickford_audio, store clips), the rep as localStorage holds it.
   console.log("\nrecord yourself (T-028)");
-  const micBrowser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+  const micBrowser = plainText(await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] }));
   // The clips as stored, without ever creating the database: an open that
   // would create it is aborted, so a read can never stand in for the app.
   const clipsInDB = page => page.evaluate(() => new Promise(res => {
@@ -2131,7 +2132,7 @@ export async function pipeline(task, model, opts) {
       .observe(document, { subtree: true, childList: true, characterData: true });
   };
   const noWorker = () => { if (window.top === window) { window.Worker = undefined; } };
-  const txBrowser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--allow-file-access-from-files"] });
+  const txBrowser = plainText(await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--allow-file-access-from-files"] }));
   // mode: "speech" | "silence" | "oom" serve the stub; null refuses the URL (the download fails).
   // o: { token, remote, putFail, init, boot }.
   async function txFresh(w, mode, state, o) {
@@ -3197,7 +3198,7 @@ export async function pipeline(task, model, opts) {
     await go(page, "/monk");
     const w1 = await writes(page);
     const first = await page.evaluate(() => ({
-      head: ((document.querySelector("#view .mk-head .one-kind") || {}).textContent || "").trim(),
+      head: __plain(document.querySelector("#view .mk-head .one-kind")).trim(),
       loops: [...document.querySelectorAll("#view [data-mk-loop] .g-t")].map(n => n.textContent.trim()),
       chips: [...document.querySelectorAll("#view [data-mk-pray]")].map(b => b.dataset.mkPray) }));
     check("(m) opening #/monk writes nothing (" + w0 + " -> " + w1 + ", opened twice)", w1 === w0 && !(await monk()));
@@ -3257,7 +3258,7 @@ export async function pipeline(task, model, opts) {
       const w2 = await writes(page);
       await go(page, "/monk");
       const top2 = await page.evaluate(() => [...document.querySelectorAll("#view #mkTop3 .g-t")].map(n => n.textContent.trim()));
-      const head2 = await page.evaluate(() => ((document.querySelector("#view .mk-head .one-kind") || {}).textContent || "").trim());
+      const head2 = await page.evaluate(() => __plain(document.querySelector("#view .mk-head .one-kind")).trim());
       check("(m) the clock moved to " + MK_NEXT + ": day 2, and the Top 3 is the plan saved last night, with no write",
         head2 === "Day 2 of 21" && JSON.stringify(top2) === JSON.stringify(["Call two venues", "Script the Bahrain video", "MATH 120 lecture 4"]) && (await writes(page)) === w2,
         head2 + " " + JSON.stringify(top2));
@@ -3281,18 +3282,18 @@ export async function pipeline(task, model, opts) {
       disabled: h.disabled, checked: a.checked, w: r.width, h: r.height }; });
   const monkStored = page => page.evaluate(() => JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").monkStart || null);
   const holdCentre = async page => { const b = await page.locator("[data-monk-hold]").boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
-  const monkHead = page => page.evaluate(() => ((document.querySelector("#view .mk-head .one-kind") || {}).textContent || "").trim());
+  const monkHead = page => page.evaluate(() => __plain(document.querySelector("#view .mk-head .one-kind")).trim());
   for (const w of WIDTHS) {
     console.log("\nT-065 Start Monk Mode at " + w + "px:");
     const { ctx, page, errors } = await fresh(browser, w, null, "/", ST_DAY);
     const w0 = await writes(page);
     await go(page, "/monk");
     const pg = await page.evaluate(() => { const b = [...document.querySelectorAll("#view [data-monk-start]")], r = b[0] ? b[0].getBoundingClientRect() : null;
-      return { n: b.length, t: b[0] ? b[0].textContent.trim() : "", w: r ? r.width : 0, h: r ? r.height : 0, day: /Day \d+ of \d+/.test(document.querySelector("#view").textContent) }; });
+      return { n: b.length, t: b[0] ? b[0].textContent.trim() : "", w: r ? r.width : 0, h: r ? r.height : 0, day: /Day \d+ of \d+/.test(__plain(document.querySelector("#view"))) }; });
     check("(ms) the Monk page offers one Start Monk Mode button, at least 44x44, and no day number", pg.n === 1 && pg.t === "Start Monk Mode" && pg.w >= 44 && pg.h >= 44 && !pg.day, JSON.stringify(pg));
     await go(page, "/");
     const dr = await page.evaluate(() => { const b = [...document.querySelectorAll("#view [data-monk-start]")];
-      return { n: b.length, t: b[0] ? b[0].textContent.replace(/◐/, "").trim() : "", h: b[0] ? b[0].getBoundingClientRect().height : 0, day: /Day \d+ of 21/.test(document.querySelector("#view").textContent) }; });
+      return { n: b.length, t: b[0] ? b[0].textContent.replace(/◐/, "").trim() : "", h: b[0] ? b[0].getBoundingClientRect().height : 0, day: /Day \d+ of 21/.test(__plain(document.querySelector("#view"))) }; });
     check("(ms) the dashboard's Monk row is one Start Monk Mode button, at least 44 high, and no day number", dr.n === 1 && dr.t === "Start Monk Mode" && dr.h >= 44 && !dr.day, JSON.stringify(dr));
     check("(ms) looking at both wrote nothing and started nothing", (await writes(page)) === w0 && (await monkStored(page)) === null, (await writes(page)) + " writes");
 
@@ -3362,7 +3363,7 @@ export async function pipeline(task, model, opts) {
     check("(ms) the page then reads Day 1 of 21, with no Start button left", (await monkHead(page)) === "Day 1 of 21" && (await page.evaluate(() => document.querySelectorAll("[data-monk-start]").length)) === 0, await monkHead(page));
     await shot(page, "monk-started-" + w);
     await go(page, "/");
-    const dd = await page.evaluate(() => { const a = document.querySelector("#view a.monk-row"); return { head: a ? a.querySelector(".g-main").textContent : null, start: document.querySelectorAll("[data-monk-start]").length }; });
+    const dd = await page.evaluate(() => { const a = document.querySelector("#view a.monk-row"); return { head: a ? __plain(a.querySelector(".g-main")) : null, start: document.querySelectorAll("[data-monk-start]").length }; });
     // T-080 PR 2: the row sits in the dashboard's "Needs you" strip; its own title and day are read.
     check("(ms) the dashboard row then reads Monk ModeDay 1 of 21, with no Start button left", /^Monk ModeDay 1 of 21 \u00b7 /.test(dd.head || "") && dd.start === 0, JSON.stringify(dd));
     check("(ms) no page errors", errors.length === 0, errors.join(" | "));

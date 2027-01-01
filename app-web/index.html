@@ -23,7 +23,7 @@
     })();
   </script>
   <meta name="description" content="Brickford, the Flutter app.">
-  <meta name="theme-color" content="#12141C">
+  <meta name="theme-color" content="#0D1C36">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Brickford">
@@ -36,11 +36,11 @@
   <!-- T-072: the boot screen's face, the very file the app bundles (same origin, no other host),
        fetched first so the lockup is drawn once, in its own glyphs, and Flutter's later fetch is a cache hit.
        T-087: the boot screen no longer sets BRICKFORD in Playfair (the crest's ribbon carries it). -->
-  <link rel="preload" href="assets/assets/fonts/inter/Inter-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/cinzel/Cinzel-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <!-- T-087: the boot crest, the same file (and so one download) as the Flutter splash's, asked for first. -->
   <link rel="preload" href="assets/assets/brand/crest.webp" as="image" type="image/webp" fetchpriority="high">
   <style>
-    html, body { margin: 0; background: #12141C; }
+    html, body { margin: 0; background: #0D1C36; }
     /* iOS Safari zooms the page (and shifts it sideways) when a text field under 16px takes focus.
        The fields are already >= 16px in Dart (fieldStyle); this holds the engine's hidden editing
        input to the same floor, whatever it is handed. */
@@ -51,47 +51,38 @@
        T-072: it is the Flutter splash's lockup to the pixel (CrestLockup(width: 180) in
        lib/widgets/crest.dart, fixed logical px). T-087 (owner, 7 Dec 2026): the crest is the
        owner's artwork, 180 wide at its own ratio, and its ribbon reads BRICKFORD, so the
-       separate wordmark and gold rule are gone; then an 18px gap and SELF-BUILT UNIVERSITY
-       11.22/1.2 at .2em in Inter SemiBold. font-display: block, so the words wait for their own
+       separate wordmark is gone; then (T-092) a 40x1 gold rule and SELF-BUILT UNIVERSITY
+       11/1.2 at .16em in Cinzel SemiBold. font-display: block, so the words wait for their own
        face rather than flash a fallback. tools/verify-boot.js section 6 measures both screens.
        Two things CSS does differently from Flutter, undone here:
        - the baseline. Flutter's 1.2 line box is smaller than the face's content area (negative
          leading), and a browser rounds the ascent and floors the half-leading, which put the
          subtitle 1px off. So the line-height is the face's own rounded content height at its
-         size (no leading, so every engine puts the baseline at the rounded ascent: Inter 11+3 =
-         14px at 11.22), and negative margins of half the difference set that box exactly over
-         Flutter's (13.464: -0.268px).
+         size (no leading, so every engine puts the baseline at the rounded ascent: Cinzel 11+4 =
+         15px at 11), and negative margins of half the difference set that box exactly over
+         Flutter's (13.2: -0.9px).
        - letter-spacing. CSS adds it after the last letter too and centres that, Flutter centres
          the ink; padding-left of the same amount puts the words back on the centre line. */
-    @font-face { font-family: "Brickford Inter"; src: url("assets/assets/fonts/inter/Inter-SemiBold.ttf") format("truetype");
+    @font-face { font-family: "Brickford Cinzel"; src: url("assets/assets/fonts/cinzel/Cinzel-SemiBold.ttf") format("truetype");
       font-weight: 600; font-style: normal; font-display: block; }
     #boot { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; padding: 24px; box-sizing: border-box; background: #12141C; color: #fff;
+      justify-content: center; padding: 24px; box-sizing: border-box; background: #0D1C36; color: #fff;
       font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; transition: opacity .25s; }
-    /* T-086 (owner, 2 Dec 2026): the website's glow (platform/css/style.css --glow-navy #041C3D,
-       --glow-gold #372605) on the start screen. It is BootGlow in lib/main.dart to the pixel: a
-       navy wash from midnight at the very top (no seam with the status bar) to #041C3D at 120px,
-       gone by 45%, over a 420px gold circle on the bottom-left corner. Px, not %, so both
-       stages agree at every window size; each fade ends in the colour's own alpha 0, never
-       `transparent`, because Flutter interpolates unpremultiplied (test/brand_test.dart holds the
-       two to the same numbers; tools/verify-boot.js section 6 compares the pixels). Pinned to
-       #boot's box (attachment scroll), so the failure screen scrolls over a still field; its text
-       is >= 7:1 on the brightest point. */
-    #boot { background-image: linear-gradient(180deg, #12141C 0px, #041C3D 120px, rgba(4, 28, 61, 0) 45%),
-      radial-gradient(circle 420px at 0% 100%, #372605 0%, rgba(55, 38, 5, 0) 100%); }
-    #boot .est { margin: calc(18px - 0.268px) 0 -0.268px; font: 600 11.22px/14px "Brickford Inter", -apple-system, system-ui, sans-serif;
-      letter-spacing: 0.2em; padding-left: 0.2em; color: #A9AEC2; }
+    /* T-092 (owner, 1 Jan 2027): the plain navy leather (Tokens.midnight), a gold rule, and Cinzel. T-086's glow is gone. */
+    #boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 0.9px); background: #C89B60; }
+    #boot .est { margin: 0 0 -0.9px; font: 600 11px/15px "Brickford Cinzel", Georgia, serif;
+      letter-spacing: 0.16em; padding-left: 0.16em; color: #C3B797; }
     /* The crest: just the logo, still. No numbers, no motion: it is only a wait. Its width and
        height attributes reserve the box before it decodes; the height follows its own ratio. */
     #boot .crest-img { display: block; width: 180px; height: auto; }
-    #boot .fail { display: none; max-width: 460px; width: 100%; margin-top: 26px; font-size: 14px; color: #E6E8EF; }
+    #boot .fail { display: none; max-width: 460px; width: 100%; margin-top: 26px; font-size: 14px; color: #F3EAD6; }
     #boot.failed .fail { display: block; }
     #boot.failed { justify-content: flex-start; overflow: auto; }
     #boot .fail h1 { font: 700 19px/1.3 Georgia, serif; margin: 0 0 8px; color: #fff; }
-    #boot .fail pre { white-space: pre-wrap; word-break: break-word; background: #1E2230; border: 1px solid #2E3344;
-      border-radius: 12px; padding: 12px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #E6E8EF; }
-    #boot .fail button { margin-top: 14px; min-height: 48px; width: 100%; border: 0; border-radius: 16px; background: #1E4F8F;
-      color: #fff; font: 700 14px/1 -apple-system, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    #boot .fail pre { white-space: pre-wrap; word-break: break-word; background: #16284A; border: 1px solid #C89B60;
+      border-radius: 2px; padding: 12px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #F3EAD6; }
+    #boot .fail button { margin-top: 14px; min-height: 48px; width: 100%; border: 0; border-radius: 2px; background: #C89B60;
+      color: #0A1324; font: 700 14px/1 "Brickford Cinzel", Georgia, serif; letter-spacing: .08em; text-transform: uppercase; }
     #boot.gone { opacity: 0; pointer-events: none; }
   </style>
   <script>
@@ -102,7 +93,7 @@
      fonts) and finished <script> loads (main.dart.js) from the resource timing
      entries. The total is the build's own sum, written in by tools/build-app.sh. */
   (function () {
-    var TOTAL = +"13074380" || 0, LIMIT = 25000, t0 = Date.now();
+    var TOTAL = +"12938626" || 0, LIMIT = 25000, t0 = Date.now();
     var streamed = 0, scripts = {}, booted = false, failed = false, errs = [], origFetch = window.fetch;
     function $(id) { return document.getElementById(id); }
     function got() { var n = streamed; for (var k in scripts) n += scripts[k]; return n; }
@@ -197,6 +188,7 @@
   <div id="boot" role="status" aria-live="polite" aria-label="Loading Brickford">
     <!-- T-087: the owner's crest, the very file the Flutter splash loads (tools/crest-gen.js). -->
     <img class="crest-img" src="assets/assets/brand/crest.webp" width="1110" height="992" alt="Brickford" decoding="sync">
+    <div class="rule"></div>
     <div class="est">SELF-BUILT UNIVERSITY</div>
     <div class="fail" role="alert">
       <h1>Brickford hasn&rsquo;t started</h1>

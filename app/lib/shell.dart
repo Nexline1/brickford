@@ -1,6 +1,5 @@
-// The four tabs: Home, Learn, Build, Profile, under a floating frosted
-// bar (icon + tiny label per tab, a soft pill behind the selected one) with a
-// separate round search button beside it.
+// The four tabs: Home, Learn, Build, Profile, and Search, in a docked paper bar
+// under a gold rule (T-092): an engraved glyph over its name in capitals.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -16,6 +15,7 @@ import 'theme/theme.dart';
 import 'theme/tokens.dart';
 import 'widgets/blocks.dart';
 import 'widgets/brickford_field.dart';
+import 'widgets/ornament.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -55,10 +55,10 @@ class _ShellState extends State<Shell> {
   }
 
   static const tabs = [
-    (Icons.home_outlined, Icons.home_rounded, 'Home'),
-    (Icons.school_outlined, Icons.school, 'Learn'),
-    (Icons.construction_outlined, Icons.construction, 'Build'),
-    (Icons.person_outline, Icons.person, 'Profile'),
+    (Glyphs.temple, 'Home'),
+    (Glyphs.book, 'Learn'),
+    (Glyphs.compass, 'Build'),
+    (Glyphs.laurel, 'Profile'),
   ];
 
   @override
@@ -79,33 +79,21 @@ class _ShellState extends State<Shell> {
               ],
             ),
           ),
+          // T-092: docked, paper under a gold rule, search as its fifth entry (it floated, with a round search button).
           Positioned(
-            left: 16.w,
-            right: 16.w,
-            bottom: Tokens.barGap + bottom,
-            child: Row(
-              children: [
-                Expanded(
-                  child: BrickfordBar(
-                    key: const ValueKey('brickford-tabs'),
-                    index: index,
-                    tabs: tabs,
-                    onSelect: (i) => setState(() {
-                      _built.add(i);
-                      index = i;
-                    }),
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                FrostButton(
-                  key: const ValueKey('brickford-search'),
-                  icon: Icons.search,
-                  tooltip: 'Search',
-                  id: 'search',
-                  size: Tokens.barHeight,
-                  onPressed: () => showSearchSheet(context),
-                ),
-              ],
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BrickfordBar(
+              key: const ValueKey('brickford-tabs'),
+              index: index,
+              tabs: tabs,
+              inset: bottom,
+              onSearch: () => showSearchSheet(context),
+              onSelect: (i) => setState(() {
+                _built.add(i);
+                index = i;
+              }),
             ),
           ),
         ],
@@ -115,38 +103,37 @@ class _ShellState extends State<Shell> {
 }
 
 class BrickfordBar extends StatelessWidget {
-  const BrickfordBar({super.key, required this.index, required this.tabs, required this.onSelect});
+  const BrickfordBar({super.key, required this.index, required this.tabs, required this.onSelect, required this.onSearch, this.inset = 0});
   final int index;
-  final List<(IconData, IconData, String)> tabs;
+  final List<(String, String)> tabs;
   final ValueChanged<int> onSelect;
+  final VoidCallback onSearch;
+
+  /// The home indicator's height, under the bar's own.
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
-    // No live blur (a BackdropFilter re-samples and re-blurs everything under it on every frame the sheet
-    // scrolls, which is what made the phone lag): the 90% white fill and the hairline carry the frosted
-    // look, a small shadow floats it, and the RepaintBoundary paints the bar once and only composites it.
     return RepaintBoundary(
-      child: Container(
-        height: Tokens.barHeight,
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Tokens.frost,
-          borderRadius: BorderRadius.circular(Tokens.barHeight / 2),
-          border: Border.all(color: Tokens.hairline),
-          boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 12, offset: Offset(0, 4))],
-        ),
-        child: Row(
+      child: Material(
+        color: Tokens.frost,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (var i = 0; i < tabs.length; i++)
-              Expanded(
-                child: BarTab(
-                  key: ValueKey('tab-${tabs[i].$3}'),
-                  icon: i == index ? tabs[i].$2 : tabs[i].$1,
-                  label: tabs[i].$3,
-                  selected: i == index,
-                  onTap: () => onSelect(i),
-                ),
+            const DoubleRule(),
+            SizedBox(
+              height: Tokens.barHeight - 6,
+              child: Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    Expanded(
+                      child: BarTab(key: ValueKey('tab-${tabs[i].$2}'), glyph: tabs[i].$1, label: tabs[i].$2, selected: i == index, onTap: () => onSelect(i)),
+                    ),
+                  Expanded(child: BarTab(key: const ValueKey('brickford-search'), id: 'search', glyph: Glyphs.lens, label: 'Search', selected: false, onTap: onSearch)),
+                ],
               ),
+            ),
+            SizedBox(height: inset),
           ],
         ),
       ),
@@ -155,9 +142,9 @@ class BrickfordBar extends StatelessWidget {
 }
 
 class BarTab extends StatelessWidget {
-  const BarTab({super.key, required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
+  const BarTab({super.key, required this.glyph, required this.label, required this.selected, required this.onTap, this.id});
+  final String glyph, label;
+  final String? id;
   final bool selected;
   final VoidCallback onTap;
 
@@ -165,36 +152,33 @@ class BarTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? Tokens.accent : Tokens.ink2;
     return Semantics(
-      identifier: 'tab-$label',
+      identifier: id ?? 'tab-$label',
       selected: selected,
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? Tokens.accentWash : Colors.transparent,
-        borderRadius: BorderRadius.circular(26),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(26),
-          onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 22, color: fg),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                style: body(10, color: fg, weight: FontWeight.w700),
-              ),
-            ],
-          ),
+      child: InkWell(
+        splashColor: Colors.transparent,
+        highlightColor: Tokens.accentWash,
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            EngravedGlyph(glyph, color: fg),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, maxLines: 1, style: caps(10.5, color: fg, weight: selected ? FontWeight.w700 : FontWeight.w600, spacing: 0.03).copyWith(fontSize: 11)),
+            ),
+            Container(width: 22, height: 2, margin: const EdgeInsets.only(top: 1), color: selected ? Tokens.ruleGold : Colors.transparent),
+          ],
         ),
       ),
     );
   }
 }
 
-/// The round search button's sheet: every lecture in the plan, by title or code.
+/// The Search entry's sheet: every lecture in the plan, by title or code.
 Future<void> showSearchSheet(BuildContext context) {
   final m = AppScope.of(context);
   final all = [

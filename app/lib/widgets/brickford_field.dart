@@ -1,5 +1,4 @@
-// The blueprint's input (§3): light slate fill, 16px radius, no outline in any
-// state, a black45 prefix icon, explicit padding.
+// The input (T-092): a leaf with a hairline edge, navy while focused, a quiet prefix icon, explicit padding.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -38,7 +37,9 @@ class BrickfordField extends StatelessWidget {
   /// The semantics identifier (what a browser harness finds it by).
   final String? id;
 
-  static const _none = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Tokens.radius)), borderSide: BorderSide.none);
+  // T-092: a ruled box on the paper; the rule turns navy while it is being written in.
+  static const _rule = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Tokens.radius)), borderSide: BorderSide(color: Tokens.hairline));
+  static const _focus = OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Tokens.radius)), borderSide: BorderSide(color: Tokens.accent, width: 1.5));
 
   @override
   Widget build(BuildContext context) {
@@ -61,12 +62,12 @@ class BrickfordField extends StatelessWidget {
         hintStyle: fieldStyle(body(15, color: Tokens.ink2)),
         prefixIcon: Icon(icon, color: Tokens.quiet),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        border: _none,
-        enabledBorder: _none,
-        focusedBorder: _none,
-        disabledBorder: _none,
-        errorBorder: _none,
-        focusedErrorBorder: _none,
+        border: _rule,
+        enabledBorder: _rule,
+        focusedBorder: _focus,
+        disabledBorder: _rule,
+        errorBorder: _rule,
+        focusedErrorBorder: _focus,
       ),
     );
     return id == null ? field : Semantics(identifier: id, child: field);

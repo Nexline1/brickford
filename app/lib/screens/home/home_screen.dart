@@ -10,6 +10,7 @@ import '../../engine/dates.dart';
 import '../../engine/engine.dart';
 import '../../engine/lecture_practice.dart';
 import '../../engine/record.dart';
+import '../../engine/roman.dart';
 import '../../state/app_model.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
@@ -95,19 +96,8 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  'Day ',
-                  style: body(16, color: Tokens.onMidnight2, weight: FontWeight.w500),
-                ),
-                Text(
-                  '$dayN',
-                  key: const ValueKey('home-day'),
-                  style: body(16, color: Tokens.onMidnight, weight: FontWeight.w800),
-                ),
-                Text(
-                  ' / $total',
-                  style: body(16, color: Tokens.onMidnight2, weight: FontWeight.w500),
-                ),
+                // T-092: the day in Roman, spoken as plain numbers.
+                romanText('Day $dayN of $total', key: const ValueKey('home-day'), style: caps(14, color: Tokens.onMidnight2, spacing: 0.07)),
               ],
             ),
             SizedBox(width: 12.w),
@@ -171,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
               key: const ValueKey('home-monk'),
               id: 'home-monk',
               icon: Icons.self_improvement,
-              label: 'Day $monk / ${Engine.MONK.days}',
+              label: romanize('Day $monk of ${Engine.MONK.days}'),
               onTap: () => openMonk(context),
             )
           : null,
@@ -272,6 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
         // The first rep owed (app.js: the dashboard's row to #/practice); repsDue is empty on a rest day.
         ?practiceRow(context, m),
+        if (shown.isNotEmpty) const SheetLabel(Icons.auto_stories_outlined, 'Today\u2019s lectures'),
         for (final it in shown)
           if (it.pseudo)
             ItemBlock(
@@ -282,6 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             LectureCard(
               key: ValueKey('home-lesson-${it.key}'),
+              order: items.indexOf(it) + 1,
               title: it.title,
               code: it.code,
               span: it.spanN != null && it.spanN! > 1 ? '${it.dayN}/${it.spanN}' : null,
@@ -408,7 +400,7 @@ class _DayProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final full = of > 0 && n >= of;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final label = '$n / $of today${full ? (sealed ? ' \u00b7 sealed' : ' \u00b7 Seal the day') : ''}';
+    final label = '$n of $of today${full ? (sealed ? ' \u00b7 sealed' : ' \u00b7 Seal the day') : ''}';
     final row = Row(
       children: [
         Expanded(
@@ -417,20 +409,22 @@ class _DayProgress extends StatelessWidget {
             tween: Tween(begin: 0, end: frac),
             duration: still ? Duration.zero : const Duration(milliseconds: 600),
             curve: Curves.easeOutCubic,
-            builder: (_, v, _) => LinearProgressIndicator(
+            builder: (_, v, _) => Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(border: Border.all(color: Tokens.ruleGold)),
+              child: LinearProgressIndicator(
               value: v,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-              color: full ? Tokens.goldInk : Tokens.accent,
-              backgroundColor: Tokens.track,
+              minHeight: 7,
+              color: full ? Tokens.ruleGold : Tokens.accent,
+              backgroundColor: Tokens.sheet,
               // Flutter's progress semantics take a number for the value; the words go in the label.
               semanticsLabel: 'Today\u2019s lectures, $n of $of cleared',
               semanticsValue: '${(frac * 100).round()}',
-            ),
+            )),
           ),
         ),
         SizedBox(width: 12.w),
-        Text(label, key: const ValueKey('home-day-count'), style: body(13, color: full ? Tokens.ink : Tokens.ink2, weight: full ? FontWeight.w600 : FontWeight.w400)),
+        romanText(label, key: const ValueKey('home-day-count'), style: body(13, color: full ? Tokens.ink : Tokens.ink2, weight: full ? FontWeight.w600 : FontWeight.w400)),
       ],
     );
     return Column(
@@ -470,16 +464,15 @@ class _NextUp extends StatelessWidget {
       key: const ValueKey('home-nextup'),
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tokens.cardRadius),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Tokens.accentWash]),
-        border: Border.all(color: Tokens.hairline),
+        color: Tokens.fieldFill,
+        border: Border.all(color: Tokens.ruleGold),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              LeadTile(icon: icon, color: Tokens.accent, fg: Colors.white),
+              LeadTile(icon: icon, color: Tokens.accent, fg: Tokens.onAccent),
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(
@@ -488,13 +481,13 @@ class _NextUp extends StatelessWidget {
                     if (code.isNotEmpty)
                       Text(
                         code,
-                        style: body(11.5, color: Tokens.ink2, weight: FontWeight.w700).copyWith(letterSpacing: 0.8),
+                        style: caps(11.5, color: Tokens.goldInk),
                       ),
                     Text(
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: body(15.5, weight: FontWeight.w700, height: 1.3),
+                      style: body(19, weight: FontWeight.w600, height: 1.15),
                     ),
                   ],
                 ),
@@ -521,7 +514,7 @@ class _ReviewRow extends StatelessWidget {
     return Container(
       key: const ValueKey('home-review'),
       padding: EdgeInsets.fromLTRB(12.w, 10.h, 10.w, 10.h),
-      decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+      decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
       child: Row(
         children: [
           const LeadTile(icon: Icons.psychology_alt_outlined),

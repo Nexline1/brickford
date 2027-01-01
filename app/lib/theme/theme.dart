@@ -8,12 +8,24 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
-/// Playfair Display for display headings, Inter for everything else.
-TextStyle display(double size, {Color color = Tokens.onMidnight, FontWeight weight = FontWeight.w700}) =>
-    GoogleFonts.playfairDisplay(fontSize: size.sp, color: color, fontWeight: weight, height: 1.1);
+/// T-092: Cinzel (Roman inscription capitals) for titles, section heads, buttons and numerals; EB Garamond for
+/// everything that is read. Only the weights bundled in assets/fonts/ are ever asked for: google_fonts matches a
+/// file by its exact weight and fetching is off, so an unbundled one would fall back silently (brand_test holds it).
+FontWeight garamondWeight(FontWeight w) => w.value >= 700 ? FontWeight.w700 : w.value >= 600 ? FontWeight.w600 : FontWeight.w400;
+FontWeight cinzelWeight(FontWeight w) => w.value >= 700 ? FontWeight.w700 : FontWeight.w600;
 
+/// Cinzel has no lower case (small capitals instead) and is wide, so it is set at 0.84 of the size asked for.
+TextStyle display(double size, {Color color = Tokens.onMidnight, FontWeight weight = FontWeight.w700}) =>
+    GoogleFonts.cinzel(fontSize: size.sp * 0.84, color: color, fontWeight: cinzelWeight(weight), height: 1.18, letterSpacing: size * 0.012);
+
+/// Garamond's letters are small for their size: 1.12 of the size asked for, and never under 13.
+double bodySize(double size) => math.max(13, size * 1.12);
 TextStyle body(double size, {Color? color = Tokens.ink, FontWeight weight = FontWeight.w400, double? height}) =>
-    GoogleFonts.inter(fontSize: size.sp, color: color, fontWeight: weight, height: height);
+    GoogleFonts.ebGaramond(fontSize: math.max(13, bodySize(size).sp), color: color, fontWeight: garamondWeight(weight), height: height);
+
+/// A label in spaced capitals: buttons, tabs, section heads.
+TextStyle caps(double size, {Color? color = Tokens.ink, FontWeight weight = FontWeight.w700, double spacing = 0.08}) =>
+    GoogleFonts.cinzel(fontSize: size.sp, color: color, fontWeight: cinzelWeight(weight), height: 1.2, letterSpacing: size * spacing);
 
 /// iOS Safari zooms the page when a text field under 16 logical px takes focus, and the
 /// zoom shifts the page sideways. Every text field's style goes through this floor.
@@ -25,9 +37,9 @@ ThemeData brickfordTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: Tokens.midnight,
     colorScheme: base.colorScheme.copyWith(primary: Tokens.primary, onPrimary: Tokens.onPrimary, surface: Tokens.sheet),
-    // Not GoogleFonts.interTextTheme: google_fonts 9 builds on package:material_ui, whose TextTheme is not
+    // Not GoogleFonts.*TextTheme: google_fonts 9 builds on package:material_ui, whose TextTheme is not
     // this one. Every visible style is set through body() and display(); this is the fallback family.
-    textTheme: base.textTheme.apply(fontFamily: GoogleFonts.inter().fontFamily, bodyColor: Tokens.ink, displayColor: Tokens.ink),
+    textTheme: base.textTheme.apply(fontFamily: GoogleFonts.ebGaramond().fontFamily, bodyColor: Tokens.ink, displayColor: Tokens.ink),
     pageTransitionsTheme: kIsWeb ? webPageTransitions : base.pageTransitionsTheme,
   );
 }

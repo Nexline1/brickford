@@ -31,14 +31,13 @@ class SegBar extends StatelessWidget {
               height: 6,
               margin: EdgeInsets.only(right: i == seg.length - 1 ? 0 : 3),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
                 color: s == 'ok'
                     ? Tokens.doneOnDark
                     : s == 'miss'
-                    ? const Color(0xFFE5656B)
+                    ? const Color(0xFFF0897C)
                     : i == now
                     ? Tokens.navyOnDark
-                    : Colors.white24,
+                    : const Color(0xFF3A4864),
               ),
             ),
           ),
@@ -137,7 +136,7 @@ class _QuestionViewState extends State<QuestionView> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Tokens.radius),
             side: accent == null
-                ? BorderSide.none
+                ? const BorderSide(color: Tokens.hairline)
                 : BorderSide(color: accent, width: 1.5),
           ),
           child: InkWell(
@@ -246,7 +245,7 @@ class _QuestionViewState extends State<QuestionView> {
             padding: EdgeInsets.all(14.w),
             decoration: BoxDecoration(
               color: Tokens.accentWash,
-              borderRadius: BorderRadius.circular(Tokens.radius),
+              border: const Border(left: BorderSide(color: Tokens.ruleGold, width: 3)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

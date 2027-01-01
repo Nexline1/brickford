@@ -25,7 +25,7 @@ class StatTile extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 92),
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-        decoration: BoxDecoration(color: Tokens.fieldFill, borderRadius: BorderRadius.circular(Tokens.radius)),
+        decoration: BoxDecoration(color: Tokens.fieldFill, border: Border.all(color: Tokens.hairline)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -66,10 +66,9 @@ class StepButton extends StatelessWidget {
     final button = Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white,
-        shape: const CircleBorder(side: BorderSide(color: Tokens.hairline)),
+        color: Tokens.fieldFill,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tokens.radius), side: const BorderSide(color: Tokens.ruleGold)),
         child: InkWell(
-          customBorder: const CircleBorder(),
           onTap: onPressed,
           child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 20, color: onPressed == null ? Tokens.quiet : Tokens.ink, semanticLabel: tooltip)),
         ),
@@ -87,7 +86,8 @@ void toast(BuildContext context, String text) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: Tokens.card,
       duration: const Duration(seconds: 2),
-      content: Text(text, style: body(14, color: Colors.white, weight: FontWeight.w600)),
+      content: Text(text, style: body(14, color: Tokens.onMidnight, weight: FontWeight.w600)),
+      shape: const RoundedRectangleBorder(side: BorderSide(color: Tokens.coverRule)),
     ),
   );
 }

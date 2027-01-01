@@ -43,12 +43,12 @@ Future<void> main() async {
 }
 
 /// The face the splash draws: SELF-BUILT UNIVERSITY (T-087: BRICKFORD is the crest's own ribbon).
-List<TextStyle> splashFonts() => [GoogleFonts.inter(fontWeight: FontWeight.w600)];
+List<TextStyle> splashFonts() => [GoogleFonts.cinzel(fontWeight: FontWeight.w600)];
 
 /// The faces Home draws on its first frame (tools/boot-files.js lists the same files).
 List<TextStyle> shellFonts() => [
-      GoogleFonts.playfairDisplay(fontWeight: FontWeight.w700),
-      for (final w in const [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) GoogleFonts.inter(fontWeight: w),
+      for (final w in const [FontWeight.w600, FontWeight.w700]) GoogleFonts.cinzel(fontWeight: w),
+      for (final w in const [FontWeight.w400, FontWeight.w600, FontWeight.w700]) GoogleFonts.ebGaramond(fontWeight: w),
     ];
 
 /// Asks google_fonts for [styles] (building a style starts its load) and waits

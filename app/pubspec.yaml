@@ -26,5 +26,5 @@ flutter:
   assets:
     - assets/brand/
     - assets/data/
-    - assets/fonts/inter/
-    - assets/fonts/playfair/
+    - assets/fonts/cinzel/
+    - assets/fonts/ebgaramond/

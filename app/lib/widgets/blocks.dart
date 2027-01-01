@@ -7,13 +7,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../engine/roman.dart';
 import '../state/app_model.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'crest.dart';
+import 'ornament.dart';
 
-/// A round frosted button, 44x44: over the video, in the branding row, and
-/// the bar's search button (at [size]).
+/// A square button with a gold edge, 44x44: over the video and in the branding row.
 class FrostButton extends StatelessWidget {
   const FrostButton({
     super.key,
@@ -35,8 +36,8 @@ class FrostButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = dark ? Colors.white.withValues(alpha: 0.16) : Tokens.frost;
-    final fg = dark ? Colors.white : Tokens.ink;
+    final fill = dark ? Tokens.badge : Tokens.frost;
+    final fg = dark ? Tokens.onMidnight : Tokens.ink;
     return Semantics(
       identifier: id,
       child: Tooltip(
@@ -45,9 +46,8 @@ class FrostButton extends StatelessWidget {
         // BackdropFilter would re-blur what is under it on every scrolled frame.
         child: Material(
           color: fill,
-          shape: CircleBorder(side: BorderSide(color: dark ? Colors.white24 : Tokens.hairline)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tokens.radius), side: BorderSide(color: dark ? Tokens.coverRule : Tokens.ruleGold)),
           child: InkWell(
-            customBorder: const CircleBorder(),
             onTap: onPressed,
             child: SizedBox(
               width: size,
@@ -61,8 +61,7 @@ class FrostButton extends StatelessWidget {
   }
 }
 
-/// A selectable chip: fully round, dark filled when selected, white with a
-/// hairline when not. 44 high, so it is a tap target and not a label.
+/// A ruled tab: spaced capitals over a hairline, a gold rule under the chosen one. 44 high, so it is a tap target.
 class BrickChip extends StatelessWidget {
   const BrickChip({super.key, required this.label, required this.selected, required this.onTap, this.icon});
   final String label;
@@ -72,25 +71,21 @@ class BrickChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : Tokens.ink;
+    final fg = selected ? Tokens.ink : Tokens.ink2;
     return Material(
-      color: selected ? Tokens.card : Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: selected ? Tokens.card : Tokens.hairline)),
+      color: selected ? Tokens.accentWash : Colors.transparent,
       child: InkWell(
-        customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Container(
           height: 44,
-          padding: EdgeInsets.symmetric(horizontal: 14.w),
+          padding: EdgeInsets.symmetric(horizontal: 13.w),
           alignment: Alignment.center,
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: selected ? Tokens.ruleGold : Tokens.hairline, width: selected ? 2.5 : 1))),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 17, color: fg), SizedBox(width: 6.w)],
-              Text(
-                label,
-                style: body(13.5, color: fg, weight: FontWeight.w600),
-              ),
+              if (icon != null) ...[Icon(icon, size: 16, color: fg), SizedBox(width: 6.w)],
+              Text(label, style: caps(12.5, color: fg, weight: selected ? FontWeight.w700 : FontWeight.w600, spacing: 0.05)),
             ],
           ),
         ),
@@ -112,34 +107,42 @@ class ChipRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: children.length,
-        separatorBuilder: (_, _) => SizedBox(width: 8.w),
+        separatorBuilder: (_, _) => const SizedBox.shrink(),
         itemBuilder: (_, i) => children[i],
       ),
     );
   }
 }
 
-/// The rounded-square tile at the start of a row.
+/// The mark at the head of a row: a Roman numeral, a short code or a fine icon, unboxed; a filled [color] makes it a
+/// small square seal (done, missed, an action). A one- or two-digit number is drawn in Roman and spoken as written.
 class LeadTile extends StatelessWidget {
-  const LeadTile({super.key, this.icon, this.text, this.color = Colors.white, this.fg = Tokens.ink});
+  const LeadTile({super.key, this.icon, this.text, this.color = Colors.transparent, this.fg = Tokens.accent});
   final IconData? icon;
   final String? text;
   final Color color, fg;
 
   @override
   Widget build(BuildContext context) {
+    final t = text ?? '';
+    final n = RegExp(r'^\d{1,2}$').hasMatch(t) ? int.parse(t) : null;
+    final seal = color.a > 0 && color != Colors.white;
     return Container(
       width: 44,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
-      child: icon != null
-          ? Icon(icon, size: 22, color: fg)
-          : Text(
-              text ?? '',
-              maxLines: 1,
-              style: body(12.5, color: fg, weight: FontWeight.w800),
-            ),
+      child: Container(
+        width: seal ? 34 : 44,
+        height: seal ? 34 : 44,
+        alignment: Alignment.center,
+        decoration: seal ? BoxDecoration(color: color, borderRadius: BorderRadius.circular(Tokens.radius)) : null,
+        child: icon != null
+            ? Icon(icon, size: seal ? 19 : 21, color: fg)
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(n != null ? roman(n) : t, maxLines: 1, semanticsLabel: n != null ? t : null, style: caps(n != null ? 16 : 13, color: fg, spacing: 0.02)),
+              ),
+      ),
     );
   }
 }
@@ -162,20 +165,20 @@ class ItemBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
-      child: Semantics(
+    // T-092: a line of the register, not a block: paper, with a hairline under it.
+    return Semantics(
         identifier: id,
         child: Material(
-        color: Tokens.fieldFill,
-        borderRadius: BorderRadius.circular(Tokens.radius),
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(Tokens.radius),
+          highlightColor: Tokens.accentWash,
+          splashColor: Colors.transparent,
           onTap: onTap,
-          child: ConstrainedBox(
+          child: Container(
             constraints: const BoxConstraints(minHeight: 64),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Tokens.hairline))),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 11.h),
               child: Row(
                 children: [
                   if (leading != null) ...[leading!, SizedBox(width: 12.w)],
@@ -188,7 +191,7 @@ class ItemBlock extends StatelessWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: body(14.5, weight: FontWeight.w700, height: 1.3),
+                          style: body(15, weight: FontWeight.w600, height: 1.22),
                         ),
                         if (subtitle != null) ...[
                           SizedBox(height: 2.h),
@@ -210,13 +213,12 @@ class ItemBlock extends StatelessWidget {
                       style: body(12.5, color: Tokens.ink2, weight: FontWeight.w700),
                     ),
                   ],
-                  if (onTap != null) ...[SizedBox(width: 8.w), const Icon(Icons.arrow_forward_ios, size: 14, color: Tokens.quiet)],
+                  if (onTap != null) ...[SizedBox(width: 8.w), const Icon(Icons.chevron_right, size: 18, color: Tokens.quiet)],
                 ],
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -233,7 +235,7 @@ class LessonGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, color, label) = switch (mark) {
       LessonMark.cleared => (Icons.check_circle, onDark ? Tokens.doneOnDark : Tokens.done, 'cleared'),
-      LessonMark.watched => (Icons.timelapse, onDark ? const Color(0xFFF2A93B) : Tokens.half, 'watched, quiz open'),
+      LessonMark.watched => (Icons.timelapse, onDark ? const Color(0xFFEAA256) : Tokens.half, 'watched, quiz open'),
       LessonMark.none => (Icons.radio_button_unchecked, onDark ? Tokens.onMidnight2 : Tokens.quiet, 'not watched'),
     };
     return Icon(icon, color: color, size: size, semanticLabel: label);
@@ -268,13 +270,7 @@ class FallbackTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Tokens.accent, Color(0xFF172238), Tokens.midnight],
-        ),
-      ),
+      decoration: const BoxDecoration(color: Tokens.card),
       child: Stack(
         children: [
           Positioned(
@@ -288,7 +284,7 @@ class FallbackTile extends StatelessWidget {
               bottom: 12,
               child: Text(
                 code!,
-                style: body(12, color: Colors.white70, weight: FontWeight.w800).copyWith(letterSpacing: 1.2),
+                style: caps(12, color: Tokens.onMidnight2),
               ),
             ),
         ],
@@ -297,8 +293,8 @@ class FallbackTile extends StatelessWidget {
   }
 }
 
-/// The dark lecture card: code and glyph, the title in white, the thumbnail
-/// with a round play button.
+/// A lecture as an entry of the register (T-092): its numeral, its title over the course and block, its length, and the
+/// mark when it is watched. [videoId] is kept for callers; the register shows no thumbnails.
 class LectureCard extends StatelessWidget {
   const LectureCard({
     super.key,
@@ -309,6 +305,7 @@ class LectureCard extends StatelessWidget {
     required this.mark,
     required this.onTap,
     this.span,
+    this.order,
   });
   final String title;
   final String? code;
@@ -318,78 +315,19 @@ class LectureCard extends StatelessWidget {
   final VoidCallback onTap;
   final String? span;
 
+  /// Its place in the list, from 1.
+  final int? order;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 14.h),
-      child: Semantics(
-        identifier: 'lecture',
-        child: Material(
-          color: Tokens.card,
-          borderRadius: BorderRadius.circular(Tokens.cardRadius),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(14.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      LessonGlyph(mark, size: 20, onDark: true),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          [code, span].whereType<String>().join('  ·  '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: body(11.5, color: Tokens.onMidnight2, weight: FontWeight.w700).copyWith(letterSpacing: 0.8),
-                        ),
-                      ),
-                      if (minutes != null)
-                        Text(
-                          '${minutes}m',
-                          style: body(12, color: Tokens.onMidnight2, weight: FontWeight.w600),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: body(16, color: Colors.white, weight: FontWeight.w700, height: 1.3),
-                  ),
-                  SizedBox(height: 12.h),
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Tokens.radius),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          VideoThumb(videoId: videoId, code: code),
-                          Positioned(
-                            right: 10,
-                            bottom: 10,
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                              child: const Icon(Icons.play_arrow_rounded, color: Tokens.ink, size: 28, semanticLabel: 'play'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    final seen = mark != LessonMark.none;
+    return ItemBlock(
+      id: 'lecture',
+      leading: seen || order == null ? SizedBox(width: 44, height: 44, child: Center(child: LessonGlyph(mark))) : LeadTile(text: '$order'),
+      title: title,
+      subtitle: [?code, if (span != null) 'part ${span!.replaceFirst('/', ' of ')}'].join(' · '),
+      meta: minutes != null ? '$minutes min' : null,
+      onTap: onTap,
     );
   }
 }
@@ -410,8 +348,8 @@ class RhythmBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
         color: Tokens.badge,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Tokens.gold.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(Tokens.radius),
+        border: Border.all(color: Tokens.coverRule),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -420,7 +358,7 @@ class RhythmBadge extends StatelessWidget {
           SizedBox(width: 6.w),
           Text(
             label,
-            style: body(13, color: Colors.white, weight: FontWeight.w800),
+            style: caps(11.5, color: Tokens.onMidnight, spacing: 0.04),
           ),
         ],
       ),
@@ -451,7 +389,7 @@ class Stat extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: Tokens.onMidnight2),
+          Icon(icon, size: 18, color: Tokens.gold),
           SizedBox(width: 5.w),
           Text(
             value,
@@ -490,25 +428,28 @@ class BigCount extends StatelessWidget {
   }
 }
 
+/// A ruled channel that fills with navy, and with gold once it is full.
 class ProgressBar extends StatelessWidget {
   const ProgressBar(this.value, {super.key});
   final double value;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+    final v = value.clamp(0, 1).toDouble();
+    return Container(
+      padding: const EdgeInsets.all(1.5),
+      decoration: BoxDecoration(border: Border.all(color: Tokens.ruleGold)),
       child: LinearProgressIndicator(
-        value: value.clamp(0, 1).toDouble(),
-        minHeight: 6,
-        backgroundColor: Tokens.track,
-        valueColor: const AlwaysStoppedAnimation(Tokens.accent),
+        value: v,
+        minHeight: 5,
+        backgroundColor: Tokens.sheet,
+        valueColor: AlwaysStoppedAnimation(v >= 1 ? Tokens.ruleGold : Tokens.accent),
       ),
     );
   }
 }
 
-/// A small section label on the sheet.
+/// A section head: spaced capitals over a gold rule.
 class SheetLabel extends StatelessWidget {
   const SheetLabel(this.icon, this.text, {super.key});
   final IconData icon;
@@ -516,19 +457,16 @@ class SheetLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 14.h, bottom: 10.h),
+    return Container(
+      margin: EdgeInsets.only(top: 20.h, bottom: 2.h),
+      padding: EdgeInsets.only(bottom: 7.h),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Tokens.ruleGold, width: 1.5))),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: Tokens.quiet),
+          Icon(icon, size: 16, color: Tokens.goldInk),
           SizedBox(width: 8.w),
           Expanded(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: body(14, color: Tokens.ink, weight: FontWeight.w800),
-            ),
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: caps(13.5, spacing: 0.06)),
           ),
         ],
       ),
@@ -556,9 +494,11 @@ Future<void> showListSheet(BuildContext context, {required String title, require
           Text(
             title,
             textAlign: TextAlign.center,
-            style: body(16, weight: FontWeight.w700),
+            style: caps(16),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 10.h),
+          const StarRule(),
+          SizedBox(height: 6.h),
           ...rows,
         ],
       ),

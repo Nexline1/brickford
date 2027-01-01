@@ -12,6 +12,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'blocks.dart';
 import 'crest.dart';
+import 'ornament.dart';
 
 class SheetScaffold extends StatelessWidget {
   const SheetScaffold({
@@ -81,7 +82,7 @@ class SheetScaffold extends StatelessWidget {
                       'BRICKFORD',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: display(17, color: Tokens.onMidnight).copyWith(letterSpacing: 17 * 0.14),
+                      style: caps(15, color: Tokens.onMidnight, spacing: 0.16),
                     ),
                   ),
                   ?trailing,
@@ -104,8 +105,9 @@ class SheetScaffold extends StatelessWidget {
     final sheet = Container(
       key: sheetKey,
       decoration: const BoxDecoration(color: Tokens.sheet, borderRadius: Tokens.sheetBorderRadius, boxShadow: Tokens.sheetShadow),
-      child: ClipRRect(
-        borderRadius: Tokens.sheetBorderRadius,
+      // T-092: the page opens with a gold double rule, which stays put while the page scrolls under it.
+      foregroundDecoration: const _HeadRule(),
+      child: ClipRect(
         // The scrolling content is its own layer: a scrolled frame repaints this, not the sheet's
         // shadow, the canvas behind it or the floating bar above it.
         child: RepaintBoundary(
@@ -125,13 +127,13 @@ class SheetScaffold extends StatelessWidget {
       return ColoredBox(
         key: canvasKey,
         color: Tokens.midnight,
-        child: CustomMultiChildLayout(
+        child: Leather(child: CustomMultiChildLayout(
           delegate: _GrowingCanvas(Tokens.sheetTop.h),
           children: [
             LayoutId(id: _GrowingCanvas.canvas, child: branding),
             LayoutId(id: _GrowingCanvas.sheet, child: sheet),
           ],
-        ),
+        )),
       );
     }
 
@@ -151,6 +153,23 @@ class SheetScaffold extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The double rule at the head of the page.
+class _HeadRule extends Decoration {
+  const _HeadRule();
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _HeadRulePainter();
+}
+
+class _HeadRulePainter extends BoxPainter {
+  @override
+  void paint(Canvas canvas, Offset o, ImageConfiguration c) {
+    final w = c.size!.width, p = Paint()..color = Tokens.coverRule;
+    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, w, 3), p);
+    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy + 3, w, 3), Paint()..color = Tokens.sheet);
+    canvas.drawRect(Rect.fromLTWH(o.dx, o.dy + 6, w, 1), p);
   }
 }
 

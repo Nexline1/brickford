@@ -60,7 +60,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 leading: LeadTile(text: '$n'),
                 title: 'Week $n',
                 numerals: true,
-                subtitle: shortRange(rw.from, rw.to),
+                subtitle: '{${shortRange(rw.from, rw.to)}}',
                 meta: '${e.revisionLectures(n)} lectures',
                 onTap: () => openUrl(revisionUrl(n)),
               );

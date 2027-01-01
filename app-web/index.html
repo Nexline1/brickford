@@ -27,10 +27,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Brickford">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=7">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=7">
-  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=7">
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=7">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=9">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=9">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=9">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=9">
   <title>Brickford</title>
   <link rel="manifest" href="manifest.json">
   <!-- T-072: the boot screen's face, the very file the app bundles (same origin, no other host),
@@ -52,7 +52,7 @@
        lib/widgets/crest.dart, fixed logical px). T-087 (owner, 7 Dec 2026): the crest is the
        owner's artwork, 180 wide at its own ratio, and its ribbon reads BRICKFORD, so the
        separate wordmark is gone; then (T-092) a 40x1 gold rule and SELF-BUILT UNIVERSITY
-       11/1.2 at .16em in Cinzel SemiBold. font-display: block, so the words wait for their own
+       11/13 at .16em in Cinzel SemiBold. font-display: block, so the words wait for their own
        face rather than flash a fallback. tools/verify-boot.js section 6 measures both screens.
        Two things CSS does differently from Flutter, undone here:
        - the baseline. Flutter's 1.2 line box is smaller than the face's content area (negative
@@ -60,7 +60,7 @@
          subtitle 1px off. So the line-height is the face's own rounded content height at its
          size (no leading, so every engine puts the baseline at the rounded ascent: Cinzel 11+4 =
          15px at 11), and negative margins of half the difference set that box exactly over
-         Flutter's (13.2: -0.9px).
+         Flutter's (13: -1px). The crest's box is 161 (160.86 by its ratio), so every part starts on a whole px.
        - letter-spacing. CSS adds it after the last letter too and centres that, Flutter centres
          the ink; padding-left of the same amount puts the words back on the centre line. */
     @font-face { font-family: "Brickford Cinzel"; src: url("assets/assets/fonts/cinzel/Cinzel-SemiBold.ttf") format("truetype");
@@ -69,12 +69,12 @@
       justify-content: center; padding: 24px; box-sizing: border-box; background: #0D1C36; color: #fff;
       font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; transition: opacity .25s; }
     /* T-092 (owner, 1 Jan 2027): the plain navy leather (Tokens.midnight), a gold rule, and Cinzel. T-086's glow is gone. */
-    #boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 0.9px); background: #C89B60; }
-    #boot .est { margin: 0 0 -0.9px; font: 600 11px/15px "Brickford Cinzel", Georgia, serif;
+    #boot .rule { width: 40px; height: 1px; margin: 14px 0 calc(12px - 1px); background: #C89B60; }
+    #boot .est { margin: 0 0 -1px; font: 600 11px/15px "Brickford Cinzel", Georgia, serif;
       letter-spacing: 0.16em; padding-left: 0.16em; color: #C3B797; }
     /* The crest: just the logo, still. No numbers, no motion: it is only a wait. Its width and
        height attributes reserve the box before it decodes; the height follows its own ratio. */
-    #boot .crest-img { display: block; width: 180px; height: auto; }
+    #boot .crest-img { display: block; width: 180px; height: 161px; }
     #boot .fail { display: none; max-width: 460px; width: 100%; margin-top: 26px; font-size: 14px; color: #F3EAD6; }
     #boot.failed .fail { display: block; }
     #boot.failed { justify-content: flex-start; overflow: auto; }
@@ -93,7 +93,7 @@
      fonts) and finished <script> loads (main.dart.js) from the resource timing
      entries. The total is the build's own sum, written in by tools/build-app.sh. */
   (function () {
-    var TOTAL = +"12938626" || 0, LIMIT = 25000, t0 = Date.now();
+    var TOTAL = +"12938726" || 0, LIMIT = 25000, t0 = Date.now();
     var streamed = 0, scripts = {}, booted = false, failed = false, errs = [], origFetch = window.fetch;
     function $(id) { return document.getElementById(id); }
     function got() { var n = streamed; for (var k in scripts) n += scripts[k]; return n; }

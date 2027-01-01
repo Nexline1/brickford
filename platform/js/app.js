@@ -3215,7 +3215,7 @@
   // on a day with no lectures (a rest day, the paused window). A read: nothing here writes.
   function dayProgHTML(real, sealed) {
     const pp = planProgress();
-    const plan = '<p class="dp-plan">' + pp.n + " of " + pp.of + " lectures \u00b7 Last lecture: " + esc(dayShort(pp.last, true)) + "</p>";
+    const plan = '<p class="dp-plan">' + pp.n + " of " + pp.of + " lectures<span class=\"dp-last\"> \u00b7 Last lecture: " + esc(dayShort(pp.last, true)) + "</span></p>";
     const sched = real.filter(it => !it.l.optional);
     if (!sched.length) return plan;
     const w = it => 1 / (it.spanN || 1);
@@ -3640,7 +3640,7 @@
       ? '<a class="btn lg one-go crs-go" href="' + nx.a.href + '">' +
         '<span class="go-t">' + (started ? "Continue: " + esc(clipTitle(nx.l.t, 48)) : "Start the course") + "</span>" + CHEV + "</a>" +
         '<p class="crs-next">' + (started ? "Lecture " : "Starts with lecture ") + (nx.li + 1) +
-        (nx.l.min ? " \u00b7 " + nx.l.min + "m" : "") + " \u00b7 " + esc(c.units[nx.ui].name) + "</p>"
+        (nx.l.min ? " \u00b7 " + nx.l.min + "m" : "") + "</p>"   /* T-092: the unit is the heading just below */
       : (c.quiz
           ? '<a class="btn lg one-go crs-go" href="#/quiz/' + c.quiz + '">Sit the examination' + CHEV + "</a>"
           : '<a class="btn lg one-go crs-go" href="#/workshop">Open the labs' + CHEV + "</a>") +
@@ -4836,7 +4836,7 @@
       '<div class="grid cols-2">' +
       '<div class="card" style="text-align:center;"><h2>Exam clock — ' + (d.minutes / 60) + ' hours</h2>' +
       '<div class="timer" id="diagTimer">' + String(Math.floor(d.minutes / 60)).padStart(2, "0") + ":" + String(d.minutes % 60).padStart(2, "0") + ':00</div>' +
-      '<div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">' +
+      '<div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">' +
       '<button class="btn" id="timerStart">Begin — exam conditions</button>' +
       '<button class="btn ghost" id="timerStop">Stop</button></div>' +
       '<p style="font-size:var(--fs-tiny); color:var(--ink-3); margin-top:10px;">The clock lives on this page — leave it open in a tab while you work on paper.</p></div>' +
@@ -6551,7 +6551,7 @@
   const TX_MODEL = "onnx-community/whisper-large-v3-turbo";
   const TX_REVISION = "360ebcde2559d60bb474678be3c1de9ef347d01a";
   const TX_MODEL_MB = 1115;
-  const TX_WORKER = "js/transcribe-worker.js?v=20270101a";
+  const TX_WORKER = "js/transcribe-worker.js?v=20270101c";
   const TX_MSG = {
     unsupported: "This browser cannot run the speech model, so this one stays audio only.",
     download: "Could not download the speech model. The recording is kept.",
@@ -7607,7 +7607,7 @@
     const extHTML = '<div class="glist mk-extbox"><a class="grow mk-ext" href="' + MONK.url + '" target="_blank" rel="noopener"><span class="g-main"><span class="g-t">Calendar and inbox</span></span></a></div>';
 
     return '<div class="view-enter mk">' + folio("Monk Mode", week || mkNice(iso)) +
-      '<div class="card one mk-head"><div class="mk-hl"><div class="one-kind">' + (n ? RN(head) : esc(head)) + '</div><div class="one-hint">' + esc(mkNice(iso)) + (week ? " · " + RN(week) : "") + "</div></div>" +
+      '<div class="card one mk-head"><div class="mk-hl"><div class="one-kind">' + (n ? RN(head) : esc(head)) + '</div><div class="one-hint">' + esc(mkNice(iso)) + (week ? '<span class="mk-wk"> · ' + RN(week) + "</span>" : "") + "</div></div>" +
       ringHTML(sc.pct, sc.pct + "%", "", "good", 64) + "</div>" +
       nowHTML + priHTML + topHTML + mapHTML + focusHTML + alsoHTML + numHTML + sumHTML + loopHTML + planHTML + extHTML + "</div>";
   };

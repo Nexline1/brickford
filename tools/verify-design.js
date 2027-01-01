@@ -204,7 +204,7 @@
 //   - the Theme menu is exactly Auto, Dark, Light, in that order ("Navy" and
 //     "Paper" are gone); a stored "parchment" (no marker) renders dark with
 //     Dark marked and is still stored "parchment" after a save (never
-//     rewritten); stored "forest" and "slate" paint dark from the first frame
+//     rewritten); stored "forest" and "slate" paint paper (T-092) from the first frame
 //     with app.js held, and after it runs, with zero state writes at boot;
 //   - index.html's PANEL map is the stylesheet's --panel for exactly the two
 //     themes.
@@ -711,7 +711,9 @@ function probe(names) {
   document.querySelectorAll(".btn, input[type=text], input[type=number], input[type=date], textarea, select").forEach(n => {
     if (!n.checkVisibility()) return;
     const bs = getComputedStyle(n).boxShadow;
-    if (layers(bs).some(visibleLayer)) deep.push(n.tagName.toLowerCase() + "." + String(n.className).split(/\s+/)[0] + " " + bs);
+    // T-092: a button may carry its plate's line: hard inset rings (no offset, no blur), never a gloss, lift or well.
+    const ring = l => /(^|\s)0px 0px 0px [0-9.]+px inset$/.test(l.trim());
+    if (layers(bs).some(l => visibleLayer(l) && !ring(l))) deep.push(n.tagName.toLowerCase() + "." + String(n.className).split(/\s+/)[0] + " " + bs);
   });
 
   const b = getComputedStyle(document.body);
@@ -1516,18 +1518,18 @@ function hairlineSource() {
   const top = readBlocks(css);
   const phone = top.filter(b => /^@media\s*\(max-width:\s*860px\)$/.test(b.prelude)).flatMap(b => readBlocks(b.body));
   const rule = (list, sel) => { const hits = list.filter(b => b.prelude === sel); return hits.length ? decls(hits.map(b => b.body).join(";")) : null; };
-  for (const [where, list, sel, prop, width] of [
-    ["the nav bar's scroll edge", phone, ".topbar::after", "border-bottom"],
+  // T-092: the two bars carry the gold double rule; the sidebar's is an inset shadow, measured on screen (sideState).
+  for (const [where, list, sel, prop, width, style] of [
+    ["the nav bar's edge", phone, ".topbar::after", "border-bottom", "3px", "double #c89b60"],
     // T-023 made this one a 1px edge all round the capsule (the spec's "1px
     // hairline edge"); it was a 0.5px top edge on a full-width bar.
-    ["the tab bar's edge", phone, ".tabbar", "border", "1px"],
-    ["the sidebar's trailing edge", top, ".sidebar", "border-right"],
-    ["a row's separator", top, ".grow::before", "border-top"],
+    ["the tab bar's edge", phone, ".tabbar", "border-top", "3px", "double var(--line-strong)"],
+        ["a row's separator", top, ".grow::before", "border-top"],
   ]) {
-    const px = width || "0.5px";
+    const px = width || "0.5px", st = style || "solid var(--line)";
     const r = rule(list, sel), v = r && effective(r, prop);
-    check("hairline: " + where + " is declared " + px + " solid var(--line) (" + sel + " " + prop + ")",
-      !!v && new RegExp("^" + px.replace(".", "\\.") + "\\s+solid\\s+var\\(--line\\)$").test(v), r ? prop + ": " + v : "no " + sel + " rule");
+    check("hairline: " + where + " is declared " + px + " " + st + " (" + sel + " " + prop + ")",
+      !!v && v.trim().replace(/\s+/g, " ") === px + " " + st, r ? prop + ": " + v : "no " + sel + " rule");
   }
 }
 
@@ -2270,7 +2272,7 @@ function t26cWeek() {
     qs: vis("#view .wk-q").map(c => { const l = c.querySelector("label"), i = c.querySelector("input, textarea");
       return { q: l ? __plain(l).trim() : null, forId: l ? l.htmlFor : null, input: i ? i.id : null, h: i ? i.getBoundingClientRect().height : 0 }; }),
     cards: vis("#view .wk-weeks > *").map(c => ({ tag: c.tagName, slot: c.classList.contains("wk-slot"), h: c.classList.contains("wk-slot") ? txt(c, "span") : txt(c, ".wk-h b"),
-      date: txt(c, ".wk-h span"), s: txt(c, ".wk-s"), fail: !!c.querySelector(".wk-s.wk-fail"), m: txt(c, ".wk-m"),
+      date: txt(c, ".wk-h > span"), s: txt(c, ".wk-s"), fail: !!c.querySelector(".wk-s.wk-fail"), m: txt(c, ".wk-m"),
       notes: c.tagName === "DETAILS" && c.open ? txt(c, ".wk-notes") : null, open: !!c.open,
       sh: c.querySelector("summary") ? c.querySelector("summary").getBoundingClientRect().height : 0 })),
     past: (g => g ? { t: __plain(g.firstChild).trim(), meta: txt(g, ".gh-meta") } : null)(vis("#view .ghead").find(g => /^Past weeks/.test(__plain(g)))),
@@ -2491,7 +2493,7 @@ function t28SeedClips(list) {
         if (m.h1 || TITLE_ROUTES.has(route)) {
           const em = m.h1 ? m.h1.ls / m.h1.size : NaN;
           check(where + ": the page h1 is the large title (" + large + "px: Cinzel 700 at 0.02em, or a lecture's title, which is read, in EB Garamond 600 untracked; T-092)",
-            !!m.h1 && m.h1.size === large && (route.startsWith("/lesson/") ? m.h1.weight === "600" && !(Math.abs(em) > 0.002) : m.h1.weight === "700" && Math.abs(em - 0.02) <= 0.002),
+            !!m.h1 && m.h1.size === large && (route === "/" || route.startsWith("/lesson/") ? m.h1.weight === "600" && !(Math.abs(em) > 0.002) : m.h1.weight === "700" && Math.abs(em - 0.02) <= 0.002),
             m.h1 ? m.h1.size + "px, weight " + m.h1.weight + ", " + em.toFixed(4) + "em, \"" + m.h1.text + "\"" : "no visible title h1 in the view");
         }
         // T-005's corner check, with T-024's shapes (the owner's decision of
@@ -2903,17 +2905,17 @@ function t28SeedClips(list) {
     await page.waitForSelector("#view > *");
     await frames(page);
     const a = await page.evaluate(readTheme);
-    check("switch (a) stored \"light\", no marker: opens dark (--bg " + BRIEF.dark["--bg"] + ", meta " + PANEL.dark + "), Dark marked",
-      a.theme === "dark" && a.bg === rgb(BRIEF.dark["--bg"]) && a.meta === PANEL.dark &&
-        a.picks.some(p => p.pick === "dark" && p.on) && a.picks.filter(p => p.on).length === 1,
+    check("switch (a) stored \"light\", no marker: opens on paper (--bg " + BRIEF.light["--bg"] + ", meta " + PANEL.light + "), Light marked (T-092)",
+      a.theme === "light" && a.bg === rgb(BRIEF.light["--bg"]) && a.meta === PANEL.light &&
+        a.picks.some(p => p.pick === "light" && p.on) && a.picks.filter(p => p.on).length === 1,
       "data-theme " + a.theme + ", --bg " + a.bg + ", meta " + a.meta + ", " + a.picks.filter(p => p.on).map(p => p.label).join(","));
     check("switch (a): opening the app writes nothing (no save at boot, so no push is armed)",
       a.writes === 0 && a.stored.theme === "light" && a.stored.mark === undefined,
       "state writes " + a.writes + ", stored " + JSON.stringify(a.stored));
     const w0 = await reallySave(page);
     const a2 = await page.evaluate(readTheme);
-    check("switch (a): after a real save the stored state has no theme key and themeNavyOnce true, still dark",
-      w0.after > w0.before && a2.stored.raw && a2.stored.has === false && a2.stored.mark === true && a2.theme === "dark",
+    check("switch (a): after a real save the stored state has no theme key and themeNavyOnce true, still paper",
+      w0.after > w0.before && a2.stored.raw && a2.stored.has === false && a2.stored.mark === true && a2.theme === "light",
       "state writes " + w0.before + " -> " + w0.after + ", stored " + JSON.stringify(a2.stored) + ", data-theme " + a2.theme);
     // (c) the explicit pick: Light from the menu, then a reload.
     await pickTheme(page, "light");
@@ -2965,7 +2967,7 @@ function t28SeedClips(list) {
   // (d) other stored themes, with no marker, are not touched. T-025: a removed
   // theme ("parchment") is not a theme any more, so it renders dark with Dark
   // marked — and it is still stored "parchment" after a save: never rewritten.
-  for (const [t, scheme, want, mark] of [["parchment", "light", "dark", "dark"], ["auto", "dark", "dark", "auto"], ["auto", "light", "light", "auto"]]) {
+  for (const [t, scheme, want, mark] of [["parchment", "dark", "light", "light"], ["auto", "dark", "dark", "auto"], ["auto", "light", "light", "auto"]]) {
     const { ctx, page, errors } = await fresh(browser,
       { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme }, undefined, bareSettings({ theme: t }));
     await page.goto(URL + "/", { waitUntil: "load" });
@@ -3015,8 +3017,8 @@ function t28SeedClips(list) {
     // the same as index.html's static meta theme-color, and its --bg.
     const man = JSON.parse(fs.readFileSync(path.join(ROOT, "platform/manifest.json"), "utf8"));
     const meta0 = (/<meta name="theme-color" content="(#[0-9a-fA-F]{6})">/.exec(html) || [])[1];
-    check("install: manifest.json theme_color is the default theme's --panel (" + PANEL.dark + ", as index.html's meta) and background_color its --bg (" + BRIEF.dark["--bg"] + ")",
-      String(man.theme_color).toLowerCase() === PANEL.dark && String(meta0).toLowerCase() === PANEL.dark && String(man.background_color).toLowerCase() === BRIEF.dark["--bg"],
+    check("install: manifest.json theme_color is the default theme's --panel (" + PANEL.light + ", as index.html's meta), and background_color is that leather too, the splash behind the crest (T-092)",
+      String(man.theme_color).toLowerCase() === PANEL.light && String(meta0).toLowerCase() === PANEL.light && String(man.background_color).toLowerCase() === PANEL.light,
       "theme_color " + man.theme_color + ", meta " + meta0 + ", background_color " + man.background_color);
     const sw = {};
     for (const m of html.matchAll(/data-theme-pick="(\w+)"><span class="swatch" style="background:([^"]+)"/g)) sw[m[1]] = m[2].toLowerCase();
@@ -3041,15 +3043,15 @@ function t28SeedClips(list) {
   for (const [label, seedTheme, scheme, want, extra, removed] of [
     // The navy switch (round 3): "light" with no marker paints navy from the
     // first frame, on a light phone so it is not the phone speaking.
-    ["stored \"light\", no marker, phone light", undefined, "light", "dark", bareSettings({ theme: "light" })],
+    ["stored \"light\", no marker, phone dark", undefined, "dark", "light", bareSettings({ theme: "light" })],
     ["stored \"light\" + marker, phone dark", "light", "dark", "light"],
-    ["nothing stored, phone light", undefined, "light", "dark"],
+    ["nothing stored, phone dark", undefined, "dark", "light"],
     ["stored \"auto\", phone dark", "auto", "dark", "dark"],
     ["stored \"auto\", phone light", "auto", "light", "light"],
     // T-025: removed themes, no marker, on a LIGHT phone so dark is not the
     // phone speaking: dark from the first frame, nothing written at boot.
-    ["stored \"forest\" (removed), phone light", undefined, "light", "dark", bareSettings({ theme: "forest" }), "forest"],
-    ["stored \"slate\" (removed), phone light", undefined, "light", "dark", bareSettings({ theme: "slate" }), "slate"],
+    ["stored \"forest\" (removed), phone dark", undefined, "dark", "light", bareSettings({ theme: "forest" }), "forest"],
+    ["stored \"slate\" (removed), phone dark", undefined, "dark", "light", bareSettings({ theme: "slate" }), "slate"],
   ]) {
     const { ctx, page, errors } = await fresh(browser,
       { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: scheme }, seedTheme, extra);
@@ -3078,8 +3080,8 @@ function t28SeedClips(list) {
       const after = await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, writes: window.__stateWrites,
         stored: (JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").settings || {}).theme,
         meta: (document.querySelector('meta[name="theme-color"]') || {}).content || "" }));
-      check("first paint (" + label + "): after app.js ran, data-theme=\"dark\", meta " + PANEL.dark + ", zero state writes at boot, still stored \"" + removed + "\"",
-        after.theme === "dark" && after.meta === PANEL.dark && after.writes === 0 && after.stored === removed,
+      check("first paint (" + label + "): after app.js ran, data-theme=\"light\", meta " + PANEL.light + ", zero state writes at boot, still stored \"" + removed + "\"",
+        after.theme === "light" && after.meta === PANEL.light && after.writes === 0 && after.stored === removed,
         "data-theme " + after.theme + ", meta " + after.meta + ", state writes " + after.writes + ", stored " + JSON.stringify(after.stored));
     }
     check("first paint (" + label + "): no page errors", errors.length === 0, errors.join(" | "));
@@ -3358,8 +3360,8 @@ function t28SeedClips(list) {
         /^Day [1-9]\d* · Week \d+$/.test(a.chip.text) && a.chip.bg[3] === 0 &&
         /tabular-nums/.test(a.chip.fvn) && !/mono/i.test(a.chip.family) && a.chip.radius <= 2 && a.chip.right >= a.vw - 16,
         "\"" + a.chip.text + "\" on " + hx(a.chip.bg) + ", " + a.chip.fvn + ", right edge " + Math.round(a.chip.right) + " of " + a.vw);
-      check(where + ": the page h1 is the title (30px/700, no day meta in it)",
-        !!a.h1 && a.h1.size === "30px" && a.h1.weight === "700" && a.h1.tt === "none" && (a.h1.meta === null || a.h1.meta === "none"),
+      check(where + ": the page h1 is the title (30px/700, 600 when it names a lecture, no day meta in it)",
+        !!a.h1 && a.h1.size === "30px" && a.h1.weight === (route === "/" ? "600" : "700") && a.h1.tt === "none" && (a.h1.meta === null || a.h1.meta === "none"),
         a.h1 ? "\"" + a.h1.text + "\" " + a.h1.size + "/" + a.h1.weight + " " + a.h1.tt + (a.h1.meta ? ", meta " + a.h1.meta : "") : "no h1");
       check(where + ": the inline title is 19px/600 and reads the h1 (or the page name the h1 carries, T-083)",
         a.title.size === "19px" && a.title.weight === "600" && !!a.h1 && a.title.text === (a.h1.tb || a.h1.text),
@@ -6195,7 +6197,7 @@ function t28SeedClips(list) {
             for (let n; (n = tw.nextNode());) if (/brickford/i.test(__plain(n))) words.push(__plain(n).trim());
             const nav = document.querySelector(".sidebar .nav").getBoundingClientRect(), ft = document.querySelector(".sidebar-foot").getBoundingClientRect();
             return { w: Math.round(sb.width), cw: sv ? Math.round(sv.width * 10) / 10 : 0, ratio: sv && sv.height ? Math.round(sv.width / sv.height * 1000) / 1000 : 0,
-                     dx: sv ? Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right) / 2) * 10) / 10 : 99,
+                     dx: sv ? Math.round(Math.abs((sv.left + sv.right) / 2 - (sb.left + sb.right - 7) / 2) * 10) / 10 : 99,   // T-092: on the leather, which ends 7px in, at its gold edge
                      est: !!es && !!sv && es.checkVisibility() && es.getBoundingClientRect().top >= sv.bottom && __plain(es).trim().toUpperCase() === "SELF-BUILT UNIVERSITY",
                      words, gap: Math.round(ft.top - nav.bottom) };
           });
@@ -6356,7 +6358,8 @@ function t28SeedClips(list) {
       const dd = new Date(lastDay + "T00:00:00Z");
       const lastTxt = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][dd.getUTCDay()] + " " + dd.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][dd.getUTCMonth()] + " " + dd.getUTCFullYear();
       const probe = document.createElement("span"); probe.style.color = "var(--line-strong)"; hero.appendChild(probe); const gold = getComputedStyle(probe).color; probe.remove();
-      const bR = pb && pb.getBoundingClientRect(), fR = fill && fill.getBoundingClientRect(), dR = dp && dp.getBoundingClientRect();
+      // T-092: the bar is a ruled channel, so the fill is read against the channel, inside its rule and its gap.
+      const pc = pb && getComputedStyle(pb), bR = pb && { width: pb.getBoundingClientRect().width - ["borderLeftWidth", "borderRightWidth", "paddingLeft", "paddingRight"].reduce((a, k) => a + (parseFloat(pc[k]) || 0), 0) }, fR = fill && fill.getBoundingClientRect(), dR = dp && dp.getBoundingClientRect();
       return {
         has: !!pb, inHero: !!pb && hero.contains(pb), tag: dp ? dp.tagName : null, act: dp ? dp.getAttribute("data-act") : null, h: dR ? dR.height : 0,
         aria: pb ? { now: pb.getAttribute("aria-valuenow"), min: pb.getAttribute("aria-valuemin"), max: pb.getAttribute("aria-valuemax"), text: pb.getAttribute("aria-valuetext") } : null,

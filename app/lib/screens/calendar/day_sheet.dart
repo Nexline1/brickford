@@ -162,7 +162,7 @@ class DaySheet extends StatelessWidget {
             leading: const LeadTile(icon: Icons.diamond_outlined, color: Tokens.gold, fg: Tokens.espresso),
             title: 'Gate ${gate.n}',
             numerals: true,
-            subtitle: gate.label,
+            subtitle: '{${gate.label}}',
           ),
         ...rows,
         if (seal != null)

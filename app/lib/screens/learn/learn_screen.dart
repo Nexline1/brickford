@@ -201,7 +201,7 @@ class _LearnScreenState extends State<LearnScreen> {
           leading: const LeadTile(icon: Icons.build_outlined, color: Tokens.accent, fg: Tokens.onAccent),
           subtitle: 'Phase ${l['phase']}  ·  {~${l['hours']} h}',
           numerals: true,
-          title: '${l['title']}',
+          title: '{${l['title']}}',
           onTap: () => showLabSheet(context, l),
         ),
       if (rows == 0)
@@ -312,7 +312,7 @@ class _LearnScreenState extends State<LearnScreen> {
               : const LeadTile(icon: Icons.build_outlined),
           subtitle: 'Phase ${l['phase']}  ·  {~${l['hours']} h}',
           numerals: true,
-          title: '${l['title']}',
+          title: '{${l['title']}}',
           onTap: () => showLabSheet(context, l),
         ),
     ];

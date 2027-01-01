@@ -825,7 +825,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .pill.crimson { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 .pill.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
 
-input[type="text"], input[type="number"], input[type="date"], textarea, select {
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], textarea, select {
   width: 100%; background: var(--surface); color: var(--ink);
   border: 1px solid var(--line-strong); border-radius: var(--radius);
   padding: 9px 12px; font-family: var(--font-body); font-size: var(--fs-small);
@@ -1161,7 +1161,7 @@ i.cmark { display: inline-block; vertical-align: -2px; margin-right: 4px; }
   .stack-table td::before {
     content: attr(data-label);
     font-size: var(--fs-tiny); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--ink-3); text-align: left; flex-shrink: 0;
+    color: var(--ink-3); text-align: left; flex-shrink: 0; max-width: 100%;
   }
   /* A progress bar is a block child: as a flex item it would collapse to zero
      width, and its track shares the stacked row's colour — so stretch and
@@ -1428,7 +1428,8 @@ html { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 }
 /* At 320px three cells leave 75px of content, and "CATEGORY" in tracked caps
    needs 77. Six pixels of side padding buys the two it was short of. */
-@media (max-width: 360px) { .onecounts > * { padding: 9px 6px; } }
+/* The smallest phones: a shorter title keeps its button on the first screen. */
+@media (max-width: 360px) { #view h1.dash-title { font-size: 1.6875rem; line-height: 1.25; } .onecounts > * { padding: 9px 6px; } }
 /* --surface: --bg-2 was 1.009:1 on the light --bg, and the cell is text. */
 .onecounts > a:hover { text-decoration: none; background: var(--surface); }
 /* A cell that links is a control. It is inside a framed table whose rules are
@@ -1993,7 +1994,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .tabbar .tab-badge[hidden] { display: none; }
 
   /* 16px inputs stop mobile browsers from zooming the page on focus */
-  input[type="text"], input[type="number"], input[type="date"], textarea, select { font-size: 16px; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="password"], textarea, select { font-size: 16px; }
 
   /* ---- 44px, which is the size of a fingertip ----
      .btn.tiny has carried this rule and a comment about physical constants
@@ -2997,7 +2998,7 @@ summary.pd-row::-webkit-details-marker { display: none; }
 .wk-card > summary::-webkit-details-marker { display: none; }
 .wk-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
 .wk-h b { font-size: var(--fs-subhead); font-weight: 600; color: var(--ink); }
-.wk-h span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wk-h > span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 /* What was typed can be a URL: it may break anywhere rather than run out. */
 .wk-s { color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
 .wk-s.wk-fail { color: var(--bad); }
@@ -3714,6 +3715,9 @@ h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
 /* The filled button is a plate with a fine line inside its edge. */
 .btn:not(.ghost):not(.danger):not(.bare):not(:disabled) { box-shadow: inset 0 0 0 3px var(--btn-bg), inset 0 0 0 4px color-mix(in srgb, #c89b60 85%, var(--btn-bg)); }
 .btn:not(.ghost):not(.danger):not(.bare):not(:disabled):hover { box-shadow: inset 0 0 0 3px var(--btn-bg-hover), inset 0 0 0 4px #c89b60; }
+.btn.tiny { line-height: 1.3; }
+.btn.tiny > .pill { padding-top: 0; padding-bottom: 0; }
+.btn.tiny.bare { font-family: var(--font-body); }
 .btn.ghost:not(.bare) { background-color: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .btn:focus-visible { border-radius: 2px; }
 
@@ -3724,7 +3728,7 @@ h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
 
 /* A list is lines of a register on the paper, not a card. */
 .glist { background: transparent; border-radius: 0; box-shadow: none; }
-.glist .grow { padding-left: 4px; padding-right: 4px; }
+.glist .grow { padding: 12px 4px; }
 .glist .grow::before, .glist .grow:has(> .g-lead)::before { left: 0; right: 0; }
 .glist .grow:last-child { border-bottom: 1px solid var(--line); }
 /* A numeral's column holds the widest a list reaches (XXXVIII, XLVIII). */
@@ -3734,10 +3738,16 @@ h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
 /* The one thing on a page lies between two double rules, unboxed (its content has no side padding to sit in a box). */
 .card.one { background: transparent; border: 0; border-top: 3px double var(--line-strong); border-bottom: 3px double var(--line-strong); }
 
+/* Straight under the page's own double rule it does not open with a second. */
+.page-head + .card.one, .folio + .card.one { border-top: 0; }
+
 /* Progress: a ruled channel. */
 .bar { height: 9px; padding: 2px; background: transparent; border: 1px solid var(--line-strong); border-radius: 0; }
 .bar > i, .bar > u { border-radius: 0; }
 .bar.gold > i { background: var(--line-strong); }
+.q-card .pill { white-space: normal; max-width: 100%; letter-spacing: 0.02em; }
+.onecounts > * span { letter-spacing: 0.02em; }
+.cal-head .btn { font-size: 0.9375rem; }
 input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="search"], textarea, select { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
@@ -3745,6 +3755,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 [data-theme="dark"] #view p a:not(.btn), [data-theme="dark"] #view li a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 @media (max-width: 860px) {
+  /* The cover already ends in a double rule: Today's first section does not open with a second. */
+  .card.one.lead { border-top: 0; padding-top: 0; margin-top: 0; }
+  .card.one { padding-bottom: 48px; }
+  .glist .grow { padding-top: 14px; padding-bottom: 14px; }
   :root { --tabbar-h: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .topbar { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .topbar::after { opacity: 1; border-bottom: 3px double #c89b60; }
@@ -3764,3 +3778,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     -webkit-backdrop-filter: none; backdrop-filter: none; padding: 7px calc(14px + env(safe-area-inset-right, 0px)) 7px calc(14px + env(safe-area-inset-left, 0px));
   }
 }
+/* The smallest phones: a shorter title keeps its button on the first screen. */
+@media (max-width: 360px) { #view h1.dash-title { font-size: 1.6875rem; line-height: 1.25; } .onecounts > * span { letter-spacing: 0; } .mk-wk, .dp-last { display: none; } }
+/* A rest day is blank page in the library too, apart from a plain day. */
+[data-theme="dark"] .cal-cell.rest { background: var(--bg); }
+@media (prefers-contrast: more) { .sidebar { border-right: 1px solid #c89b60; } }

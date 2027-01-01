@@ -348,7 +348,7 @@ class SealTile extends StatelessWidget {
         ),
         title: 'Week $week',
         numerals: true,
-        subtitle: range,
+        subtitle: '{$range}',
         meta: shortDay(sunday),
         onTap: onTap,
       ),

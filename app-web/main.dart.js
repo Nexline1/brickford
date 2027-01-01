@@ -50811,7 +50811,7 @@ A.Ev.prototype={
 I(a){var s,r=this,q=null,p=r.f,o=p?B.a2:B.t
 p=p?B.dq:B.dn
 s=r.e
-return A.av(q,q,A.cV(q,q,q,new A.bp(B.bm,q,o,p,q),B.c.G(B.qW[B.e.aw(A.cB(A.c4(s)),7)],0,3)+" "+A.ac(B.c.G(s,8,10),q)+" "+A.aO6(s),!0,r.r,r.d,1,"Week "+r.c),!1,q,q,!1,q,!1,q,q,q,q,"seal",q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q)}}
+return A.av(q,q,A.cV(q,q,q,new A.bp(B.bm,q,o,p,q),B.c.G(B.qW[B.e.aw(A.cB(A.c4(s)),7)],0,3)+" "+A.ac(B.c.G(s,8,10),q)+" "+A.aO6(s),!0,r.r,"{"+r.d+"}",1,"Week "+r.c),!1,q,q,!1,q,!1,q,q,q,q,"seal",q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q)}}
 A.aJA.prototype={
 $1(a){return B.Fv},
 $S:553}
@@ -50864,7 +50864,7 @@ a4=a8!=null
 a2=A.a([A.aF(A.a([A.bI(A.aU(A.a([j,i,b,h,A.aF(g,B.o,e,B.f,B.i,e)],a2),B.B,e,B.f,B.i),1),new A.ay(new A.W(0,6*$.i().gC(),0,0),new A.lW(a3,34,a4,B.a5K),e)],a2),B.B,e,B.f,B.i,e),A.A(e,18*$.i().gC(),e)],a2)
 if(a4){b=a8.a
 a4=b[2]
-a2.push(A.cV(e,e,B.a5i,B.LL,e,!0,e,b[1],1,"Gate "+a4))}B.b.E(a2,p)
+a2.push(A.cV(e,e,B.a5i,B.LL,e,!0,e,"{"+b[1]+"}",1,"Gate "+a4))}B.b.E(a2,p)
 if(q!=null){b=q.a
 a2.push(new A.Ev(b[1],A.aOM(b[0],b[3]),b[2],c.E0(b[1])!=null,new A.a70(b0),B.a4I))}if(a9.length===0){b=28*$.i().gC()
 a2.push(new A.ay(new A.W(0,b,0,b),A.fw(new A.lW(a0?B.i4:B.kU,56,!1,e),e,e),e))}return A.P1(a2,this.d,B.a5Q,new A.W(20*o,0,20*n,28*k),B.e6)}}
@@ -51755,7 +51755,7 @@ d.push(new A.c8(B.LG,A.e(p.h(0,"label")),n,g,new A.ayb(a,p),g,!1,1,"due-pset-"+o
 o=A.e(m.h(0,"id"))
 n=A.e(m.h(0,"phase"))
 l=A.e(m.h(0,"hours"))
-d.push(new A.c8(B.LH,A.e(m.h(0,"title")),"Phase "+n+"  \xb7  {~"+l+" h}",g,new A.ayc(a,m),g,!0,1,"due-lab-"+o,g))}if(a0===0){s=28*$.i().gC()
+d.push(new A.c8(B.LH,"{"+A.e(m.h(0,"title"))+"}","Phase "+n+"  \xb7  {~"+l+" h}",g,new A.ayc(a,m),g,!0,1,"due-lab-"+o,g))}if(a0===0){s=28*$.i().gC()
 d.push(new A.ay(new A.W(0,s,0,s),B.Ks,g))}s=c.f
 if(s.length!==0){e=A.a([B.Wx],e)
 for(s=A.dH(s,0,A.ha(3,"count",t.S),A.Z(s).c),r=s.$ti,s=new A.b1(s,s.gu(0),r.i("b1<an.E>")),r=r.i("an.E");s.n();){o=s.d
@@ -51816,7 +51816,7 @@ o=A.e(l.h(0,j))
 n=A.T((f.b(d.h(0,l.h(0,j)))?f.a(d.h(0,l.h(0,j))):B.bM).h(0,"done"))?B.cI:B.qI
 m=A.e(l.h(0,"phase"))
 k=A.e(l.h(0,"hours"))
-g.push(new A.c8(n,A.e(l.h(0,"title")),"Phase "+m+"  \xb7  {~"+k+" h}",i,new A.ay5(a,l),i,!0,1,"all-lab-"+o,i))}return g}}
+g.push(new A.c8(n,"{"+A.e(l.h(0,"title"))+"}","Phase "+m+"  \xb7  {~"+k+" h}",i,new A.ay5(a,l),i,!0,1,"all-lab-"+o,i))}return g}}
 A.ayi.prototype={
 $1(a){return this.a},
 $S:23}
@@ -52748,7 +52748,7 @@ $S:0}
 A.ayG.prototype={
 $0(){var s=this.a,r=this.b,q=""+r,p="revision-"+q,o=s.ln(r).a
 o=A.aOM(o[0],o[3])
-return A.cV(null,p,new A.q(p,t.O),new A.bp(null,q,B.t,B.w,null),""+A.b5s(s,r)+" lectures",!0,new A.ayB(r),o,1,"Week "+q)},
+return A.cV(null,p,new A.q(p,t.O),new A.bp(null,q,B.t,B.w,null),""+A.b5s(s,r)+" lectures",!0,new A.ayB(r),"{"+o+"}",1,"Week "+q)},
 $S:96}
 A.ayB.prototype={
 $0(){return A.L0(A.tC().aj("../revision/week-"+B.c.aT(B.e.k(this.a),2,"0")+".pdf").k(0))},
@@ -54225,7 +54225,7 @@ h=!i?B.cI:new A.bp(f,l,B.t,B.w,f)
 if(i){j=n.b
 j=j>=0?""+j+"d":""+-j+"d over"}if(m===(b?f:d.a))m=new A.ar4(a1,n)
 else m=m===(q?f:c.a)?new A.ar5(a1,n):f
-a0.push(new A.c8(h,"Gate "+l+" \u2014 {"+n.c+"}",n.d,j,m,f,!0,3,k,new A.q(k,p)))}a0.push(new A.bz(B.dA,"Mastery, course by course",f))
+a0.push(new A.c8(h,"Gate "+l+" \u2014 {"+n.c+"}","{"+n.d+"}",j,m,f,!0,3,k,new A.q(k,p)))}a0.push(new A.bz(B.dA,"Mastery, course by course",f))
 for(b=e.f,a=b.length,s=t.s,o=0;o<b.length;b.length===a||(0,A.m)(b),++o){g=b[o]
 q=g.a
 m=g.d
@@ -56642,7 +56642,7 @@ $0(){},
 $S:16}
 A.MM.prototype={
 I(a){var s=null
-return A.b3Q(A.aU(A.a([new A.ve(160.86486486486487,"Brickford crest",!1,s),A.bi(s,s,B.n,B.a2,s,s,s,1,s,B.HV,s,s,s,40),A.V("SELF-BUILT UNIVERSITY",s,s,s,s,A.jA(11,B.au,0.08,B.F).arA(11,1.2,B.J,1.76),s,s)],t.p),B.o,s,B.f,B.ap))}}
+return A.b3Q(A.aU(A.a([A.A(new A.ve(160.86486486486487,"Brickford crest",!1,s),Math.ceil(160.86486486486487),s),A.bi(s,s,B.n,B.a2,s,s,s,1,s,B.HV,s,s,s,40),A.V("SELF-BUILT UNIVERSITY",s,s,s,s,A.jA(11,B.au,0.08,B.F).arA(11,1.1818181818181819,B.J,1.76),s,s)],t.p),B.o,s,B.f,B.ap))}}
 A.kL.prototype={
 M(){return"DayMark."+this.b}}
 A.lW.prototype={

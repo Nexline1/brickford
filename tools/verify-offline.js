@@ -71,7 +71,7 @@ function localRefs(html) {
 const THIRD = [...INDEX_HTML.matchAll(/\s(?:src|href)="(https:\/\/[^"]+)"/g)].map(m => m[1])
   .filter(u => /^https:\/\/(cdn\.jsdelivr\.net\/npm\/katex@|fonts\.googleapis\.com\/css)/.test(u));
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, "platform", "manifest.json"), "utf8"));
-// T-051: the self-hosted fonts the app's stylesheet names (Inter), read from
+// T-051: the self-hosted fonts the app's stylesheet names (Cinzel and EB Garamond, T-092), read from
 // css/style.css on disk, resolved the way the browser resolves them.
 const CSS_FONTS = [...new Set([...fs.readFileSync(path.join(ROOT, "platform", "css", "style.css"), "utf8")
   .matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)].map(m => new URL(m[1], "http://x/platform/css/style.css").pathname))];
@@ -304,11 +304,11 @@ const SEALED = { proxy: { server: "http://127.0.0.1:9" } };
   wantShellCount = wantShell.size;
   check(shell.length > 0 && !missShell.length, "this version's cache brickford-" + TOKEN + " holds index.html, everything it loads, and the manifest's icons (" +
     shell.length + " entries" + (missShell.length ? "; missing " + missShell.join(", ") : "") + ")");
-  // T-051: Inter is self-hosted, and a font the stylesheet names but the
+  // T-051: the faces are self-hosted, and a font the stylesheet names but the
   // worker does not hold is a page drawn in the fallback face offline.
   const fontsOnDisk = fs.readdirSync(path.join(ROOT, "platform", "fonts")).filter(f => /\.woff2$/.test(f)).map(f => "/platform/fonts/" + f);
   const missFonts = fontsOnDisk.filter(f => !CSS_FONTS.includes(f) || !shell.includes(f));
-  check(fontsOnDisk.length >= 2 && !missFonts.length, "and the " + fontsOnDisk.length + " self-hosted Inter woff2 files in platform/fonts, each named by css/style.css and held" +
+  check(fontsOnDisk.length >= 2 && !missFonts.length, "and the " + fontsOnDisk.length + " self-hosted woff2 files in platform/fonts, each named by css/style.css and held" +
     (missFonts.length ? "; missing " + missFonts.join(", ") : " (" + fontsOnDisk.map(f => f.split("/").pop()).join(", ") + ")"));
   const onDisk = ["data", "js", "css"].flatMap(d => fs.readdirSync(path.join(ROOT, "platform", d)).filter(f => /\.(js|css)$/.test(f)).map(f => "/platform/" + d + "/" + f));
   const missDisk = onDisk.filter(f => !shell.some(u => u.split("?")[0] === f));
@@ -323,7 +323,7 @@ const SEALED = { proxy: { server: "http://127.0.0.1:9" } };
   // The app can be installed: the manifest, its icons at the sizes it claims,
   // and the apple meta iOS reads instead.
   const icon = (size, purpose) => MANIFEST.icons.find(i => i.sizes === size + "x" + size && (i.purpose || "any").split(" ").includes(purpose));
-  const iconsTrue = MANIFEST.icons.every(i => { const s = pngSize(path.join(ROOT, "platform", i.src)); return s && i.sizes === s[0] + "x" + s[1] && i.type === "image/png"; });
+  const iconsTrue = MANIFEST.icons.every(i => { const s = pngSize(path.join(ROOT, "platform", i.src.split("?")[0])   /* T-092: the icon carries ?v= */); return s && i.sizes === s[0] + "x" + s[1] && i.type === "image/png"; });
   // Review r1, 6: the scope is the app's window. It is the site root, the
   // directory the worker answers for, so a revision PDF opened from the Home
   // Screen app stays inside it; start_url and id (the app's identity: moving
@@ -368,10 +368,10 @@ const SEALED = { proxy: { server: "http://127.0.0.1:9" } };
   }
   check(!bad.length, "every route verify-shell visits renders offline, the same page as online (" + SHELL_ROUTES.length + " routes" + (bad.length ? "; " + bad.join("; ") : "") + ")");
   // T-051: the face itself, offline. On this machine SF is not installed, so
-  // the stack lands on Inter, and its latin file has to come out of the cache.
+  // the stack lands on EB Garamond (T-092), and its latin file has to come out of the cache.
   const inter = await page.evaluate(async () => { await document.fonts.ready;
-    return [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "Inter").map(f => f.status); });
-  check(inter.includes("loaded") && !inter.includes("error"), "Inter, self-hosted, loads offline (FontFace status " + (inter.join(", ") || "none") + ")");
+    return [...document.fonts].filter(f => f.family.replace(/["']/g, "") === "EB Garamond").map(f => f.status); });
+  check(inter.includes("loaded") && !inter.includes("error"), "EB Garamond, self-hosted, loads offline (FontFace status " + (inter.join(", ") || "none") + ")");
   check(!w.failed.length && !w.errors.length, "offline, nothing of ours failed to load and nothing threw (" + w.failed.concat(w.errors).slice(0, 8).join(", ") + ")");
   // KaTeX: the script, auto-render and the stylesheet, all out of the cache.
   // Every route's math is typeset offline exactly as online, and the

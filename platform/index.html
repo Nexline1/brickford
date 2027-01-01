@@ -44,7 +44,7 @@
   if (meta) meta.setAttribute("content", PANEL[theme]);
 })();
 </script>
-<link rel="manifest" href="manifest.json?v=20270101a">
+<link rel="manifest" href="manifest.json?v=20270101c">
 <!-- iOS reads the apple-* pair; `mobile-web-app-capable` is the standard one that
      replaced it. Both, because Safari still honours only its own. -->
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,24 +55,24 @@
 <meta name="apple-mobile-web-app-title" content="Brickford">
 <!-- Must be a PNG. Safari ignores SVG for apple-touch-icon, which is why these
      are real files rather than the inline data URI the favicon uses. -->
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20270101a">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20270101a">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20270101c">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20270101c">
 <title>Brickford</title>
 <!-- Browser tab: the SAME full crest as the home-screen icon, at the sizes
      browsers actually request. PNG rather than the previous inline SVG,
      because an SVG gets scaled to 16px and the laurels turn to mud —
      rendering each size separately means 32px (what retina tabs use) is
      drawn properly instead of squeezed. -->
-<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=20270101a">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=20270101a">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=20270101a">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=20270101c">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=20270101c">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=20270101c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- T-092: the text is EB Garamond and the titles Cinzel, self-hosted from fonts/ by css/style.css. The only web font
      from Google is JetBrains Mono, for code (library documents and the record's hashes). -->
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="css/style.css?v=20270101a">
+<link rel="stylesheet" href="css/style.css?v=20270101c">
 </head>
 <body>
 <!-- T-083 #11: the first thing a keyboard reaches; it lands on the page itself. -->
@@ -105,7 +105,7 @@
       <!-- T-087 (owner, 7 Dec 2026): the owner's crest, cut out of platform/icons/crest-source.webp
            (tools/crest-cut.js) and placed by tools/crest-gen.js. Its ribbon reads BRICKFORD, so the
            separate wordmark and gold rule are gone. -->
-      <img class="crest-img" src="icons/crest-sidebar.webp?v=20270101a" width="600" height="536" alt="Brickford">
+      <img class="crest-img" src="icons/crest-sidebar.webp?v=20270101c" width="600" height="536" alt="Brickford">
       <div class="est" aria-hidden="true">Self-built university</div>
     </div>
 
@@ -200,11 +200,11 @@
        Courses, Practice, Week, More, the first four in the sidebar's order and
        under the sidebar's names. More holds the rest, grouped, and Settings. -->
   <a href="#/" data-route="/">
-    <svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10 L10 3 L17 10 M5 8.5 V17 H15 V8.5"/></svg>
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 9 L12 3.5 L21 9 Z M5.5 9 L5.5 18 M9.8 9 L9.8 18 M14.2 9 L14.2 18 M18.5 9 L18.5 18 M4 18 L20 18 M3 20.5 L21 20.5"/></svg>
     Today
   </a>
   <a href="#/courses" data-route="/courses">
-    <svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4 Q7 2.5 10 4.5 Q13 2.5 17 4 V15 Q13 13.5 10 15.5 Q7 13.5 3 15 Z M10 4.5 V15.5"/></svg>
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 6.2 C10 4.8 6.5 4.5 3 5 L3 18.6 C6.5 18.1 10 18.4 12 19.8 C14 18.4 17.5 18.1 21 18.6 L21 5 C17.5 4.5 14 4.8 12 6.2 Z M12 6.2 L12 19.8 M5.6 8.6 C7.2 8.5 8.6 8.7 9.8 9.2 M5.6 12 C7.2 11.9 8.6 12.1 9.8 12.6 M18.4 8.6 C16.8 8.5 15.4 8.7 14.2 9.2 M18.4 12 C16.8 11.9 15.4 12.1 14.2 12.6"/></svg>
     Courses
   </a>
   <a href="#/practice" data-route="/practice">
@@ -251,40 +251,40 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="data/curriculum.js?v=20270101a"></script>
-<script defer src="data/prerequisites.js?v=20270101a"></script>
-<script defer src="js/figures.js?v=20270101a"></script>
-<script defer src="js/lab.js?v=20270101a"></script>
-<script defer src="data/concepts-linear-algebra.js?v=20270101a"></script>
-<script defer src="data/summaries-math110.js?v=20270101a"></script>
-<script defer src="data/summaries-math110-mit.js?v=20270101a"></script>
-<script defer src="data/summaries-math120.js?v=20270101a"></script>
-<script defer src="data/summaries-math130.js?v=20270101a"></script>
-<script defer src="data/summaries-phys100.js?v=20270101a"></script>
-<script defer src="data/summaries-math210.js?v=20270101a"></script>
-<script defer src="data/summaries-sys250.js?v=20270101a"></script>
-<script defer src="data/summaries-ai200.js?v=20270101a"></script>
-<script defer src="data/summaries-ai210.js?v=20270101a"></script>
-<script defer src="data/summaries-ai310.js?v=20270101a"></script>
-<script defer src="data/summaries-res400.js?v=20270101a"></script>
-<script defer src="data/practice-math110.js?v=20270101a"></script>
-<script defer src="data/practice-math120.js?v=20270101a"></script>
-<script defer src="data/practice-math130.js?v=20270101a"></script>
-<script defer src="data/practice-phys100.js?v=20270101a"></script>
-<script defer src="data/practice-ai200.js?v=20270101a"></script>
-<script defer src="data/practice-cs100.js?v=20270101a"></script>
-<script defer src="data/checkpoints.js?v=20270101a"></script>
-<script defer src="data/workshop.js?v=20270101a"></script>
-<script defer src="data/storytelling.js?v=20270101a"></script>
-<script defer src="data/quiz-linear-algebra.js?v=20270101a"></script>
-<script defer src="data/quiz-calculus.js?v=20270101a"></script>
-<script defer src="data/quiz-probability.js?v=20270101a"></script>
-<script defer src="data/quiz-zero-to-hero.js?v=20270101a"></script>
-<script defer src="data/quiz-dsa.js?v=20270101a"></script>
-<script defer src="data/quiz-math-for-ml.js?v=20270101a"></script>
-<script defer src="data/quiz-llm-engineering.js?v=20270101a"></script>
-<script defer src="js/quiz-engine.js?v=20270101a"></script>
-<script defer src="js/app.js?v=20270101a"></script>
+<script defer src="data/curriculum.js?v=20270101c"></script>
+<script defer src="data/prerequisites.js?v=20270101c"></script>
+<script defer src="js/figures.js?v=20270101c"></script>
+<script defer src="js/lab.js?v=20270101c"></script>
+<script defer src="data/concepts-linear-algebra.js?v=20270101c"></script>
+<script defer src="data/summaries-math110.js?v=20270101c"></script>
+<script defer src="data/summaries-math110-mit.js?v=20270101c"></script>
+<script defer src="data/summaries-math120.js?v=20270101c"></script>
+<script defer src="data/summaries-math130.js?v=20270101c"></script>
+<script defer src="data/summaries-phys100.js?v=20270101c"></script>
+<script defer src="data/summaries-math210.js?v=20270101c"></script>
+<script defer src="data/summaries-sys250.js?v=20270101c"></script>
+<script defer src="data/summaries-ai200.js?v=20270101c"></script>
+<script defer src="data/summaries-ai210.js?v=20270101c"></script>
+<script defer src="data/summaries-ai310.js?v=20270101c"></script>
+<script defer src="data/summaries-res400.js?v=20270101c"></script>
+<script defer src="data/practice-math110.js?v=20270101c"></script>
+<script defer src="data/practice-math120.js?v=20270101c"></script>
+<script defer src="data/practice-math130.js?v=20270101c"></script>
+<script defer src="data/practice-phys100.js?v=20270101c"></script>
+<script defer src="data/practice-ai200.js?v=20270101c"></script>
+<script defer src="data/practice-cs100.js?v=20270101c"></script>
+<script defer src="data/checkpoints.js?v=20270101c"></script>
+<script defer src="data/workshop.js?v=20270101c"></script>
+<script defer src="data/storytelling.js?v=20270101c"></script>
+<script defer src="data/quiz-linear-algebra.js?v=20270101c"></script>
+<script defer src="data/quiz-calculus.js?v=20270101c"></script>
+<script defer src="data/quiz-probability.js?v=20270101c"></script>
+<script defer src="data/quiz-zero-to-hero.js?v=20270101c"></script>
+<script defer src="data/quiz-dsa.js?v=20270101c"></script>
+<script defer src="data/quiz-math-for-ml.js?v=20270101c"></script>
+<script defer src="data/quiz-llm-engineering.js?v=20270101c"></script>
+<script defer src="js/quiz-engine.js?v=20270101c"></script>
+<script defer src="js/app.js?v=20270101c"></script>
 <!-- Offline (T-058): the service worker, ../sw.js at the site root so its
      scope covers revision/ as well as platform/. Its ?v= is the same token as
      every file above, so bumping the tokens installs a new worker with a new
@@ -293,7 +293,7 @@
 <script>
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol))
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("../sw.js?v=20270101a").catch(function () {});
+    navigator.serviceWorker.register("../sw.js?v=20270101c").catch(function () {});
   });
 </script>
 </body>

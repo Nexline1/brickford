@@ -1,5 +1,7 @@
-// T-092: Roman numerals, drawn only. The table is written out, not computed; tools/verify-design.js holds the website's
-// roman() to the same table and to this one over every plan day.
+// T-092: Roman numerals, drawn only. The table is written out, not computed; ornament_test.dart holds the website's
+// roman() equal to this one over every plan day.
+import 'dart:io';
+
 import 'package:app/engine/roman.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,5 +21,25 @@ void main() {
     expect(romanize('0 of 3 today'), '0 of III today');
     final t = romanText('Gate 4 — {16 papers}');
     expect((t.data, t.semanticsLabel), ('Gate IV — 16 papers', 'Gate 4 — 16 papers'));
+  });
+
+  test('a row that draws numerals keeps dates, names and other data in braces, so they stay plain', () {
+    final row = RegExp(r"^\s*(title|subtitle): (.*),$");
+    var rows = 0;
+    for (final f in Directory('lib/screens').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (!lines[i].contains('numerals: true')) continue;
+        rows++;
+        for (var j = (i - 6).clamp(0, i); j < i + 4 && j < lines.length; j++) {
+          final m = row.firstMatch(lines[j]);
+          if (m == null) continue;
+          // What is left outside the braces may only be Week, Gate or Phase and its number.
+          final bare = m[2]!.replaceAll(RegExp(r'\{~?\$\{?[^}]*\}?\}?( h)?\}'), '').replaceAll(RegExp(r"['\u2014\u00b7 {}]"), '');
+          expect(bare, matches(RegExp(r'^((Week|Gate|Phase)\$.*)?$')), reason: '${f.path}:${j + 1} ${lines[j].trim()}');
+        }
+      }
+    }
+    expect(rows, greaterThanOrEqualTo(6));
   });
 }

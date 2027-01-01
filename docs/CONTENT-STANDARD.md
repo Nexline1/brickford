@@ -133,9 +133,9 @@ Three rules follow from it:
 - **Inks are solid values, never alpha.** An alpha ink passes on one surface and fails on the
   next, so it cannot be checked by reading the stylesheet. `--ink-3` at `rgba(…, 0.46)`
   measured 2.83:1 on white across the entire platform.
-- **`--panel` belongs to `.sidebar` and `.tabbar` only.** The harness fails the build if a
-  `--panel` background appears in any other rule.
-- **A component that paints the panel must re-scope the ink with it.** The tabbar carried the
+- **`--panel` belongs to `.sidebar` and `.topbar` only** (T-092: the navy cover; the tab bar is
+  paper now). The harness fails the build if a `--panel` background appears in any other rule.
+- **A component that paints the panel must re-scope the ink with it.** The tabbar once carried the
   dark fill but inherited the page's `--ink-3`, giving 2.6:1 labels.
 
 And the idiom that caused it is gone: emphasis is a rule, a weight, and space — never a filled

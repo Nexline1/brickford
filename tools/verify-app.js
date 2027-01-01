@@ -1150,7 +1150,7 @@ const readWeek = () => {
   return { w: __plain(document.querySelector("h1")), tiles: q(".wk-tiles .wk-tile").map(x => { const b = x.querySelector("b"); return b ? __plain(b) : null; }),
     dsa: +document.querySelector("#rvDsa").value, counted: !!rev && rev.type === "hidden", revValue: rev && rev.type === "hidden" ? +rev.value : null,
     state: __plain(document.querySelector(".wk-state")),
-    past: q(".wk-weeks .wk-card:not(.wk-slot)").map(c => [t(c, ".wk-h b"), t(c, ".wk-h span"), t(c, ".wk-s"), t(c, ".wk-m"), t(c, ".wk-notes")]) };
+    past: q(".wk-weeks .wk-card:not(.wk-slot)").map(c => [t(c, ".wk-h b"), t(c, ".wk-h > span"), t(c, ".wk-s"), t(c, ".wk-m"), t(c, ".wk-notes")]) };
 };
 const readRecord = () => {
   const q = s => Array.from(document.querySelectorAll(s)), meta = q(".ghead .gh-meta").map(m => __plain(m))[1];

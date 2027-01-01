@@ -1,6 +1,6 @@
 // T-092: the Old University ornaments, drawn: the gold double rule a page opens with, the crest's four-point star on
-// a rule, the leather's grain, and the five engraved glyphs of the tab bar (the same path strings as the website's
-// tab bar in platform/index.html; app/test/ornament_test.dart holds the two equal).
+// a rule, the leather's grain, and the five engraved glyphs of the tab bar (the temple and the book are the website's
+// tab bar's too, in platform/index.html; app/test/ornament_test.dart holds them equal).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

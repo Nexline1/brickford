@@ -92,14 +92,14 @@ async function hookPage(ctx) {
   return page;
 }
 // The revision week the app's Week page offers to seal on `iso`: its heading
-// reads "Week 3".
+// reads "Week 3" (T-092: drawn in Roman; the plain number is its label).
 async function appWeekOn(browser, iso) {
   const ctx = await appContext(browser, iso);
   const page = await ctx.newPage();
   await page.goto(APP + "#/review", { waitUntil: "load" });
   const w = await page.waitForFunction(() => {
     const h = document.querySelector("#view .wk-state") && document.querySelector("#view h1");
-    const m = h && /^Week (\d+)$/.exec(h.textContent.trim());
+    const m = h && /^Week (\d+)$/.exec((h.querySelector(".rn") || h).getAttribute("aria-label") || h.textContent.trim());
     return m && +m[1];
   }, null, { timeout: 15000 }).then(h => h.jsonValue());
   await ctx.close();

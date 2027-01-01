@@ -33,52 +33,16 @@
    square corner or the dark slab back.
    ============================================================ */
 
-/* Inter, self-hosted (T-051; OFL, platform/fonts/OFL.txt): the face wherever
-   SF is not installed. The two "standard" variable files from
-   @fontsource-variable/inter 5.3.0, copied from the reference branch
-   (bc4416b): latin, and latin-ext for the rest of the Latin script, split by
-   unicode-range so a page downloads only the half its text needs. Weight is
-   the variable axis, 100 to 900. swap: the page paints in the fallback at
-   once and changes face when the file lands, so text never waits on a font.
-   Offline, sw.js precaches every woff2 this file names (install reads the
-   stylesheet the way it reads index.html), and tools/verify-offline.js holds
-   that. No ?v= on the URLs: sw.js fetches a file without one with
-   cache: no-cache, so a new version revalidates it rather than keeping a
-   stale copy, and there is no second token here for the bump to miss. */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("../fonts/inter-latin-standard-normal.woff2") format("woff2-variations"),
-       url("../fonts/inter-latin-standard-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("../fonts/inter-latin-ext-standard-normal.woff2") format("woff2-variations"),
-       url("../fonts/inter-latin-ext-standard-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-
-/* Playfair Display Bold, self-hosted (T-080; OFL, platform/fonts/OFL-playfair.txt):
-   the phone app's title face (app/assets/fonts/playfair/PlayfairDisplay-Bold.ttf,
-   re-encoded to woff2 unchanged, so sw.js precaches it with Inter and
-   tools/verify-offline.js holds it). One weight, 700: it sets page titles —
-   the large title and the dashboard hero (--font-title below) — and nothing
-   else. swap, like Inter: a title paints at once in the fallback serif and
-   changes face when the file lands. */
-@font-face {
-  font-family: "Playfair Display";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("../fonts/playfair-display-bold.woff2") format("woff2");
-}
+/* T-092 (owner, 1 Jan 2027: "I want something traditional (and ancient)"; loop/design/brief.md §0): the Old
+   University look. Two faces, self-hosted (OFL, platform/fonts/): EB Garamond for everything that is read, Cinzel,
+   Roman inscription capitals, for titles, section heads, buttons and numerals. They are the phone app's own files
+   re-encoded to woff2, so sw.js precaches them. Inter and Playfair Display are gone. swap: text paints at once in
+   the fallback serif and changes face when the file lands. */
+@font-face { font-family: "EB Garamond"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ebgaramond-regular.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/ebgaramond-semibold.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/ebgaramond-bold.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/cinzel-semibold.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/cinzel-bold.woff2") format("woff2"); }
 :root {
   /* The one property only the browser can act on: it makes the caret,
      the scrollbars and native form chrome follow the page instead of the
@@ -86,6 +50,10 @@
      near-black page were drawing light scrollbars on black. */
   color-scheme: light;
   --shade: #000000;
+  /* T-092: PAPER. Cream paper, navy ink and gold rules, from the crest. The values below changed and the names
+     stayed; the notes beside them are each token's role and history. Lowest text ratio on any of the three papers
+     5.39:1. --line-strong is the gold rule (3.2:1 on the page), never text. --panel is the navy leather, painted on
+     .sidebar and .topbar only, which restate every ink they use (the T-092 section at the end of this file). */
   /* Semantic — light theme: white cards on near-white, one institutional blue.
      Every ink is a SOLID value, never an alpha. Alpha inks are how a contrast
      failure hides: the same token passes on one surface and fails on the next,
@@ -100,34 +68,34 @@
      on --accent-soft), white on the navy fill 8.2:1, gold 5.0:1.
      Before T-080 (T-051): page #f2f2f7, ink #1d1d1f, grey #6e6e73, tint
      #0066cc, fill #0071e3, gold iOS orange #c93400. */
-  --bg: #f2f1ee;          /* grouped page background: warm, not iOS's #f2f2f7 */
-  --bg-2: #f2f1ee;        /* section bands — how sections separate */
-  --surface: #ffffff;     /* cells, cards: the app's white sheet */
-  --surface-2: #f2f1ee;   /* gray fills, pressed cells */
+  --bg: #f3ead6;          /* grouped page background: warm, not iOS's #f2f2f7 */
+  --bg-2: #ebdfc4;        /* section bands — how sections separate */
+  --surface: #fbf5e6;     /* cells, cards: the app's white sheet */
+  --surface-2: #ebdfc4;   /* gray fills, pressed cells */
   /* The lightest surface, for the few things drawn over the page (the chart
      tooltip). It was called --float until --float became the shadow below. */
-  --surface-float: #ffffff;
-  --line: #dcdad5;        /* hairline separators; not text */
-  --line-strong: #b4b1aa;
-  --ink: #12141c;         /* primary label (Tokens.ink) */
-  --ink-2: #55596a;       /* secondary label (Tokens.ink2) */
-  --ink-3: #55596a;       /* tertiary — still text, so still 4.5:1 */
-  --accent: #1e4f8f;      /* tint: links, the active tab, tinted-button labels */
+  --surface-float: #fbf5e6;
+  --line: #cdbe9c;        /* hairline separators; not text */
+  --line-strong: #a87b2d;
+  --ink: #14213a;         /* primary label (Tokens.ink) */
+  --ink-2: #5b4f3b;       /* secondary label (Tokens.ink2) */
+  --ink-3: #5b4f3b;       /* tertiary — still text, so still 4.5:1 */
+  --accent: #17345f;      /* tint: links, the active tab, tinted-button labels */
   /* The filled button and the done-day fill: the navy (Tokens.primary). Its
      label is --accent-fill-ink: white, in both themes (8.2:1). */
-  --accent-fill: #1e4f8f;
+  --accent-fill: #17345f;
   /* The tinted-button fill (Tokens.accentWash); its label is --accent (6.9:1). */
-  --accent-soft: #e6edf6;
+  --accent-soft: #ebdfc4;
   /* Wins: the streak, achievement moments, today's ring. Never an action.
      The gold that sits on the white sheet (Tokens.goldInk), 5.6:1 on white. */
-  --gold: #8a5f12;
+  --gold: #74500f;
   /* The crest: the brand's own colour, pinned, and not --gold (T-051-1 review
      r1). When --gold became iOS orange the sidebar's seal went with it and
      stopped matching the home-screen icon (icons/, caramel on espresso),
      which the approved mockup keeps as the logo. These are the values the
      crest painted before T-051: caramel in Light (the espresso sidebar's
      --panel-accent); in Dark the owner's own crest gold (T-080). */
-  --crest: #d3a874;
+  --crest: #dfb46b;
   /* --accent-fill is set for the lead pair only; the other five themes
      inherit the light value until T-008 paints with it. --accent-soft is the
      sidebar's selection pill since T-006, so every theme sets its own (its
@@ -140,24 +108,24 @@
      accent's own family now: partial and scheduled read as ACTIVE, and green
      means finished and nothing else. The same collision was in five of the
      seven themes and is fixed in each below. */
-  --accent-2: #2a68c0;
-  --good: #1f7a35;
-  --bad: #d70015;
+  --accent-2: #2a4f86;
+  --good: #2b6338;
+  --bad: #8f2a22;
   /* The one thing that is due. Derived from --bad's hue but pulled back, so it
      reads as attention rather than as something having gone wrong. */
-  --urgent: #c93400;
-  --btn-bg: #1e4f8f;
-  --btn-ink: #ffffff;
+  --urgent: #8a4208;
+  --btn-bg: #17345f;
+  --btn-ink: #fbf5e6;
   /* Hover, solid: the navy fill 15% toward black (white on it 9.9:1), and the
      tinted kinds' deeper labels — --accent and --bad 15% toward black here,
      20% toward white in dark — each >= 5.2:1 on its hover tint. */
-  --btn-bg-hover: #1a437a;
-  --accent-hover: #1a437a;
-  --bad-hover: #b70012;
+  --btn-bg-hover: #0f2444;
+  --accent-hover: #0f2444;
+  --bad-hover: #6f1f19;
   /* The label on a FILLED accent: the primary .btn (on --btn-bg), the toast,
      anything painted --accent-fill (T-024). White on light's fills; dark's
      button is light grey, so dark restates it as its own --btn-ink (T-025). */
-  --accent-fill-ink: #ffffff;
+  --accent-fill-ink: #fbf5e6;
   /* Elevation, as a three-step scale instead of three unrelated ad-hoc values.
      Derived from --shade so all seven themes get it without restating it, and
      two-layer because a single blur reads as a smudge: a tight shadow gives the
@@ -165,18 +133,15 @@
      Used sparingly on purpose - if every card floats, floating means nothing.
      e1 the one primary card · e2 what the pointer is on · e3 real furniture
      that sits above the page (sticky bars, menus, tooltips, toasts). */
-  --e1: 0 1px 2px color-mix(in srgb, var(--shade) 8%, transparent),
-        0 2px 6px color-mix(in srgb, var(--shade) 5%, transparent);
-  --e2: 0 2px 4px color-mix(in srgb, var(--shade) 9%, transparent),
-        0 8px 18px color-mix(in srgb, var(--shade) 8%, transparent);
-  --e3: 0 4px 10px color-mix(in srgb, var(--shade) 10%, transparent),
-        0 16px 36px color-mix(in srgb, var(--shade) 12%, transparent);
+  --e1: 0 0 0 transparent;
+  --e2: 0 0 0 transparent;
+  --e3: 0 0 0 1px var(--line-strong);
   --shadow-float: var(--e3);
   /* The one soft shadow (brief §3), for the things that truly float: sheets,
      menus, the hero card on desktop. Cards sit on --bg by contrast of fill,
      not by shadow. The dark themes swap it for a 1px --line ring, because a
      dark shadow on a black page is not a shadow. */
-  --float: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px rgb(0 0 0 / .08);
+  --float: 0 0 0 1px var(--line-strong);
   /* ---------- Control depth: flat ----------
      These were a key-cap: a hard 1px edge and an ambient shadow under every
      button (--lift, pressed to --lift-press), a white bevel on its top edge
@@ -203,9 +168,9 @@
   /* T-051: the card colour in both themes, as the approved mockup draws the
      sidebar (white beside the #f2f2f7 page, #1c1c1e beside black), so the
      page's own inks apply on it and light no longer re-scopes them. */
-  --panel: #ffffff;
-  --panel-ink: #12141c;
-  --panel-accent: #1e4f8f;
+  --panel: #0d1c36;
+  --panel-ink: #fbf5e6;
+  --panel-accent: #dfb46b;
   /* Emphasis is a rule, not a fill: --feature is the colour of the line along
      the top of a feature card. It used to be a dark background that re-scoped
      eight ink tokens, and every child that assumed light-theme values broke
@@ -224,13 +189,13 @@
      --font-rounded is for big stat numbers (SF Pro Rounded on Apple, the
      same stack elsewhere). --font-mono is for CODE only — numbers that used
      to be mono for alignment are the body face with tabular-nums. */
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
   --font-display: var(--font-body);
   /* T-080: page titles — the large title and the dashboard hero — are the
      phone app's Playfair Display Bold. Body, labels and every other heading
      stay the body face. */
-  --font-title: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  --font-title: Cinzel, "Trajan Pro", Georgia, serif;
+  --font-rounded: var(--font-body);
   --font-mono: "JetBrains Mono", Consolas, monospace;
   /* The iOS text styles (brief §3), in rem so a larger text setting scales the
      whole layout. Size, leading and tracking move together: large sizes are
@@ -238,16 +203,16 @@
      Apple's own for each style (34/41, 28/34, 22/28, 20/25, 17/22, 16/21,
      15/20, 13/18, 12/16), and the large title is 34px at every width (it
      stepped up to 40px on desktop). */
-  --fs-large: 2.125rem;    --lh-large: 1.206;   --tr-large: -0.0218em;   /* 34, 700 */
-  --fs-title1: 1.75rem;    --lh-title1: 1.214;  --tr-title1: -0.0209em;  /* 28, 700 */
-  --fs-title2: 1.375rem;   --lh-title2: 1.273;  --tr-title2: -0.0183em;  /* 22, 700 */
-  --fs-title3: 1.25rem;    --lh-title3: 1.25;   --tr-title3: -0.0167em;  /* 20, 600 */
-  --fs-headline: 1.0625rem; --lh-headline: 1.294; --tr-headline: -0.0128em; /* 17, 600 */
-  --fs-body: 1.0625rem;    --lh-body: 1.294;    --tr-body: -0.0128em;    /* 17, 400 */
-  --fs-callout: 1rem;      --lh-callout: 1.3125; --tr-callout: -0.011em; /* 16, 400 */
-  --fs-subhead: 0.9375rem; --lh-subhead: 1.333; --tr-subhead: -0.0088em; /* 15, 400 */
-  --fs-footnote: 0.8125rem; --lh-footnote: 1.385; --tr-footnote: -0.0032em; /* 13, 400 */
-  --fs-caption: 0.75rem;   --lh-caption: 1.333; --tr-caption: 0.0005em;  /* 12, 500 */
+  --fs-large: 1.875rem;    --lh-large: 1.206;   --tr-large: 0.02em;   /* 34, 700 */
+  --fs-title1: 1.75rem;    --lh-title1: 1.214;  --tr-title1: 0.02em;  /* 28, 700 */
+  --fs-title2: 1.375rem;   --lh-title2: 1.273;  --tr-title2: 0.02em;  /* 22, 700 */
+  --fs-title3: 1.25rem;    --lh-title3: 1.25;   --tr-title3: 0em;  /* 20, 600 */
+  --fs-headline: 1.1875rem; --lh-headline: 1.294; --tr-headline: 0em; /* 17, 600 */
+  --fs-body: 1.1875rem;    --lh-body: 1.294;    --tr-body: 0em;    /* 17, 400 */
+  --fs-callout: 1.125rem;      --lh-callout: 1.3125; --tr-callout: 0em; /* 16, 400 */
+  --fs-subhead: 1.0625rem; --lh-subhead: 1.333; --tr-subhead: 0em; /* 15, 400 */
+  --fs-footnote: 0.9375rem; --lh-footnote: 1.385; --tr-footnote: 0em; /* 13, 400 */
+  --fs-caption: 0.875rem;   --lh-caption: 1.333; --tr-caption: 0.005em;  /* 12, 500 */
   /* The names the rest of the file already reads, mapped onto the ramp. */
   --fs-h1: var(--fs-large);
   --fs-h2: var(--fs-title2);
@@ -276,9 +241,9 @@
      inputs and buttons, then cards, then the hero card and sheets. Capsules
      use 999px. The two older names map onto it, so every rule that reads them
      moves with the scale. */
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px;
+  --r-sm: 2px; --r-md: 2px; --r-lg: 2px; --r-xl: 2px;
   /* Cards and grouped sections (T-024, brief §9): 20px in every theme. */
-  --r-card: 20px;
+  --r-card: 0px;
   --radius: var(--r-md); --radius-lg: var(--r-lg);
   --ease: cubic-bezier(0.25, 0.6, 0.3, 1);
   /* Stacking, named once. Ad-hoc numbers turn into an arms race. */
@@ -291,18 +256,22 @@
   /* Faculty identity — now the only warmth on the page, and the thing that lets
      a subject be recognised before its name is read. Each is darkened exactly as
      far as 4.5:1 against the band colour demands, hue held. */
-  --fac-math: #4947c3;
-  --fac-ai: #a22a00;
-  --fac-sys: #09616b;
-  --fac-phys: #a90010;
-  --fac-res: #793c97;
-  --fac-speech: #aa0c38;
+  --fac-math: #3f3d9e;
+  --fac-ai: #85300c;
+  --fac-sys: #0c555e;
+  --fac-phys: #8c1420;
+  --fac-res: #67347f;
+  --fac-speech: #8e1638;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --urgent: #ff9f0a;
+  --urgent: #eaa256;
   --shade: #000000;
+  /* T-092: THE LIBRARY. The same university after dark: near-black navy, cream lettering, gold foil. Lowest text
+     ratio 5.58:1. Gold is an action here (links, the filled button), which the older notes below say it never is:
+     the owner's approved plan reversed that for this theme. Links are underlined, and done, missed and due always
+     carry a mark or a word, because several of these hues sit close together. */
   /* T-085 (owner, 1 Dec 2026: "I like the darker one better", plus "a touch of
      the mobile app"; loop/design/brief.md §0, 1 Dec): the page is pure black
      again and the surfaces are the pre-T-080 greys — page #000000, cells
@@ -331,69 +300,50 @@
      fills (>= 4.5:1 on the lightest, #2a2f40).
      Before T-080 (T-051): page #000000, cells #1c1c1e, fills #2c2c2e, grey
      #98989d, tint #409cff, fill #0071e3, gold iOS orange #ff9f0a. */
-  --fac-math: #9b99ff; --fac-ai: #ff9f0a; --fac-sys: #40c8e0; --fac-phys: #ff766e; --fac-res: #da8fff; --fac-speech: #ff7691;
+  --fac-math: #a9a8f5; --fac-ai: #eaa25a; --fac-sys: #6fc3d2; --fac-phys: #f28b82; --fac-res: #cf9be6; --fac-speech: #f08aa2;
   --cover-k: 55%;          /* a typeset cover is --fac this far toward black (T-016) */
-  --bg: #000000;
-  --bg-2: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --surface-float: #2c2c2e;
-  --line: #38383a;
-  --line-strong: #48484a;
-  --ink: #f5f5f7;
-  --ink-2: #98989d;
-  --ink-3: #98989d;
-  --accent: #78aef0;
-  --accent-fill: #3566a8;
+  --bg: #0a1324;
+  --bg-2: #131f36;
+  --surface: #131f36;
+  --surface-2: #1d2b47;
+  --surface-float: #1d2b47;
+  --line: #33425f;
+  --line-strong: #8a6c3f;
+  --ink: #f3ead6;
+  --ink-2: #b9ae97;
+  --ink-3: #b9ae97;
+  --accent: #dfb46b;
+  --accent-fill: #dfb46b;
   /* T-085: the tint 14% into the #1c1c1e card: the sidebar's current pill
      stands off the #12141c sidebar (1.38:1) and a card (1.28:1) and carries
      --accent at 5.77:1. */
-  --accent-soft: #29303b;
+  --accent-soft: #1d2b47;
   /* Wins (the streak, achievements, today's ring): the app's Tokens.gold,
      7.3:1 on the page. Not --crest: the crest is the owner's own #dfb46b and
      stays its own colour (T-051-1 r1's rule, held by verify-design). */
   --gold: #c89b60;
   --crest: #dfb46b;
-  --accent-2: #64a8ff;
-  --good: #30d158;
-  --bad: #ff6961;
+  --accent-2: #c89b60;
+  --good: #7fc08b;
+  --bad: #f0897c;
   /* T-085: #3566a8, white 5.81:1, 3.62:1 on #000; the hover one OKLCH L step
      down, #3060a2 (white 6.32:1, 3.32:1 on #000). */
-  --btn-bg: #3566a8;
-  --btn-ink: #ffffff;
-  --btn-bg-hover: #3060a2;
-  --accent-hover: #9ac3f4;
-  --bad-hover: #ff8781;
+  --btn-bg: #dfb46b;
+  --btn-ink: #0a1324;
+  --btn-bg-hover: #e8c68d;
+  --accent-hover: #e8c68d;
+  --bad-hover: #f5a89e;
   /* White on the navy fill, as Light draws it. */
-  --accent-fill-ink: #ffffff;
+  --accent-fill-ink: #0a1324;
   /* A dark shadow on a near-black page is not a shadow: what floats gets a ring. */
   --float: 0 0 0 1px var(--line);
   /* The sidebar, and the status bar (meta theme-color). T-085: the app's
      midnight (Tokens.midnight), not the card colour — the one surface that
      carries the app's identity on the black page. */
-  --panel: #12141c;
-  --panel-ink: #f5f5f7;
-  --panel-accent: #78aef0;
+  --panel: #071020;
+  --panel-ink: #f3ead6;
+  --panel-accent: #dfb46b;
   --feature: var(--accent);
-  /* T-086 (owner, 2 Dec 2026: "add some of the gradient colors … take
-     inspiration, don't copy it"; loop/design/brief.md §0, 2 Dec): the glow.
-     Two primitives, solved in OKLCH with the hue held and the lightness
-     solved to a luminance ceiling, not picked by eye:
-       --glow-navy    #041c3d  OKLCH 0.230 0.070 257° (the app navy's hue),
-                               relative luminance 0.0119;
-       --glow-gold    #372605  OKLCH 0.282 0.053 80° (the crest's gold
-                               #dfb46b's hue, held), luminance 0.0221.
-     Gold, not the reference's crimson (owner, 2 Dec: it must not look like
-     the reference brand): navy into Brickford's own gold, the crest's
-     colours. The gold's ceiling is the sidebar's dimmest text: --ink-2
-     #98989d needs a field at or under 0.0316 for 4.5:1, and on the gold's
-     own peak it measures 5.07:1 — so no window height, scroll or text size can
-     put a row on a pixel too bright for it. The semantic tokens below are
-     the only thing the rules use. */
-  --glow-navy: #041c3d;
-  --glow-gold: #372605;
-  --glow-top: var(--glow-navy);
-  --glow-foot: var(--glow-gold);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -458,7 +408,7 @@ h3 {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px;
 }
 /* T-083 #11: #view takes focus after a route change (tabindex=-1) so a screen
    reader starts on the new page; the whole column is not a control to ring. */
@@ -467,7 +417,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .skip-link {
   position: absolute; left: 8px; top: -100px; z-index: 1000;
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
-  background: var(--accent-fill); color: #fff; border-radius: var(--r-md); font-weight: 600;
+  background: var(--accent-fill); color: var(--accent-fill-ink); border-radius: var(--r-md); font-weight: 600;
 }
 .skip-link:focus, .skip-link:focus-visible { top: 8px; text-decoration: none; }
 
@@ -489,28 +439,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   border-right: 0.5px solid var(--line);
   padding: var(--sp-3) 12px;
   display: flex; flex-direction: column; gap: var(--sp-2);
-}
-
-/* T-086 (owner, 2 Dec; brief §0, which partly supersedes T-025 items 3-4 for
-   the sidebar and Today's hero only): in dark, a navy-to-gold field. The
-   colour stays the solid --panel #12141c (what every check reads, and the
-   whole fill under reduced transparency or more contrast); over it:
-   - a navy wash that starts AT #12141c, so the status bar (meta theme-color,
-     --panel) meets the sidebar with no seam, deepens to --glow-top behind
-     the crest and is gone by 45% of the height;
-   - a warm gold glow anchored at the bottom-left, its radius in px so it is
-     the same size on a 700px and a 1440px window, fading through an easing
-     hint to nothing (CSS interpolates premultiplied, so `transparent` is the
-     gold's own alpha 0, never a grey).
-   The attachment is the default `scroll`: the field is pinned to the
-   sidebar's box and does not move when the nav scrolls. This selector also
-   covers the phone drawer (below 861px), and outranks that rule's
-   `background` shorthand. Light is untouched. */
-[data-theme="dark"] .sidebar {
-  background-color: var(--panel);
-  background-image:
-    linear-gradient(180deg, var(--panel) 0, var(--glow-top) 120px, transparent 45%),
-    radial-gradient(ellipse 340px 460px at 0% 100%, var(--glow-foot) 0, 40%, transparent 100%);
 }
 
 /* T-051: light's espresso re-scoping (its own --ink, --ink-2, --ink-3,
@@ -629,7 +557,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   display: flex; align-items: center; gap: 10px;
   background: transparent; border: none; cursor: pointer;
   color: var(--ink-2); font-family: var(--font-body); font-size: var(--fs-small); font-weight: 500;
-  padding: 7px 10px; border-radius: 5px; text-align: left;
+  padding: 7px 10px; border-radius: 2px; text-align: left;
   transition: background-color var(--t-micro) ease;
 }
 .theme-menu button:hover { background: var(--bg-2); color: var(--ink); }
@@ -810,7 +738,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   font-family: var(--font-body); font-size: var(--fs-subhead); font-weight: 600;
   line-height: var(--lh-subhead); letter-spacing: var(--tr-subhead);
   color: var(--accent-fill-ink); background: var(--btn-bg); background-clip: padding-box;
-  border: 5px solid transparent; border-width: 5px 0; border-radius: 340px / 440px;
+  border: 5px solid transparent; border-width: 5px 0; border-radius: 2px;
   padding: 7px 14px; cursor: pointer;
   box-shadow: var(--btn-gloss), var(--lift);
   transition: opacity var(--t-micro) ease, transform var(--t-micro) ease,
@@ -818,7 +746,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 /* The ring keeps the capsule's corners (the global focus rule would square
    them); 2px out, since across there is no transparent edge to sit in. */
-.btn:focus-visible { outline-offset: 2px; border-radius: 340px / 440px; }
+.btn:focus-visible { outline-offset: 2px; border-radius: 2px; }
 /* Hover: a SOLID change of colour, only where there is a pointer that
    hovers. It was opacity 0.88 with no guard, which took every kind under
    4.5:1 in both themes (the filled label 3.89:1 in Light) — and iOS keeps
@@ -886,7 +814,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
      so it is the highest-leverage two-character change in the file.
      The owner reversed that on 2026-10-06 (T-024, brief §9): chips are full
      capsules in every theme, the iOS shape the rest of the app now speaks. */
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1px solid var(--line-strong); color: var(--ink-2); text-transform: uppercase;
   white-space: nowrap; font-variant-numeric: lining-nums tabular-nums;
 }
@@ -1097,7 +1025,7 @@ tr:last-child td { border-bottom: none; }
 .prose li { margin: 0.3em 0; }
 /* A --surface chip with its --line hairline: --bg-2 was 1.009:1 on the light
    --bg, so inline code was a border and nothing inside it. */
-.prose code { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 0.82em; color: var(--ink); }
+.prose code { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 1px 6px; font-size: 0.82em; color: var(--ink); }
 .prose blockquote { border-left: 2px solid var(--accent); padding-left: var(--sp-3); color: var(--ink-2); margin: 0.8em 0; }
 .prose hr { border: none; border-top: 1px solid var(--line); margin: var(--sp-4) 0; }
 .prose table { margin: 1em 0; }
@@ -1139,7 +1067,7 @@ tr:last-child td { border-bottom: none; }
    through; an ambient shadow has exactly that 1px to bleed into and would
    smudge every rule in the month. Light on the top face of each tile reads as
    raised and leaves the rules alone. */
-.cal-cell { box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent); }
+
 .cal-cell:active { transform: scale(0.97); box-shadow: var(--sink); }
 /* Not days: an empty pad and a rest day are not things you press. */
 .cal-cell.blank, .cal-cell.rest { box-shadow: none; }
@@ -1414,26 +1342,6 @@ html { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 }
 /* T-080: the dashboard hero's title is a page title, in the app's serif. */
 .one.lead .one-kind { font-family: var(--font-title); }
-/* T-086 (brief §0, 2 Dec): Today's hero, in dark, carries a faint version of
-   the sidebar's field — navy towards the top-right, gold towards the
-   bottom-left — painted on the hero's own ::before, inside its box and
-   behind its contents, never on .main, so the reading column stays black.
-   Each glow is centred ON one of the hero's ruled edges (the navy on the top
-   rule, the gold on the bottom hairline) and is no wider than its
-   distance to the side, so it has faded to nothing before it meets a side:
-   no glow is ever cut off into a visible block. The layer is
-   at 0.5 opacity: the brightest pixel is the gold at 0.5, relative
-   luminance about 0.0072, under the 0.010 the navy Open button needs to keep
-   3:1 against what is around it (#3566a8 is 3.62:1 on black and only 2.91:1
-   on the full navy) — so the glow never has to know where the button is. */
-[data-theme="dark"] .card.one.lead { position: relative; isolation: isolate; }
-[data-theme="dark"] .card.one.lead::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  opacity: 0.5;
-  background-image:
-    radial-gradient(ellipse 30% 100% at 70% 0%, var(--glow-top), 40%, transparent),
-    radial-gradient(ellipse 30% 100% at 30% 100%, var(--glow-foot), 40%, transparent);
-}
 .one-more {
   font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: var(--fs-tiny); font-weight: 500;
   color: var(--ink-3); letter-spacing: 0; vertical-align: 0.35em;
@@ -1527,7 +1435,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 /* A cell that links is a control. It is inside a framed table whose rules are
    drawn by the cells themselves, so it raises with the hard edge only — an
    ambient shadow here would smear the rules either side of it. */
-.onecounts > a { box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent); }
+
 .onecounts > * b {
   display: block; font-family: var(--font-body); font-size: 0.95rem; font-weight: 500;
   color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.25;
@@ -1965,7 +1873,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .topbar .tb-meta {
     grid-column: 3; justify-self: end;
     display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px;
-    border-radius: 999px; background: var(--surface); color: var(--ink-2);
+    border-radius: 2px; background: var(--surface); color: var(--ink-2);
     font-family: var(--font-body); font-size: var(--fs-footnote); font-weight: 500;
     line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
@@ -2037,7 +1945,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
     position: fixed; left: calc(14px + env(safe-area-inset-left, 0px)); right: calc(14px + env(safe-area-inset-right, 0px));
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-tabbar);
-    display: flex; height: 70px; padding: 0 5px; border-radius: 999px;
+    display: flex; height: 70px; padding: 0 5px; border-radius: 2px;
     background: color-mix(in srgb, var(--surface) 78%, transparent);
     -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
     border: 1px solid var(--line);
@@ -2048,7 +1956,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   }
   .tabbar .tab-bubble {
     position: absolute; left: 0; top: 5px; bottom: 5px; width: calc((100% - 10px) / 5);
-    border-radius: 999px; pointer-events: none;
+    border-radius: 2px; pointer-events: none;
     background: color-mix(in srgb, var(--ink) 9%, transparent);
     border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -2058,7 +1966,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .tabbar a {
     position: relative;
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    min-height: 49px; min-width: 0; padding: 4px 2px; border-radius: 999px;
+    min-height: 49px; min-width: 0; padding: 4px 2px; border-radius: 2px;
     color: var(--ink-3); font-weight: 500; letter-spacing: 0; text-transform: none; line-height: 1.2;
     text-decoration: none; -webkit-user-drag: none;
     /* T-001: the labels are rem, so at a 24px root the bar was 397px and
@@ -2079,7 +1987,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
      the most it says) grows toward the glyph instead of off the capsule. */
   .tabbar .tab-badge {
     position: absolute; top: 4px; right: max(2px, calc(50% - 21px));
-    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 2px;
     background: #c4342a; color: #fff;
     font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums;
   }
@@ -2175,7 +2083,7 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .railbar {
     left: calc(14px + env(safe-area-inset-left, 0px)); right: calc(14px + env(safe-area-inset-right, 0px));
     bottom: calc(var(--tabbar-h) + 8px);
-    min-height: 60px; padding: 7px 8px 7px 16px; border-radius: 22px;
+    min-height: 60px; padding: 7px 8px 7px 16px; border-radius: 2px;
     background: color-mix(in srgb, var(--surface) 78%, transparent);
     -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
     border: 1px solid var(--line);
@@ -2203,8 +2111,8 @@ a, button, summary, label, .hc, .cal-cell { -webkit-tap-highlight-color: transpa
   .sidebar, .menu-btn, .tabbar, .btn { display: none !important; }
   /* A printed transcript should be in the institution's own ink, not a
      generic grey — these are literal values because print ignores themes. */
-  body { background: #fff; color: #2b2118; }
-  .card { border-color: #d0c0a5; }
+  body { background: #fff; color: #14213a; }
+  .card { border-color: #cdbe9c; }
 }
 
 /* ---------- Lesson: one action under the video ----------
@@ -2498,7 +2406,7 @@ a.grow::after, button.grow.nav::after {
 /* The length: m:ss, or h:mm:ss from an hour; "Reading" or "Paper" where
    there is no video. */
 .thumb .th-dur {
-  position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 6px;
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 2px;
   background: rgb(0 0 0 / .78); color: #fff;
   font-family: var(--font-body); font-size: var(--fs-caption); font-weight: 600; line-height: 1.3;
   font-variant-numeric: tabular-nums; letter-spacing: 0; white-space: nowrap;
@@ -2509,7 +2417,7 @@ a.grow::after, button.grow.nav::after {
    --gold, fixed, because it is drawn on the picture. */
 .thumb .th-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(0 0 0 / .45); }
 .thumb .th-prog i { display: block; height: 100%; background: #fff; }
-.thumb.proven .th-prog i { background: #e0b35a; }
+.thumb.proven .th-prog i { background: #dfb46b; }
 
 /* As a list row's leading image: 96px wide, the course code only (the title
    is the row's own, beside it), the chip and the cover tighter to the edge. */
@@ -2522,7 +2430,7 @@ a.grow::after, button.grow.nav::after {
 /* The frame is a fixed 96px picture, so what is printed on it is capped the
    way a picture's own text would be: at a 24px root an uncapped 18px chip
    covered half the frame and the cover's second line with it. */
-.grow > .thumb .th-dur { right: 4px; bottom: 6px; padding: 0 4px; border-radius: 4px; font-size: min(var(--fs-caption), 13px); }
+.grow > .thumb .th-dur { right: 4px; bottom: 6px; padding: 0 4px; border-radius: 2px; font-size: min(var(--fs-caption), 13px); }
 /* The separator starts where the text does: past the 96px frame and the gap. */
 .grow:has(> .thumb)::before { left: calc(16px + 96px + 12px); }
 
@@ -2739,7 +2647,7 @@ html.drawer-open, html.drawer-open body { overflow: hidden; }
 .at-reqs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .at-req {
   display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 14px;
-  border-radius: 999px; background: var(--surface-2); color: var(--ink-2);
+  border-radius: 2px; background: var(--surface-2); color: var(--ink-2);
   font-size: var(--fs-subhead); line-height: 1.3; overflow-wrap: normal; min-width: 0;
 }
 .at-req::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink-3); }
@@ -2779,7 +2687,7 @@ html.drawer-open, html.drawer-open body { overflow: hidden; }
    class of its own so the "opens later" chips stay countable on their own. */
 .at-chip, .at-step {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 2px;
   background: var(--surface); color: var(--ink-2); text-decoration: none;
   font-size: var(--fs-subhead); font-variant-numeric: tabular-nums;
 }
@@ -2790,11 +2698,11 @@ html.drawer-open, html.drawer-open body { overflow: hidden; }
 /* ---- Courses: the filter ---- */
 .seg {
   display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%;
-  margin-top: var(--sp-3); padding: 3px; border-radius: 14px; background: var(--surface);
+  margin-top: var(--sp-3); padding: 3px; border-radius: 2px; background: var(--surface);
 }
 .seg button {
   flex: 1 1 auto; min-height: 44px; min-width: 44px; padding: 0 16px;
-  border: 0; border-radius: 11px; background: none; color: var(--ink-2);
+  border: 0; border-radius: 2px; background: none; color: var(--ink-2);
   font: inherit; font-size: var(--fs-subhead); white-space: nowrap; cursor: pointer;
 }
 /* Four labels in a 350px column (a 390 phone) with 12px either side; at 320,
@@ -2824,8 +2732,8 @@ html.drawer-open, html.drawer-open body { overflow: hidden; }
 .cv-code { font-size: var(--fs-footnote); font-weight: 600; letter-spacing: 0.02em; color: var(--fac, var(--accent)); font-variant-numeric: tabular-nums; }
 .bk-t, .bk-m { display: block; }
 .bk-t { margin-top: 4px; font-size: var(--fs-title3); font-weight: 700; line-height: var(--lh-title3); letter-spacing: var(--tr-title3); overflow-wrap: anywhere; }
-.bk-bar { display: block; height: 4px; margin-top: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.bk-bar i { display: block; height: 100%; min-width: 0; border-radius: 999px; background: var(--fac, var(--accent)); }
+.bk-bar { display: block; height: 4px; margin-top: 12px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.bk-bar i { display: block; height: 100%; min-width: 0; border-radius: 2px; background: var(--fac, var(--accent)); }
 .bk-m { margin-top: 6px; font-size: var(--fs-footnote); color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .book.later { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
 .book.later .cv-code, .book.later .bk-t { color: var(--ink-2); }
@@ -2898,12 +2806,12 @@ button.at-chip { border: 0; font-family: inherit; cursor: pointer; }
 .pd-list > * + * { border-top: 0.5px solid var(--line); }
 summary.pd-row { list-style: none; cursor: pointer; }
 summary.pd-row::-webkit-details-marker { display: none; }
-.pd-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--surface-2); display: grid; place-items: center; font-size: var(--fs-subhead); color: var(--ink-2); }
+.pd-ic { flex: none; width: 34px; height: 34px; border-radius: 2px; background: var(--surface-2); display: grid; place-items: center; font-size: var(--fs-subhead); color: var(--ink-2); }
 .pd-ic .glyph { width: 18px; height: 18px; }   /* T-083 #12: the drawn marks */
 .pd-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pd-t { font-size: var(--fs-subhead); font-weight: 600; line-height: 1.3; color: var(--ink); }
 .pd-m { font-size: var(--fs-footnote); line-height: 1.35; color: var(--ink-2); }
-.pd-tag { display: inline-block; padding: 1px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-caption); font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+.pd-tag { display: inline-block; padding: 1px 7px; border-radius: 2px; background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-caption); font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
 .pd-go { flex: none; margin-left: auto; min-height: 44px; min-width: 44px; justify-content: center; }
 .pd-row.muted .pd-t { color: var(--ink-2); font-weight: 500; }
 .pd-body { padding: 4px 16px 14px 64px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -2928,13 +2836,13 @@ summary.pd-row::-webkit-details-marker { display: none; }
 
 /* ---- Exams: the next one, the open ones, the locked ones ---- */
 .ex-rec { margin-top: 6px; font-size: var(--fs-footnote); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.ex-tag { display: inline-block; align-self: flex-start; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; overflow-wrap: normal; background: color-mix(in srgb, var(--fac, var(--accent)) 14%, var(--surface)); }
+.ex-tag { display: inline-block; align-self: flex-start; padding: 3px 8px; border-radius: 2px; text-transform: uppercase; overflow-wrap: normal; background: color-mix(in srgb, var(--fac, var(--accent)) 14%, var(--surface)); }
 /* The Exams hero keeps a 0 floor: the min-content one is the Atlas card's. */
 .ex-hero .at-main { flex: 3 1 14rem; min-width: 0; }
 .ex-hero .at-gate { margin-top: 10px; overflow-wrap: normal; }
 .ex-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: var(--fs-subhead); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* A bar of the course's lectures watched, in its faculty colour. */
-.ex-bar, .ex-lbar { display: block; height: 6px; border-radius: 3px; background: var(--line); }
+.ex-bar, .ex-lbar { display: block; height: 6px; border-radius: 2px; background: var(--line); }
 .ex-bar { margin-top: 14px; }
 .ex-bar i, .ex-lbar i { display: block; height: 100%; border-radius: inherit; background: var(--fac, var(--accent)); }
 .ex-side { flex: 1 1 12rem; display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
@@ -3117,7 +3025,7 @@ summary.pd-row::-webkit-details-marker { display: none; }
 .seg.cd-seg { margin-top: 0; margin-left: auto; flex-wrap: nowrap; }
 .seg.cd-seg button { display: grid; place-items: center; }
 .seg.cd-seg button:disabled { color: var(--ink-3); cursor: default; }
-.cd-prog { height: 6px; margin-top: 12px; border-radius: 3px; background: var(--line); }
+.cd-prog { height: 6px; margin-top: 12px; border-radius: 2px; background: var(--line); }
 .cd-prog i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .cd-prog.full i { background: var(--good); }
 .cd-note { margin-top: 10px; font-size: var(--fs-footnote); line-height: 1.45; color: var(--ink-2); }
@@ -3133,7 +3041,7 @@ summary.pd-row::-webkit-details-marker { display: none; }
   background: var(--surface); color: var(--ink); text-decoration: none;
 }
 .cd-blk:hover { text-decoration: none; }
-.cd-bar { align-self: stretch; min-height: 2rem; border-radius: 0 3px 3px 0; background: var(--fac, var(--line-strong)); }
+.cd-bar { align-self: stretch; min-height: 2rem; border-radius: 0 2px 2px 0; background: var(--fac, var(--line-strong)); }
 .cd-main { display: flex; flex-direction: column; min-width: 0; }
 .cd-k { font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fac, var(--ink-3)); }
 .cd-t { margin-top: 2px; font-size: var(--fs-headline); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
@@ -3265,7 +3173,7 @@ button.at-chip.lb-more { font-weight: 600; }
 .pr-clip input.pr-name:focus { background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent); }
 .pr-meta { font-size: var(--fs-footnote); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pr-wave {
-  flex: 0 1 200px; height: 22px; margin-left: auto; border-radius: 3px;
+  flex: 0 1 200px; height: 22px; margin-left: auto; border-radius: 2px;
   background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 5px);
 }
 @media (max-width: 767px) { .pr-wave { display: none; } }
@@ -3311,11 +3219,11 @@ button.at-chip.lb-more { font-weight: 600; }
 .tx-text { margin: 8px 0 0; color: var(--ink); line-height: 1.6; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
 .tx-f {
   color: var(--bad); background: color-mix(in srgb, var(--bad) 6%, transparent);
-  text-decoration: line-through; border-radius: 3px; padding: 0 2px;
+  text-decoration: line-through; border-radius: 2px; padding: 0 2px;
 }
 .tx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .tx-chip {
-  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 2px;
   background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-footnote); font-variant-numeric: tabular-nums;
 }
 .tx-chip.tx-total { background: color-mix(in srgb, var(--bad) 10%, var(--surface)); color: var(--bad); font-weight: 600; }
@@ -3360,7 +3268,7 @@ button.at-chip.lb-more { font-weight: 600; }
 .lq-note { font-size: var(--fs-footnote); color: var(--ink-2); }
 .lq-n { margin-left: auto; font-size: var(--fs-footnote); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .lq-segs { margin: 12px 0 0; gap: 5px; }
-.lq-segs i { height: 5px; border-radius: 3px; background: var(--surface-2); box-shadow: none; }
+.lq-segs i { height: 5px; border-radius: 2px; background: var(--surface-2); box-shadow: none; }
 .lq-segs i.ok { background: var(--good); }
 .lq-segs i.miss { background: var(--bad); }
 .lq-segs i.now { background: var(--accent); }
@@ -3464,7 +3372,7 @@ div.lq-tile .lq-go { color: var(--ink-2); font-weight: 400; }
 .mk-german { padding-top: 0; }
 .mk-chip {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 4px;
-  border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink);
+  border: 0; border-radius: 2px; background: var(--surface-2); color: var(--ink);
   font: inherit; font-size: var(--fs-subhead); font-weight: 500; line-height: 1.15; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
 }
@@ -3773,4 +3681,86 @@ details.pd-item[open] > summary .pd-chev { transform: rotate(90deg); }
   /* The chevron stays on the row's line now that the pill under it is gone. */
   .pd-row { flex-wrap: nowrap; }
   .pd-b { flex: 1 1 0; }
+}
+
+/* ============================================================
+   T-092: the Old University look (owner, 1 Jan 2027; loop/design/brief.md §0). The palette, faces, sizes and corners
+   are tokens at the top of this file. What is here is what a token cannot say: the cover and its inks, rules in the
+   place of boxes, and where the inscription capitals go.
+   ============================================================ */
+
+/* The cover: navy leather behind the sidebar and the phone's header. Page inks are unreadable on it (1.1:1), so it
+   restates every ink, line, hover and accent token its children use. --panel is painted nowhere else. */
+.sidebar, .topbar {
+  --ink: #fbf5e6; --ink-2: #c3b797; --ink-3: #c3b797; --accent: #dfb46b; --accent-hover: #e8c68d; --accent-soft: #1b2f54;
+  --bg-2: #16284a; --surface: #16284a; --surface-2: #1b2f54; --line: #3a4864; --line-strong: #c89b60; --gold: #c89b60; --bad: #f0897c; --good: #7fc08b;
+  color: var(--ink);
+}
+.sidebar { border-right: 0; box-shadow: inset -3px 0 0 #c89b60, inset -6px 0 0 var(--panel), inset -7px 0 0 #c89b60; padding-right: 20px; padding-left: 14px; }
+.sidebar .nav a.active, .sidebar .nav a.active:hover, .sidebar .nav a.active:active { box-shadow: inset 3px 0 0 #c89b60; }
+.crest { border-bottom-color: #c89b60; }
+.crest .est { font-family: var(--font-title); font-size: 9.5px; letter-spacing: 0.14em; padding-left: 0.14em; }
+.nav a, .navrow, .sidebar-foot .motto { font-size: var(--fs-subhead); }
+
+/* Inscription capitals. Cinzel has no lower case: what is typed in lower case comes out as small capitals. */
+h2, h3, .ghead, .folio, .page-head h1, .btn, .tb-title, .tabbar a, .cal-dow, .nav-group-label, .motto, .sheet h2, .rn { font-family: var(--font-title); }
+.cd-sub .rn, .g-t .rn, .g-s .rn, .gh-meta .rn, .tb-meta .rn, .dp-t .rn, .pb-t .rn { font-family: inherit; }
+h1, .display { text-wrap: balance; }
+h2 { font-size: 1.25rem; letter-spacing: 0.03em; }
+h3 { font-size: 1.0625rem; letter-spacing: 0.03em; }
+.btn { letter-spacing: 0.06em; font-weight: 700; font-size: 0.9375rem; }
+/* A lecture's title is read, not carved: it stays in the reading face wherever it is the heading. */
+#view h1.dash-title, #view h1.lec-title, .cd-t, .th-ttl { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+
+/* The filled button is a plate with a fine line inside its edge. */
+.btn:not(.ghost):not(.danger):not(.bare):not(:disabled) { box-shadow: inset 0 0 0 3px var(--btn-bg), inset 0 0 0 4px color-mix(in srgb, #c89b60 85%, var(--btn-bg)); }
+.btn:not(.ghost):not(.danger):not(.bare):not(:disabled):hover { box-shadow: inset 0 0 0 3px var(--btn-bg-hover), inset 0 0 0 4px #c89b60; }
+.btn.ghost:not(.bare) { background-color: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn:focus-visible { border-radius: 2px; }
+
+/* A page opens with a gold double rule; a section head sits on a single one. */
+.folio, .page-head { border-bottom: 3px double var(--line-strong); padding-bottom: 10px; }
+#view .ghead:not(.oh) { border-bottom: 1.5px solid var(--line-strong); padding-bottom: 7px; margin-bottom: 0; letter-spacing: 0.04em; font-size: 1.0625rem; color: var(--ink); }
+#view .ghead .gh-meta { font-family: var(--font-body); letter-spacing: 0; color: var(--ink-2); }
+
+/* A list is lines of a register on the paper, not a card. */
+.glist { background: transparent; border-radius: 0; box-shadow: none; }
+.glist .grow { padding-left: 4px; padding-right: 4px; }
+.glist .grow::before, .glist .grow:has(> .g-lead)::before { left: 0; right: 0; }
+.glist .grow:last-child { border-bottom: 1px solid var(--line); }
+.g-lead .rn { font-size: 1rem; font-weight: 600; color: var(--accent); }
+.card { border: 1px solid var(--line-strong); background: var(--surface); }
+/* The one thing on a page lies between two double rules, unboxed (its content has no side padding to sit in a box). */
+.card.one { background: transparent; border: 0; border-top: 3px double var(--line-strong); border-bottom: 3px double var(--line-strong); }
+
+/* Progress: a ruled channel. */
+.bar { height: 9px; padding: 2px; background: transparent; border: 1px solid var(--line-strong); border-radius: 0; }
+.bar > i, .bar > u { border-radius: 0; }
+.bar.gold > i { background: #a87b2d; }
+[data-theme="dark"] .bar.gold > i { background: #c89b60; }
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="search"], textarea, select { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+/* The library: links are gold, so they are also underlined in running text. */
+[data-theme="dark"] #view p a:not(.btn), [data-theme="dark"] #view li a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* The one ornament: the crest's star on a rule, closing a page. */
+.star-rule { display: flex; align-items: center; gap: 12px; margin: var(--sp-5) 0 0; color: var(--line-strong); }
+.star-rule::before, .star-rule::after { content: ""; flex: 1; border-top: 1px solid currentColor; }
+.star-rule i { width: 13px; height: 13px; background: currentColor; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+
+@media (max-width: 860px) {
+  :root { --tabbar-h: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .topbar { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar::after { opacity: 1; border-bottom: 3px double #c89b60; }
+  .topbar .tb-meta { background: transparent; color: var(--ink-2); border-radius: 0; }
+  /* Docked paper under a gold double rule; it floated, a frosted capsule. */
+  .tabbar {
+    left: 0; right: 0; bottom: 0; width: auto; max-width: none; margin: 0; transform: none; height: auto; border-radius: 0; border: 0; border-top: 3px double var(--line-strong);
+    padding: 3px 0 env(safe-area-inset-bottom); background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .tabbar .tab-bubble { display: none; }
+  .tabbar a { border-radius: 0; font-size: 0.75rem; letter-spacing: 0.02em; }
+  .tabbar a.active { box-shadow: inset 0 -2px 0 var(--line-strong); font-weight: 700; }
+  .railbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); border-radius: 0; border-top: 1px solid var(--line-strong); }
 }

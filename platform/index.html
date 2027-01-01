@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -11,22 +11,20 @@
      below swaps in the stored theme's before the first paint, and
      applyTheme() in app.js keeps it. T-085: dark's --panel is the app's
      midnight #12141c, so the status bar is midnight above the black page. -->
-<meta name="theme-color" content="#12141c">
+<meta name="theme-color" content="#0d1c36">
 <!-- The theme, before the first paint (T-024). app.js is deferred behind the
      KaTeX CDN, so the static data-theme above would paint on its own until it
      ran: every device with "light" stored would flash dark and then flip to
      light. This reads the stored pick — READ ONLY, nothing is written — and
-     resolves it the way app.js does: a stored "light" without the
-     themeNavyOnce marker is the old default and paints dark (the T-024
-     switch, see app.js load), "auto" follows the phone, unset is the dark
-     default, and anything that is not a theme any more (parchment, forest,
-     midnight, latte, slate, or any unknown string; T-025) paints dark. The
+     resolves it the way app.js does: "auto" follows the phone, unset is paper
+     (T-092: it was dark), and anything that is not a theme any more (parchment,
+     forest, midnight, latte, slate, or any unknown string; T-025) paints paper. The
      stored value is left as it is until the next pick from the menu.
      PANEL is each theme's --panel in css/style.css; tools/verify-design.js
      checks the map against the stylesheet, so the two cannot drift apart. -->
 <script>
 (function () {
-  var PANEL = { light: "#ffffff", dark: "#12141c" };
+  var PANEL = { light: "#0d1c36", dark: "#071020" };
   var pick;
   try {
     var st = (JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").settings || {});
@@ -35,12 +33,12 @@
     // without the per-device marker is the old default, and paints dark.
     if (pick === "light" && !st.themeNavyOnce) pick = null;
   } catch (e) { pick = null; }
-  pick = pick || "dark";
+  pick = pick || "light";   // T-092: unset opens on paper
   var theme = pick === "auto"
     ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
     : pick;
-  // A removed theme or any unknown string is dark (T-025).
-  if (!Object.prototype.hasOwnProperty.call(PANEL, theme)) theme = "dark";
+  // A removed theme or any unknown string is paper (T-025: it was dark).
+  if (!Object.prototype.hasOwnProperty.call(PANEL, theme)) theme = "light";
   document.documentElement.setAttribute("data-theme", theme);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", PANEL[theme]);
@@ -70,13 +68,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=20270101a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Every heading, label and number is the platform's own face (SF on his
-     phone), so the only web font from Google is JetBrains Mono, and it is for
-     code only (library documents and the record's hashes). Libre Caslon Text
-     went with the register stance on 25 Sep 2026 (loop/design/brief.md).
-     Where SF is not installed the face is Inter, self-hosted from fonts/ by
-     css/style.css (T-051), so it needs no link here. Page titles are the phone
-     app's Playfair Display Bold (T-080), self-hosted from fonts/ the same way. -->
+<!-- T-092: the text is EB Garamond and the titles Cinzel, self-hosted from fonts/ by css/style.css. The only web font
+     from Google is JetBrains Mono, for code (library documents and the record's hashes). -->
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="css/style.css?v=20270101a">
@@ -240,9 +233,9 @@
     <h2 id="setTitle">Settings</h2>
     <div class="ghead">Appearance</div>
     <div class="set-theme" id="themeMenu" role="group" aria-label="Theme">
-      <button type="button" data-theme-pick="auto"><span class="swatch" style="background:linear-gradient(90deg, #f2f1ee 50%, #000000 50%);"></span>Auto</button>
-      <button type="button" data-theme-pick="dark"><span class="swatch" style="background:#000000;"></span>Dark</button>
-      <button type="button" data-theme-pick="light"><span class="swatch" style="background:#f2f1ee;"></span>Light</button>
+      <button type="button" data-theme-pick="auto"><span class="swatch" style="background:linear-gradient(90deg, #f3ead6 50%, #0a1324 50%);"></span>Auto</button>
+      <button type="button" data-theme-pick="dark"><span class="swatch" style="background:#0a1324;"></span>Dark</button>
+      <button type="button" data-theme-pick="light"><span class="swatch" style="background:#f3ead6;"></span>Light</button>
     </div>
     <div class="ghead">Your data</div>
     <div class="glist set-list">

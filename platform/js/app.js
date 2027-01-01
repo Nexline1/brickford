@@ -2082,7 +2082,7 @@
     const mins = items.reduce((a, it) => a + (it.l.min || 0), 0);
     const doneN = items.filter(schedDone).length;
     return '<h2 class="ghead today-head">Today<span class="gh-meta">' +
-      (doneN ? doneN + " / " + items.length + " done" : items.length + " lecture" + (items.length === 1 ? "" : "s")) +
+      (doneN ? RN(doneN + " of " + items.length + " done") : items.length + " lecture" + (items.length === 1 ? "" : "s")) +
       (mins ? " \u00b7 " + (mins >= 60 ? Math.floor(mins / 60) + "h" + (mins % 60 ? pad2(mins % 60) : "") : mins + "m") : "") +
       "</span></h2>" +
       '<div class="glist today-card">' + items.map((it, i) => {
@@ -2091,7 +2091,7 @@
         const dur = it.l.min ? it.l.min + "m" : it.l.paper ? "paper" : "reading";
         return '<a class="grow ' + (fc ? facClass(fc) : "") + (dn ? " done-row" : "") + '" href="#/lesson/' +
           it.cid + "/" + it.ui + "/" + it.li + '">' +
-          '<span class="g-lead">' + (dn ? TICK : i + 1) + "</span>" +
+          '<span class="g-lead">' + (dn ? TICK : RN(i + 1)) + "</span>" +
           '<span class="g-main"><span class="g-t">' + esc(it.l.t) + "</span>" +
           '<span class="g-s">' + esc(it.code) + " \u00b7 " + esc(it.track) + "</span></span>" +
           '<span class="g-v">' + esc(dur) +
@@ -2200,7 +2200,7 @@
     else if (n)
       rows.push('<a class="grow monk-row" href="#/monk">' +
         '<span class="g-lead">' + MONK_GLYPH + '</span><span class="g-main"><span class="g-t">Monk Mode</span>' +
-        '<span class="g-s">Day ' + n + " of " + MONK.days + " \u00b7 prayers, habits, tomorrow\u2019s plan</span></span></a>");
+        '<span class="g-s">' + RN("Day " + n + " of " + MONK.days) + " \u00b7 prayers, habits, tomorrow\u2019s plan</span></span></a>");
     if (!rows.length) return "";
     return '<h2 class="ghead needs-head">Needs you<span class="gh-meta">' + rows.length + "</span></h2>" +
       '<div class="glist needs-list">' + rows.join("") + "</div>";
@@ -2497,6 +2497,20 @@
   }
 
   // ---------- the folio ----------
+  // T-092: Roman numerals, for drawing only (app/lib/engine/roman.dart is the phone's). Every stored value, route, key,
+  // export, toast and title attribute stays plain. 0 and anything past 3999 stay as they are.
+  function roman(n) {
+    n = +n;
+    if (!(n >= 1 && n <= 3999) || n !== Math.floor(n)) return String(n);
+    let o = "";
+    [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
+      .forEach(([v, r]) => { while (n >= v) { o += r; n -= v; } });
+    return o;
+  }
+  // "Day 55 of 730" drawn "Day LV of DCCXXX" and spoken as written (aria-label). It takes text that is already escaped
+  // and returns markup, so it is the last step. A part in {braces} keeps its numbers: "Week 11 · {27 Dec}".
+  const RN = t => { t = String(t); return '<span class="rn" role="img" aria-label="' + t.replace(/[{}]/g, "") + '">' +
+    t.replace(/\{([^}]*)\}|\d+/g, (m, keep) => keep != null ? keep : roman(m)) + "</span>"; };
   // A section page's running head: the section, and where you are in the three
   // years. Day and week is the page number of a planDays()-day plan, and it is the
   // one fact worth carrying on every screen — which is more than the kicker,
@@ -2508,9 +2522,10 @@
     if (isRestDay(t)) return REST_NAME + " \u00b7 Week " + f.week;
     return "Day " + (studyToday() + 1) + " \u00b7 Week " + f.week;   // T-080 PR 3: "Day 35", not "Day 035"
   }
+  const folioMetaHTML = () => { const m = folioMeta(); return /^Begins/.test(m) ? esc(m) : RN(esc(m)); };
   function folio(title, meta) {
     return '<h1 class="folio">' + title +
-      '<span class="fo-meta">' + esc(meta || folioMeta()) + "</span></h1>";
+      '<span class="fo-meta">' + (meta ? esc(meta) : folioMetaHTML()) + "</span></h1>";
   }
 
   // ---------- a spring ----------
@@ -2893,7 +2908,7 @@
     // The day and week, always — never a folio's own editorial line ("timed ·
     // closed book · no AI"): those describe the page, and the capsule says
     // where the reader is in the three years, which is what it is for.
-    m.textContent = folioMeta();
+    m.innerHTML = folioMetaHTML();
     // The dashboard prints the same day and week at the head of its hero. With
     // the capsule carrying it, that half of the line is a duplicate; the other
     // half (the phase and the day's count) is not, so only the first half goes.
@@ -3120,7 +3135,7 @@
       '<div class="glist pf-stand">' +
       (g
         ? '<a class="grow" href="#/transcript"><span class="g-lead">' + ICON.gate + "</span>" +
-          '<span class="g-main"><span class="g-t">Gate ' + g.n + " \u2014 " + esc(g.label) + "</span>" +
+          '<span class="g-main"><span class="g-t">' + RN("Gate " + g.n) + " \u2014 " + esc(g.label) + "</span>" +
           '<span class="g-s">' + esc(drift.projected) + " finish" +
           (drift.aheadDays > 0 ? " \u00b7 " + drift.aheadDays + " days ahead"
             : drift.aheadDays < 0 ? " \u00b7 " + (-drift.aheadDays) + " days behind" : " \u00b7 on baseline") +
@@ -3206,10 +3221,10 @@
     const w = it => 1 / (it.spanN || 1);
     const all = sched.reduce((a, it) => a + w(it), 0), got = sched.filter(schedDone).reduce((a, it) => a + w(it), 0);
     const n = sched.filter(schedDone).length, f = all ? Math.min(1, got / all) : 0, full = n === sched.length;
-    const label = n + " / " + sched.length + " today" + (full ? (sealed ? " \u00b7 sealed" : " \u00b7 Seal the day") : "");
+    const label = n + " of " + sched.length + " today" + (full ? (sealed ? " \u00b7 sealed" : " \u00b7 Seal the day") : "");
     const bar = '<span class="bar sweep' + (full ? " gold" : "") + '" role="progressbar" aria-label="Today\u2019s lectures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
       Math.round(f * 100) + '" aria-valuetext="' + n + " of " + sched.length + ' lectures cleared today"><i style="--w:' + f + "; transform:scaleX(" + f + ');"></i></span>';
-    const inner = bar + '<span class="dp-t">' + label + "</span>";
+    const inner = bar + '<span class="dp-t">' + RN(label) + "</span>";
     return (full && !sealed
       ? '<button type="button" class="day-prog full" data-act="studied">' + inner + "</button>"
       : '<div class="day-prog' + (full ? " full" : "") + '">' + inner + "</div>") + plan;
@@ -3243,9 +3258,8 @@
       '<div class="card one lead ' + (cta.fac || "") + '">' +
       // The day and week are wrapped so the phone can drop them: its running
       // head carries the same two facts, twenty pixels above this line.
-      '<div class="ghead oh"><span class="gh-day">Day ' + day +   // T-080 PR 3: no zero padding
-      " \u00b7 Week " + f.week + "</span>" +
-      '<span class="gh-meta">Phase ' + f.phase +
+      '<div class="ghead oh"><span class="gh-day">' + RN("Day " + day + " \u00b7 Week " + f.week) + "</span>" +   // T-080 PR 3: no zero padding
+      '<span class="gh-meta">' + RN("Phase " + f.phase) +
       (!real.length && studiedToday ? " \u00b7 day sealed" : "") + "</span>" +
       "</div>" +
       '<h1 class="one-kind dash-title" data-tb-title="Today">' + esc(cta.title) + "</h1>" +
@@ -3583,7 +3597,7 @@
     const l = c.units[ui].lessons[i], st = S.lessons[lessonKey(c.id, ui, i)] || {};
     const len = (l.min || 0) * 60, part = !st.done && !st.verified && st.pos && len ? Math.min(1, st.pos / len) : 0;
     return '<a class="grow lrow' + (st.done || st.verified ? " done-row" : "") + '" href="#/lesson/' + c.id + "/" + ui + "/" + i + '">' +
-      '<span class="g-lead">' + (st.done || st.verified ? TICK : i + 1) + "</span>" +
+      '<span class="g-lead">' + (st.done || st.verified ? TICK : RN(i + 1)) + "</span>" +
       '<span class="g-main"><span class="g-t">' + esc(l.t) + "</span>" +
       '<span class="g-s">' + (lead ? lead + " · " : "") + lessonLine(l, i, st) + "</span></span>" +
       '<span class="g-v">' + (l.min ? clockLabel(len) : l.paper ? "paper" : "reading") + "</span>" +
@@ -3798,7 +3812,7 @@
       // T-083 #13: the kicker is a breadcrumb in sentence case — the course (a link back to it), then the unit.
     return '<div class="view-enter ' + facClass(c) + '"><div class="page-head"><nav class="kicker crumb" aria-label="Breadcrumb"><a href="#/course/' + cid + '">' + esc(c.code) + " · " + esc(c.title) + "</a>" +
       '<span class="crumb-sep" aria-hidden="true"> \u203a </span>' + esc(u.name) + "</nav>" +
-        "<h1>" + (+li + 1) + ". " + esc(l.t) + "</h1></div>" +
+        '<h1 class="lec-title">' + RN(+li + 1) + ". " + esc(l.t) + "</h1></div>" +
         '<div class="card lq-lock" data-lock="' + esc(lessonKey(lock.cid, lock.ui, lock.li)) + '" data-root="' + esc(lessonKey(root.cid, root.ui, root.li)) + '" data-ahead="' + ahead + '">' +
         '<span class="lq-lock-ic">' + lockSVG() + "</span>" +
         '<div class="lq-lock-body"><div class="lq-lock-t">Pass the quiz for \u201c' + esc(lock.l.t) + '\u201d first</div>' +
@@ -3990,7 +4004,7 @@
     // T-083 #13: the kicker is a breadcrumb in sentence case — the course (a link back to it), then the unit.
     return '<div class="view-enter ' + facClass(c) + '"><div class="page-head"><nav class="kicker crumb" aria-label="Breadcrumb"><a href="#/course/' + cid + '">' + esc(c.code) + " · " + esc(c.title) + "</a>" +
       '<span class="crumb-sep" aria-hidden="true"> \u203a </span>' + esc(u.name) + "</nav>" +
-      "<h1>" + (+li + 1) + ". " + esc(l.t) + "</h1></div>" +
+      '<h1 class="lec-title">' + RN(+li + 1) + ". " + esc(l.t) + "</h1></div>" +
       // T-080 PR 3: a reading layout of its own. On a desktop (from 1040px)
       // two columns — the video and the notes on the left, the quiz and the
       // practice in a side column that stays in view (sticky) — and on a phone
@@ -4551,7 +4565,7 @@
     const gateHere = lead && lead.due != null;
     const hero = lead
       ? '<div class="card at-next ex-hero' + (gateHere && lead.due <= 14 ? " urgent" : "") + '"><div class="at-main">' +
-        tag(lead, gateHere ? " \u00b7 Gate " + gate1.n : "") +
+        tag(lead, gateHere ? " \u00b7 " + RN("Gate " + gate1.n) : "") +
         '<div class="at-gate">' + esc(lead.title) + "</div>" +
         '<div class="ex-facts"><span>' + esc(lead.size) + "</span>" +
         (lead.pass != null ? "<span>Pass at " + lead.pass + "%</span>" : "") +
@@ -4738,8 +4752,8 @@
     const schedDoneN = real.filter(schedDone).length;
 
     const carried = carriedOn(iso);                 // T-093
-    const sub = status === "rest" ? "Rest day · Week " + w + (carried ? " · 1 lecture watched" : "")
-      : "Day " + day + " · Week " + w + (real.length ? " · " + schedDoneN + " of " + real.length + " done" : "");
+    const sub = status === "rest" ? RN("Rest day · Week " + w + (carried ? " · {1 lecture watched}" : ""))
+      : RN("Day " + day + " · Week " + w + (real.length ? " · " + schedDoneN + " of " + real.length + " done" : ""));
     // ‹ and › step the selected day; Today is the grid's own Today.
     const chev = d => '<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     const seg = '<div class="seg cd-seg" role="group" aria-label="Choose a day">' +
@@ -4803,7 +4817,7 @@
         ' done"><i style="width:' + (schedDoneN / real.length * 100) + '%;"></i></div>' : "") +
       '<p class="cd-note"><strong>Focus:</strong> ' + esc(row.focus) + "</p>" +
       catchUp +
-      (gate ? '<p class="cd-note cd-gate"><strong>◆ Gate ' + gate.n + " — " + esc(gate.label) + "</strong> " + esc(gate.req) + "</p>" : "") +
+      (gate ? '<p class="cd-note cd-gate"><strong>◆ ' + RN("Gate " + gate.n) + " — " + esc(gate.label) + "</strong> " + esc(gate.req) + "</p>" : "") +
       blocks +
       '<h2 class="ghead">Every study day<span class="gh-meta">' + about + "</span></h2>" +
       '<div class="cd-habits">' + habits.map(habit).join("") + "</div></div>";
@@ -5137,11 +5151,11 @@
       (tok ? "" :
         '<div class="card" style="margin-top:16px;"><h2>Connect</h2>' +
         '<div class="glist" style="margin-top:10px;">' +
-        '<div class="grow"><span class="g-lead">1</span><span class="g-main"><span class="g-t">Generate a token</span>' +
+        '<div class="grow"><span class="g-lead">' + RN(1) + '</span><span class="g-main"><span class="g-t">Generate a token</span>' +
         '<span class="g-s">GitHub \u2192 Settings \u2192 Developer settings \u2192 <strong>Fine-grained tokens</strong> \u2192 Generate.</span></span></div>' +
-        '<div class="grow"><span class="g-lead">2</span><span class="g-main"><span class="g-t">Scope it to one repository</span>' +
+        '<div class="grow"><span class="g-lead">' + RN(2) + '</span><span class="g-main"><span class="g-t">Scope it to one repository</span>' +
         '<span class="g-s">Repository access: <strong>only</strong> ' + SYNC_REPO + ". Permissions: <strong>Contents \u2192 Read and write</strong>. Nothing else.</span></span></div>" +
-        '<div class="grow"><span class="g-lead">3</span><span class="g-main"><span class="g-t">Paste it below</span>' +
+        '<div class="grow"><span class="g-lead">' + RN(3) + '</span><span class="g-main"><span class="g-t">Paste it below</span>' +
         '<span class="g-s">It stays in this browser and is sent only to github.com.</span></span></div>' +
         "</div>" +
         '<div style="margin-top:12px;"><label class="field" for="ghTok">Token</label>' +
@@ -5666,8 +5680,8 @@
       const passed = !!g.doneDate;
       const left = daysBetween(todayISO(), g.target);
       return '<div class="grow' + (passed ? " done-row" : "") + '">' +
-        '<span class="g-lead">' + (passed ? TICK : g.n) + "</span>" +
-        '<span class="g-main"><span class="g-t">Gate ' + g.n + " — " + esc(g.label) + "</span>" +
+        '<span class="g-lead">' + (passed ? TICK : RN(g.n)) + "</span>" +
+        '<span class="g-main"><span class="g-t">' + RN("Gate " + g.n) + " — " + esc(g.label) + "</span>" +
         '<span class="g-s">' + esc(g.req) + "</span></span>" +
         '<span class="g-v"' + (!passed && left < 0 ? ' style="color:var(--bad);"' : "") + ">" +
         (passed ? esc(g.doneDate) : left >= 0 ? left + "d" : (-left) + "d over") +
@@ -5690,7 +5704,7 @@
       // The gate you are at, with the one control this page exists for.
       (ng
         ? '<div class="card one' + (daysBetween(todayISO(), ng.target) < 0 ? " urgent" : "") + '">' +
-          '<div class="one-kind">Gate ' + ng.n + " — " + esc(ng.label) +
+          '<div class="one-kind">' + RN("Gate " + ng.n) + " — " + esc(ng.label) +
           ' <span class="one-more">' + Math.max(0, daysBetween(todayISO(), ng.target)) + "d left</span></div>" +
           '<p class="one-hint">' + esc(ng.req) + "</p>" +
           '<div class="one-go" style="display:flex; gap:8px; flex-wrap:wrap;">' + gateBtn(ng) + "</div></div>"
@@ -5849,7 +5863,7 @@
     const card = x => {
       const n = +x.posts || 0;
       return '<details class="wk-card"><summary>' +
-        '<span class="wk-h"><b>Week ' + esc(String(x.week)) + "</b><span>" + (x.date ? esc(shortDay(x.date)) : "") + "</span></span>" +
+        '<span class="wk-h"><b>' + RN("Week " + esc(String(x.week))) + "</b><span>" + (x.date ? esc(shortDay(x.date)) : "") + "</span></span>" +
         (x.shipped ? '<span class="wk-s">' + esc(clipTitle(String(x.shipped), 60)) + "</span>"
           : '<span class="wk-s wk-fail">nothing shipped</span>') +
         // Each number keeps its unit on its line ("BHD" over "0" reads as two facts).
@@ -5861,7 +5875,7 @@
     // (It was this week and the three after it as empty cards, under "Past weeks".)
     const firstOpens = new Date(sun + "T00:00:00").toLocaleString("en-US", { weekday: "long" }) + " " + shortDay(sun);
 
-    return '<div class="view-enter"><div class="page-head"><h1>Week ' + w + "</h1>" +
+    return '<div class="view-enter"><div class="page-head"><h1>' + RN("Week " + w) + "</h1>" +
       '<div class="sub">Every Sunday: what shipped, what didn’t. Seal it in two minutes.</div></div>' +
       // T-080 PR 3: the week leads with its own days — the seven from this
       // revision week's Sunday to its Saturday, each marked the way the
@@ -5936,7 +5950,7 @@
 
       (openGates.length
         ? '<div class="glist" style="margin-top:14px;">' + openGates.map(g =>
-            '<div class="grow"><span class="g-lead">' + g.n + "</span>" +
+            '<div class="grow"><span class="g-lead">' + RN(g.n) + "</span>" +
             '<span class="g-main"><span class="g-t">' + esc(g.label) + "</span>" +
             '<span class="g-s">' + g.target + "</span></span>" +
             '<a class="btn tiny" href="' + gcalUrl("Brickford Gate " + g.n + " \u2014 " + g.label, g.req, { allDay: true, startDate: g.target }) + '" target="_blank" rel="noopener">Add \u2197</a></div>'
@@ -6893,7 +6907,7 @@
             '<h2 class="ghead">The first five moves</h2>' +
             '<div class="glist">' +
             ["List 30 targets from Google Maps + Instagram — name, owner, number", "Record a 60-second Arabic demo of the agent answering on YOUR number", "Send 10 DMs a day for 3 days (script: Library → Earning Offers)", "Close ONE pilot at 50% price with a testimonial + referral clause", "Deliver in ≤2 weeks, publish the case study, raise the price"]
-              .map((s, i) => '<div class="grow"><span class="g-lead">' + (i + 1) + "</span>" +
+              .map((s, i) => '<div class="grow"><span class="g-lead">' + RN(i + 1) + "</span>" +
                 '<span class="g-main"><span class="g-t">' + esc(s) + "</span></span></div>").join("") +
             "</div>";
         }
@@ -7232,14 +7246,14 @@
     const row = (n, title, body, href) => {
       // The chevron comes from a.grow::after, so a row that goes nowhere does
       // not grow one — a control's look has to predict what it does.
-      const inner = '<span class="g-lead">' + n + "</span>" +
+      const inner = '<span class="g-lead">' + (/^\d+$/.test(n) ? RN(n) : n) + "</span>" +
         '<span class="g-main"><span class="g-t">' + title + "</span>" +
         '<span class="g-s">' + body + "</span></span>";
       return href ? '<a class="grow" href="' + href + '">' + inner + "</a>"
                   : '<div class="grow">' + inner + "</div>";
     };
     const law = (n, title, body) =>
-      '<div class="grow"><span class="g-lead">' + n + "</span>" +
+      '<div class="grow"><span class="g-lead">' + (/^\d+$/.test(n) ? RN(n) : n) + "</span>" +
       '<span class="g-main"><span class="g-t">' + title + "</span>" +
       '<span class="g-s">' + body + "</span></span></div>";
     // A room is a row, not a card. Nine cards with a title, a pill and a blurb
@@ -7423,7 +7437,7 @@
       '<h2 class="ghead">Sunday revision<span class="gh-meta">' + REVISION_PDFS + " weeks</span></h2>" +
       '<div class="at-tiles lb-docs lb-rev">' +
       revisionTiles().map(t => '<a class="at-tile pb-mode lb-doc" href="' + t.href +
-        '"' + (standalone() ? "" : ' target="_blank" rel="noopener"') + ">" + glyph + '<span class="pb-t">Week ' + t.n + "</span>" +
+        '"' + (standalone() ? "" : ' target="_blank" rel="noopener"') + ">" + glyph + '<span class="pb-t">' + RN("Week " + t.n) + "</span>" +
         '<span class="pb-d">' + esc(t.dates) + " \u00b7 " + t.lectures + " lectures</span></a>").join("") + "</div>" +
 
       '<h2 class="ghead">Outside links<span class="gh-meta">' + LINKS.length + "</span></h2>" +
@@ -7593,7 +7607,7 @@
     const extHTML = '<div class="glist mk-extbox"><a class="grow mk-ext" href="' + MONK.url + '" target="_blank" rel="noopener"><span class="g-main"><span class="g-t">Calendar and inbox</span></span></a></div>';
 
     return '<div class="view-enter mk">' + folio("Monk Mode", week || mkNice(iso)) +
-      '<div class="card one mk-head"><div class="mk-hl"><div class="one-kind">' + esc(head) + '</div><div class="one-hint">' + esc(mkNice(iso) + (week ? " · " + week : "")) + "</div></div>" +
+      '<div class="card one mk-head"><div class="mk-hl"><div class="one-kind">' + (n ? RN(head) : esc(head)) + '</div><div class="one-hint">' + esc(mkNice(iso)) + (week ? " · " + RN(week) : "") + "</div></div>" +
       ringHTML(sc.pct, sc.pct + "%", "", "good", 64) + "</div>" +
       nowHTML + priHTML + topHTML + mapHTML + focusHTML + alsoHTML + numHTML + sumHTML + loopHTML + planHTML + extHTML + "</div>";
   };
@@ -9053,8 +9067,8 @@
     const THEMES = ["light", "dark"];
     const darkQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     const applyTheme = () => {
-      let pick = S.settings.theme || "dark";
-      if (pick !== "auto" && !THEMES.includes(pick)) pick = "dark";
+      let pick = S.settings.theme || "light";   // T-092: unset, or a theme that no longer exists, opens on paper
+      if (pick !== "auto" && !THEMES.includes(pick)) pick = "light";
       document.documentElement.dataset.theme =
         pick === "auto" ? (darkQ && darkQ.matches ? "dark" : "light") : pick;
       // The Home Screen app's status bar is painted from this meta, and it was
@@ -9063,7 +9077,7 @@
       // dataset is set, so it is this theme's panel and not the last one's.
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content",
-        getComputedStyle(document.documentElement).getPropertyValue("--panel").trim() || "#2b2118");
+        getComputedStyle(document.documentElement).getPropertyValue("--panel").trim() || "#0d1c36");
       $$("#themeMenu [data-theme-pick]").forEach(b =>
         b.classList.toggle("on", b.dataset.themePick === pick));
     };
@@ -9163,7 +9177,7 @@
       if (owedMark()) armPush();
     });
   }
-  if (/__test/.test(location.hash)) window.__brickfordTest = Object.freeze({ REST_DOW, studyIndex, dateForStudy, addStudyDays, scheduledFor, dayStatus, streak, bestStreak, backlogCount, // test-only hook; these are reads, for tools/verify-logic.js (spec T-000)
+  if (/__test/.test(location.hash)) window.__brickfordTest = Object.freeze({ roman, REST_DOW, studyIndex, dateForStudy, addStudyDays, scheduledFor, dayStatus, streak, bestStreak, backlogCount, // test-only hook; these are reads, for tools/verify-logic.js (spec T-000)
     // T-067, for verify-logic and tools/plan-dates.js: the cutover and the v1 path (reads only).
     PLAN_V2_FROM, scheduledV1,
     // T-084, for verify-logic and tools/plan-dates.js: Plan v3's cutover and its constants (reads only).

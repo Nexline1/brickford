@@ -6311,13 +6311,15 @@ function t28SeedClips(list) {
   }
 
   // ---- T-090: the progress bar inside Today's hero (loop/specs/T-090-restart-dec18/plan.md, review M4/M5) ----
-  // On Fri 18 Dec (the restart: cs100.0.5, cs100.0.6, cs100.2.1, none with a quiz) at 1440 and 390, light and
+  // T-093: the restart moved to Sun 3 Jan, so the days moved with it: Sun 3 Jan (math130.0.5, cs100.0.6, spch100.4.5;
+  // only File I/O has no quiz, so it is the one marked watched), Tue 5 Jan for the spanning lecture, Fri 1 Jan paused.
+  // On Sun 3 Jan at 1440 and 390, light and
   // dark: the bar is in the hero, a role=progressbar with its aria values, and the "N / M today" count left the
   // hero's head line for the bar's label; its fill (pixels, not the rule) is the share of today's lectures
   // cleared, a lecture spanning n days counting 1/n; the plan line is every lecture the plan schedules, counted
   // here from scheduledFor over the plan's days, and the last day that schedules one; marking a lecture watched
   // moves the fill; full, the fill is --gold and the row is the seal button, which seals and then reads
-  // "sealed"; drawing it writes nothing. On Thu 17 Dec (paused): "Paused · plan restarts Fri 18 Dec", no bar,
+  // "sealed"; drawing it writes nothing. On Fri 1 Jan (paused): "Paused · plan restarts Sun 3 Jan", no bar,
   // no seal button anywhere in the view, no Calibration row, the plan line still there.
   console.log("\nT-090: the progress bar on Today");
   {
@@ -6366,8 +6368,9 @@ function t28SeedClips(list) {
         stored: JSON.parse(localStorage.getItem("darhikmah_v1") || "{}").studyDays || [], today: t,
       };
     });
-    const R18 = "2026-12-18", KS = ["cs100.0.5", "cs100.0.6", "cs100.2.1"];
-    const cleared = ks => Object.fromEntries(ks.map(k => [k, { done: true, doneAt: R18, notes: "", checks: [] }]));
+    const R18 = "2027-01-03", KS = ["math130.0.5", "cs100.0.6", "spch100.4.5"];
+    const QZ = day => ({ passedAt: day, at: day + "T10:00:00.000Z", firstTry: 1, total: 1, attempts: 1 });
+    const cleared = ks => Object.fromEntries(ks.map(k => [k, { done: true, doneAt: R18, notes: "", checks: [], quiz: QZ(R18) }]));
     for (const w of [1440, 390]) for (const theme of ["light", "dark"]) {
       const at = "T-090 " + w + "px " + theme;
       // 0%, then a lecture marked watched through its page: the fill moves.
@@ -6383,7 +6386,7 @@ function t28SeedClips(list) {
         await page.evaluate(() => window.__brickfordTest.render());
         const a2 = await read(page);
         check(at + ": drawing Today (and a forced re-render) writes nothing", a2.writes === a.writes && a.writes === 0, a.writes + " then " + a2.writes + " write(s)");
-        await page.evaluate(() => { location.hash = "#/lesson/cs100/0/5"; });
+        await page.evaluate(() => { location.hash = "#/lesson/cs100/0/6"; });
         await page.waitForSelector("#view [data-act=toggleDone]", { timeout: 8000 });
         await page.click("#view [data-act=toggleDone]");
         await page.evaluate(() => { location.hash = "#/"; });
@@ -6413,35 +6416,67 @@ function t28SeedClips(list) {
         await ctx.close();
       }
     }
-    // A lecture that spans two days counts half on each: Sun 20 Dec carries Monty Hall, part 1/2 of CS50P's
-    // Regular Expressions and two Storytelling lectures; with every whole one cleared the fill is 3 / 3.5, not 3 / 4.
+    // A lecture that spans two days counts half on each: Tue 5 Jan carries Transposes, part 1/2 of CS50P's
+    // Regular Expressions and one Storytelling lecture; with every whole one cleared the fill is 2 / 2.5, not 2 / 3.
     {
-      const { ctx, page, errors } = await t090("2026-12-20", 390, "light", Object.fromEntries(["math130.0.5", "spch100.4.5", "spch100.4.6"].map(k => [k,
-        { done: true, doneAt: "2026-12-20", notes: "", checks: [], quiz: { passedAt: "2026-12-20", at: "2026-12-20T10:00:00.000Z", firstTry: 1, total: 1, attempts: 1 } }])));
+      const { ctx, page, errors } = await t090("2027-01-05", 390, "light", Object.fromEntries(["math110.1.4", "spch100.4.7"].map(k => [k,
+        { done: true, doneAt: "2027-01-05", notes: "", checks: [], quiz: QZ("2027-01-05") }])));
       await settle(page);
       const s = await read(page);
-      const span = await page.evaluate(() => window.__brickfordTest.scheduledFor("2026-12-20").filter(i => i.spanN > 1).map(i => i.cid + "." + i.ui + "." + i.li + " " + i.dayN + "/" + i.spanN));
-      check("T-090 390px: on Sun 20 Dec, with the part 1/2 of a two-day lecture the only one not cleared, the fill is 3 / 3.5 of the bar (pixels), not 3 / 4",
-        span.join() === "cs100.0.7 1/2" && s.label === "3 / 4 today" && Math.abs(s.frac - 3 / 3.5) < 0.01 && Math.abs(s.want.frac - 3 / 3.5) < 1e-9 && s.aria.now === "86",
+      const span = await page.evaluate(() => window.__brickfordTest.scheduledFor("2027-01-05").filter(i => i.spanN > 1).map(i => i.cid + "." + i.ui + "." + i.li + " " + i.dayN + "/" + i.spanN));
+      check("T-090 390px: on Tue 5 Jan, with the part 1/2 of a two-day lecture the only one not cleared, the fill is 2 / 2.5 of the bar (pixels), not 2 / 3",
+        span.join() === "cs100.0.7 1/2" && s.label === "2 / 3 today" && Math.abs(s.frac - 2 / 2.5) < 0.01 && Math.abs(s.want.frac - 2 / 2.5) < 1e-9 && s.aria.now === "80",
         JSON.stringify({ span, label: s.label, frac: s.frac, now: s.aria && s.aria.now }));
       check("T-090 390px: no page errors (a spanning lecture)", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
-    // The paused window: Thu 17 Dec.
+    // The paused window: Fri 1 Jan.
     for (const w of [1440, 390]) {
-      const { ctx, page, errors } = await t090("2026-12-17", w, "light", {});
+      const { ctx, page, errors } = await t090("2027-01-01", w, "light", {});
       const p = await page.evaluate(() => {
         const v = document.querySelector("#view");
         return { heads: [...v.querySelectorAll(".ghead:not(.oh)")].map(h => h.textContent.replace(/\s+/g, " ").trim()), rows: [...v.querySelectorAll(".glist .g-t")].map(e => e.textContent.trim()),
           seal: v.querySelectorAll("[data-act=studied]").length, bar: !!v.querySelector(".card.one.lead .day-prog"), plan: (v.querySelector(".card.one.lead .dp-plan") || {}).textContent || null };
       });
       const r = await read(page);
-      check("T-090 " + w + "px: on Thu 17 Dec (paused) Today reads \"Paused · plan restarts Fri 18 Dec\", with no bar, no seal button and no Calibration row; the plan line stays",
-        p.rows.includes("Paused \u00b7 plan restarts Fri 18 Dec") && p.heads.some(h => /^Today/.test(h) && /paused$/.test(h)) && p.seal === 0 && !p.bar && !p.rows.some(t => /Calibration/.test(t)) && p.plan === r.wantPlan,
+      check("T-090 " + w + "px: on Fri 1 Jan (paused) Today reads \"Paused · plan restarts Sun 3 Jan\", with no bar, no seal button and no Calibration row; the plan line stays",
+        p.rows.includes("Paused \u00b7 plan restarts Sun 3 Jan") && p.heads.some(h => /^Today/.test(h) && /paused$/.test(h)) && p.seal === 0 && !p.bar && !p.rows.some(t => /Calibration/.test(t)) && p.plan === r.wantPlan,
         JSON.stringify(p));
       check("T-090 " + w + "px: no page errors (paused)", errors.length === 0, errors.join(" | "));
       await ctx.close();
     }
+  }
+
+
+  // ---- T-093: the last lecture watched before the restart, shown on Sat 2 Jan (loop/specs/T-093-restart-jan3/plan.md) ----
+  // The owner asked for that Saturday to show as watched. Watched: the month cell is a full mark and still a rest
+  // cell, and the day card says "Rest day", lists Unit Tests ticked, and drops "Nothing is scheduled". Not watched
+  // (a device that has not synced): the plain rest day. Every other Saturday keeps no mark. Nothing is written.
+  console.log("\nT-093: Unit Tests shown on Sat 2 Jan");
+  for (const w of [1440, 390]) for (const seen of [true, false]) {
+    const ctx = await browser.newContext({ timezoneId: "UTC", reducedMotion: "reduce", viewport: { width: w, height: 900 } });
+    await ctx.clock.setFixedTime(new Date("2027-01-03T12:00:00Z"));
+    await ctx.route(/^https?:/, r => r.abort());
+    await ctx.addInitScript(s => { if (window.top === window) localStorage.setItem("darhikmah_v1", s); },
+      JSON.stringify({ lessons: seen ? { "cs100.0.5": { done: true, doneAt: "2026-12-08", notes: "", checks: [] } } : {}, problems: {}, studyDays: [], review: {}, settings: { theme: "light", themeNavyOnce: true } }));
+    await ctx.addInitScript(countWrites);
+    const page = await ctx.newPage(), errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.goto(URL + "/calendar", { waitUntil: "load" });
+    await page.click("[data-cal-day='2027-01-02']");
+    await page.waitForFunction(() => /2 January/.test((document.querySelector("#view .cd-head h2") || {}).textContent || ""), null, { timeout: 8000 });
+    const c = await page.evaluate(() => {
+      const cell = iso => { const e = document.querySelector("[data-cal-day='" + iso + "']"); return { mark: e.querySelector(".cmark").className.replace("cmark ", "").trim(), rest: e.classList.contains("rest"), label: e.getAttribute("aria-label") }; };
+      const v = document.querySelector("#view .cd-day");
+      return { d: cell("2027-01-02"), other: cell("2027-01-09"), sub: v.querySelector(".cd-sub").textContent, blks: [...v.querySelectorAll(".cd-blocks a")].map(a => a.getAttribute("href") + (a.querySelector(".cd-ok") ? " done" : "")),
+        none: !!v.querySelector(".cd-none"), writes: window.__stateWrites };
+    });
+    check("T-093 " + w + "px, Unit Tests " + (seen ? "watched: Sat 2 Jan is ticked and still a rest day, its card lists the lecture, done" : "not watched: Sat 2 Jan is a plain rest day") + "; the next Saturday has no mark",
+      c.d.rest && c.other.mark === "dnone" && /^Rest day/.test(c.sub) && (seen
+        ? c.d.mark === "dfull" && /rest, 1 lecture watched$/.test(c.d.label) && c.blks.join() === "#/lesson/cs100/0/5 done" && !c.none
+        : c.d.mark === "dnone" && !/watched/.test(c.d.label) && c.blks.length === 0 && c.none), JSON.stringify(c));
+    check("T-093 " + w + "px: no page errors, and opening the day wrote no lecture or sealed day", errors.length === 0, errors.join(" | "));
+    await ctx.close();
   }
 
   await browser.close();

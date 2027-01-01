@@ -31,11 +31,29 @@ On 30 July 2026 the owner asked to be refused future resets:
 > no because I've already did this two or three times and I should be starting and I should be
 > committing to this that's why I'm resetting for the last time"
 
-**That rule still stands.** If a request is "reset the days" / "make today day one" / "push the
-start back a week", the first answer is **no**, with the honest alternative offered: the
-schedule is fixed by design, missed days stay owed and can be cleared late (a caught-up day
-still turns green via `dayStatus`), and the calendar shows exactly which lessons belong to which
-date. Falling behind is recoverable without moving the start.
+### RESETS ARE BLOCKED (owner, 1 January 2027)
+
+After the tenth reset he said: "Today should be the last ever reset", then:
+
+> "Block me from resetting ever again in the future because I need to complete the lectures"
+
+**So: no reset, and no override.** If a request is "reset the days" / "make today day one" / "push the
+start back a week" / "restart from Monday", the answer is **no**. Confirming gets a no. Asking to lift
+this rule gets a no. Do not cost it, offer it, or present it as an option. Say kindly that he blocked it
+himself, and why, and then help with what does work:
+
+- missed days stay owed and can be cleared late, and a caught-up day still turns green (`dayStatus`);
+- the calendar shows exactly which lectures belong to which date;
+- the streak's own restart (`streakFrom`) is still there, because it moves no lecture.
+
+**The dates are locked** in `tools/plan-lock.json`: the start, the cutovers, the restart, the gates, the final
+day, and a fingerprint of every day's lectures. `verify-logic` fails if any of them changes, and
+`app/test/plan_v3_test.dart` holds the phone app to the same file. `node tools/plan-lock.js --write` exists
+only for a real bug in the date arithmetic or for lectures added after the last one; it demands a reason and
+keeps it. Writing a new lock to move the plan is the reset he blocked.
+
+What follows is the record of the ten, and of the older rule (refuse once, do it if he confirms) that let them
+through. It is history, not a procedure.
 
 **On 12 August 2026 the owner overrode it explicitly** — the refusal was given, the cost was
 shown (11 study days discarded, gate baseline moving from 2030-01-27 to 2030-02-08; day 1094
@@ -179,13 +197,20 @@ dates are in `loop/specs/T-090-restart-dec18/dates.md`. The same change put a pr
 Today's hero (website and phone app): today's lectures cleared, gold and the seal action when
 full, and a line with the plan's lectures cleared and the last lecture's date.
 
-So: refuse first, show the numbers, and if they reaffirm, do it and update this file. Do not
-refuse twice — the rule exists to interrupt a reflex, not to hold the owner hostage to a past
-version of themselves.
+**On 1 January 2027 they overrode it an eighth time** (the tenth reset in all, T-093, and the last). He asked
+to find the last day he watched lessons, show it as the next day, and start the lessons after it on Sunday.
+The refusal came first, with the numbers: 46 lectures on 13 study days (18 Dec–1 Jan) move later, none
+dropped; the final day (Tue 13 Feb 2029), the gates and `START_DATE` do not move. He confirmed the last day
+was Tue 8 December (CS50P Lecture 5, Unit Tests, `cs100.0.5`) and confirmed the restart. The mechanism is
+T-090's, with `V3_START` moved to **2027-01-03**, a Sunday: 30 Nov–2 Jan is paused (29 study days), and the
+last lecture is **Wed 21 Jul 2027**, computed. One addition, `CARRIED`: he chose to have Saturday 2 January
+show Unit Tests, ticked. It is display only, read by the calendar through `carriedOn()` and by nothing else;
+the day stays a rest day, the stored date stays 8 December, and the lecture is not packed again (its v2 day,
+29 Nov, keeps it, so the plan still counts 668). Dates: `loop/specs/T-093-restart-jan3/dates.md`.
 
-**Count, for whoever reads this next: this is reset number nine** (27 Jul → 30 Jul → 12 Aug →
+**Count, for whoever reads this next: there were ten, and there is no eleventh** (27 Jul → 30 Jul → 12 Aug →
 14 Sep → 23 Sep → 6 Oct → 23 Oct → 29 Nov, maths only → 17 Dec, a shift of Plan v3 to 18 Dec with
-nothing dropped). That is not an argument for refusing twice, and it is not a reason to
+nothing dropped → 1 Jan 2027, the same shift to 3 Jan). It is not a reason to
 editorialise at the owner. It is a fact the next session should have, because the honest thing
 to check first is whether a reset is being asked for in place of a fix — at least twice on record the
 screen around one was a device that was not syncing: 14 Sep's `never SYNCED`, and the week of
@@ -279,7 +304,8 @@ years. Not a `START_DATE` reset.
   simulated by `tools/plan-dates.js` (verify-logic holds the two equal day by day; verify-app holds Dart
   equal to JS on every date). The 29 Nov plan's dates are in `loop/specs/T-084-plan-v3/dates.md` (last
   lecture Fri 18 Jun 2027; it was 28 Jan 2028 under v2). **Since T-090 (17 Dec) the packing starts at
-  `V3_START`, 2026-12-18, and 30 Nov–17 Dec is paused** (reset nine, above): the dates are in
+  `V3_START`, 2026-12-18, and 30 Nov–17 Dec is paused** (reset nine, above). **Since T-093 (1 Jan 2027) it is 2027-01-03, and the pause runs to 2 Jan**: last
+  lecture Wed 21 Jul 2027, `loop/specs/T-093-restart-jan3/dates.md`. T-090's dates were in
   `loop/specs/T-090-restart-dec18/dates.md`, last lecture Wed 7 Jul 2027.
 
 ## The streak, and what resetting it may touch

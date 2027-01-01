@@ -82,13 +82,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     for (var d = 1; d <= days; d++) {
       final iso = '$ym-${d.toString().padLeft(2, '0')}';
       final before = lt(iso, e.START_DATE);
-      final mark = markForStatus(before ? '' : e.dayStatus(iso), beforeStart: before);
-      counts[mark] = (counts[mark] ?? 0) + 1;
+      final own = markForStatus(before ? '' : e.dayStatus(iso), beforeStart: before);
+      counts[own] = (counts[own] ?? 0) + 1;
+      // T-093: a rest day showing the last lecture watched is ticked; it stays a rest day in the counts.
+      final carried = e.carriedOn(iso) != null;
+      final mark = carried ? DayMark.done : own;
       cells.add(
         DayCell(
           key: ValueKey('cal-$iso'),
           iso: iso,
           mark: mark,
+          carried: carried,
           today: iso == today,
           gate: gates.containsKey(iso),
           onTap: before ? null : () => showDaySheet(context, iso),
@@ -211,10 +215,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
 /// One day of the month: its mark over its number; today's number on an accent disc.
 class DayCell extends StatelessWidget {
-  const DayCell({super.key, required this.iso, required this.mark, required this.today, required this.gate, this.onTap});
+  const DayCell({super.key, required this.iso, required this.mark, required this.today, required this.gate, this.carried = false, this.onTap});
   final String iso;
   final DayMark mark;
-  final bool today, gate;
+  final bool today, gate, carried;
   final VoidCallback? onTap;
 
   @override
@@ -224,7 +228,7 @@ class DayCell extends StatelessWidget {
     return Semantics(
       identifier: 'cal-$iso',
       button: onTap != null,
-      label: '$iso ${DayGlyph.nameOf(mark)}${gate ? ' gate' : ''}${today ? ' today' : ''}',
+      label: '$iso ${carried ? 'rest day, 1 lecture watched' : DayGlyph.nameOf(mark)}${gate ? ' gate' : ''}${today ? ' today' : ''}',
       excludeSemantics: true,
       child: Material(
         color: Colors.transparent,

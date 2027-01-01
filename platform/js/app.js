@@ -1602,8 +1602,13 @@
   // T-090 (owner, 17 Dec 2026, reset nine): the restart. The lines are still built at PLAN_V3_FROM (the same
   // lectures in the same order, nothing dropped); the packing starts at V3_START under the same rules, and
   // PLAN_V3_FROM..V3_START is paused (scheduledFor [], owes nothing, not rest).
-  const V3_START = "2026-12-18";                    // a Friday
+  // T-093 (owner, 1 Jan 2027, reset ten and the last: tools/plan-lock.json): from 18 Dec to Sun 3 Jan.
+  const V3_START = "2027-01-03";                    // a Sunday
   const isPaused = iso => iso >= PLAN_V3_FROM && iso < V3_START;
+  // T-093: the last lecture he watched before this restart (really on 8 Dec, and still stored so). The calendar
+  // shows it, ticked, on the Saturday before it, as he asked, and it is not packed again. Display only: read by
+  // the month cell and the day card through carriedOn(), never by scheduledFor, dayStatus, the streak, owed or progress.
+  const CARRIED = { date: "2027-01-02", key: "cs100.0.5", track: "Build" };
   const V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
   const V3_TRACKS = ["Theory", "Build", "Publish"];
   const V3_SHARE = { Theory: V2_MATH, Build: V2_AI, Publish: SPEECH_BUDGET };
@@ -1645,7 +1650,7 @@
         const e = rem.splice(i, 1)[0];
         placed.add(e.k); out.push(e);
       }
-      lines[t] = out;
+      lines[t] = out.filter(e => e.k !== CARRIED.key);   // T-093: already watched, shown on CARRIED.date
     });
     const home = {};
     V3_TRACKS.forEach(t => lines[t].forEach(e => { home[e.k] = t; }));
@@ -1720,6 +1725,13 @@
     }
     V3_TRACKS.forEach(t => row[t].forEach(x => items.push(Object.assign({ track: t, dayN: x.n ? x.k : undefined, spanN: x.n }, x.e.f))));
     return items;
+  }
+  // T-093: the watched lecture shown on a rest day, or null (not watched on this device, or any other date).
+  function carriedOn(iso) {
+    if (iso !== CARRIED.date || !(S.lessons[CARRIED.key] || {}).done) return null;
+    const [cid, ui, li] = CARRIED.key.split(".");
+    const f = flatLessons(cid).find(x => x.ui === +ui && x.li === +li);
+    return f ? Object.assign({ track: CARRIED.track }, f) : null;
   }
   // The map read the other way: the lectures that need k ("Leads to" on the lesson page).
   let _leadsTo = null;
@@ -3247,7 +3259,7 @@
 
       // ---- The day's own work ----
       (paused
-        // T-090: 30 Nov-17 Dec schedule nothing; the plan restarts on V3_START. No seal, no Calibration card.
+        // T-090: 30 Nov-2 Jan (T-093) schedule nothing; the plan restarts on V3_START. No seal, no Calibration card.
         ? '<h2 class="ghead">Today<span class="gh-meta">paused</span></h2>' +
           '<div class="glist">' +
           '<a class="grow" href="#/calendar"><span class="g-lead">\u2014</span>' +
@@ -4677,9 +4689,11 @@
           : status === "missed" ? "dmiss"
           : "dopen";
       }
+      const carried = carriedOn(iso);               // T-093: a rest day showing the last lecture watched
+      if (carried) mark = "dfull";
       const gate = gateByDate[iso];
       cells += '<div class="' + cls.join(" ") + '" data-cal-day="' + iso + '"' +
-        ' aria-label="' + iso + (status ? " · " + status : "") + '">' +
+        ' aria-label="' + iso + (status ? " · " + status : "") + (carried ? ", 1 lecture watched" : "") + '">' +
         '<span class="cmark ' + mark + '">' + (gate ? "◆" : "") + "</span>" +
         '<span class="dnum">' + d + "</span></div>";
     }
@@ -4723,7 +4737,8 @@
     const real = sched.filter(it => !it.pseudo);
     const schedDoneN = real.filter(schedDone).length;
 
-    const sub = status === "rest" ? "Rest day · Week " + w
+    const carried = carriedOn(iso);                 // T-093
+    const sub = status === "rest" ? "Rest day · Week " + w + (carried ? " · 1 lecture watched" : "")
       : "Day " + day + " · Week " + w + (real.length ? " · " + schedDoneN + " of " + real.length + " done" : "");
     // ‹ and › step the selected day; Today is the grid's own Today.
     const chev = d => '<svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -4763,6 +4778,8 @@
       '<span class="cd-main"><span class="cd-k">' + esc(it.track) + '</span><span class="cd-t">' + esc(it.t) + "</span></span></a>";
     const blocks = sched.length
       ? '<div class="cd-blocks">' + sched.map(it => it.pseudo ? pblk(it) : blk(it)).join("") + "</div>"
+      : carried
+        ? '<div class="cd-blocks">' + blk(carried) + "</div>"
       : status === "rest"
         ? '<p class="cd-none">Nothing is scheduled and nothing is owed. The streak is safe.</p>'
         : '<div class="cd-blocks">' + pblk({ track: "Project work", t: "Beyond the scheduled syllabus — per the week’s focus", href: "#/workshop" }) + "</div>";
@@ -6520,7 +6537,7 @@
   const TX_MODEL = "onnx-community/whisper-large-v3-turbo";
   const TX_REVISION = "360ebcde2559d60bb474678be3c1de9ef347d01a";
   const TX_MODEL_MB = 1115;
-  const TX_WORKER = "js/transcribe-worker.js?v=20261218a";
+  const TX_WORKER = "js/transcribe-worker.js?v=20270101a";
   const TX_MSG = {
     unsupported: "This browser cannot run the speech model, so this one stays audio only.",
     download: "Could not download the speech model. The recording is kept.",
@@ -9150,7 +9167,7 @@
     // T-067, for verify-logic and tools/plan-dates.js: the cutover and the v1 path (reads only).
     PLAN_V2_FROM, scheduledV1,
     // T-084, for verify-logic and tools/plan-dates.js: Plan v3's cutover and its constants (reads only).
-    PLAN_V3_FROM, V3_MATH_FROM, V3_START, isPaused, planV3Start: () => planV3().start, planV3Last: () => planV3().last, planProgress: () => planProgress(), V3: Object.freeze({ FLOOR: V3_FLOOR, CAP: V3_CAP, CEIL: V3_CEIL, SPAN: V3_SPAN }), planDays, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
+    PLAN_V3_FROM, V3_MATH_FROM, V3_START, isPaused, CARRIED: Object.freeze(Object.assign({}, CARRIED)), carriedOn: iso => { const c = carriedOn(iso); return c ? lessonKey(c.cid, c.ui, c.li) : null; }, planV3Start: () => planV3().start, planV3Last: () => planV3().last, planProgress: () => planProgress(), V3: Object.freeze({ FLOOR: V3_FLOOR, CAP: V3_CAP, CEIL: V3_CEIL, SPAN: V3_SPAN }), planDays, firstOwed: () => { const it = firstOwed(); return it ? lessonKey(it.cid, it.ui, it.li) : null; },
     // T-079, for verify-logic and verify-app: the owed list (a read), without the schedule item.
     owedList: () => owedList().map(e => ({ k: e.k, title: e.title, due: e.due, late: e.late })),
     // T-016, for tools/verify-flows.js: a message as the lecture's player would

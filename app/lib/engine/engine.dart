@@ -864,8 +864,19 @@ class Engine {
   static const PLAN_V3_FROM = '2026-11-30';
   static const V3_MATH_FROM = '2026-11-05';
   // T-090 (owner, 17 Dec 2026): the restart. The lines are built at PLAN_V3_FROM; packing starts at V3_START.
-  static const V3_START = '2026-12-18';
+  // T-093 (owner, 1 Jan 2027, reset ten and the last: tools/plan-lock.json): from 18 Dec to Sun 3 Jan.
+  static const V3_START = '2027-01-03';
   bool isPaused(String iso) => ge(iso, PLAN_V3_FROM) && lt(iso, V3_START);
+  // T-093 (app.js CARRIED): the last lecture watched before the restart, shown ticked on the rest day before it and
+  // not packed again. Display only: the calendar reads it through [carriedOn], and nothing else does.
+  static const CARRIED = (date: '2027-01-02', key: 'cs100.0.5', track: 'Build');
+  SchedItem? carriedOn(String iso) {
+    if (iso != CARRIED.date || !truthy((S['lessons'] as Map?)?[CARRIED.key]?['done'])) return null;
+    for (final f in flatLessons(CARRIED.key.split('.').first)) {
+      if (f.key == CARRIED.key) return SchedItem.lesson(CARRIED.track, f, null, null);
+    }
+    return null;
+  }
   static const int V3_FLOOR = 150, V3_CAP = 180, V3_CEIL = 240, V3_SPAN = 120;
   static const V3_TRACKS = ['Theory', 'Build', 'Publish'];
   static const V3_SHARE = {'Theory': V2_MATH, 'Build': V2_AI, 'Publish': SPEECH_BUDGET};
@@ -935,7 +946,7 @@ class Engine {
         placed.add(e.k);
         out.add(e);
       }
-      lines[t] = out;
+      lines[t] = [for (final e in out) if (e.k != CARRIED.key) e]; // T-093: already watched, shown on CARRIED.date
     }
     final home = <String, String>{};
     for (final t in V3_TRACKS) {

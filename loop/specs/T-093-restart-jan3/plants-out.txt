@@ -1,0 +1,11 @@
+caught   repacked (exit 2)
+caught   start-moved (exit 2)
+caught   start-date (exit 2)
+caught   gate-months (exit 2)
+caught   any-saturday (exit 2)
+caught   unwatched (exit 2)
+caught   no-tick (exit 1)
+
+real	5m5.831s
+user	1m0.630s
+sys	0m17.380s

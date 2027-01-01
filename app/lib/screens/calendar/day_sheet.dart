@@ -62,11 +62,12 @@ class DaySheet extends StatelessWidget {
     final e = m.engine;
     final status = e.dayStatus(iso);
     final rest = status == 'rest';
-    final mark = markForStatus(status, beforeStart: lt(iso, e.START_DATE));
+    final carried = e.carriedOn(iso); // T-093: the last lecture watched, shown on the rest day before the restart
+    final mark = carried != null ? DayMark.done : markForStatus(status, beforeStart: lt(iso, e.START_DATE));
     final day = e.studyIndex(iso) + 1;
     final week = e.weekOf(iso);
     final gate = e.gateOn(iso);
-    final items = e.scheduledFor(iso);
+    final items = carried != null ? [carried] : e.scheduledFor(iso);
     final real = items.where((it) => !it.pseudo).toList();
     final doneN = real.where(e.schedDone).length;
     final seal = e.isSealDay(iso) ? e.revisionWeek(e.revisionWeekOf(iso)) : null;

@@ -82,10 +82,10 @@ trust them when it works out what is owed, and a reader computing lateness shoul
 
 - **2026-11-05 .. 2026-11-29, maths only** (T-084, 29 Nov 2026). Those days owe no maths; Plan v3
   schedules that maths again from 30 Nov.
-- **2026-11-30 .. 2026-12-17, every lecture** (T-090, 17 Dec 2026: the restart). These days are
-  paused: they schedule nothing and owe nothing, and Plan v3 is packed from Fri 2026-12-18 instead. A
+- **2026-11-30 .. 2027-01-02, every lecture** (T-090, 17 Dec 2026, to 17 Dec; T-093, 1 Jan 2027, to 2 Jan: the restart). These days are
+  paused: they schedule nothing and owe nothing, and Plan v3 is packed from Sun 2027-01-03 instead. A
   lecture frozen on one of them is due on its day in the restarted plan (Monty Hall, `math130.0.5`,
-  frozen on 1 Dec, is due Sun 2026-12-20).
+  frozen on 1 Dec, is due Sun 2027-01-03).
 
 New dates are never frozen inside either window, because the plan puts nothing there.
 
